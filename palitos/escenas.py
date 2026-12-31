@@ -5,6 +5,7 @@ from functools import lru_cache
 
 import skia
 
+from .actuacion import acto_de, actuar, por_frases
 from .dibujos import RECURSOS, buscar, dibujo, recortar, _norm, _raiz
 from .escenarios import LUGARES, SUCESOS, ico, pintar_lugar, suceso, suceso_altura
 from .muneco import EMOCION_DE, Muneco, TINTA, _pinta, suave
@@ -129,6 +130,28 @@ class Escena:
         h = buscar(self.d.get("objeto") or "")
         return dibujo(h) if h else None
 
+    def palabras(self):
+        out = []
+        for t0, t1, _, tx, _ in self.frases:
+            ps = re.findall(r"\w+", _norm(tx))
+            pos = [m.start() for m in re.finditer(r"\w+", _norm(tx))]
+            largo = max(1, len(_norm(tx)))
+            out += [(t0 + (t1 - t0) * a / largo, p) for p, a in zip(ps, pos)]
+        return out
+
+    def actuacion(self, inicio, base):
+        actos = self.d.get("actos") or []
+        return por_frases(actos, self.frases, inicio) if actos else actuar(self.palabras(), inicio, base, 1.7)
+
+    def mirar(self, t):
+        """Los ojos van al dibujo que acaba de aparecer."""
+        for e in reversed(self.elem):
+            if e["t"] <= t < e["t"] + 1.6 and "xy" in e:
+                dx, dy = e["xy"][0] - self.W * (.5 if self.v else .17), e["xy"][1] - (self.suelo - 350)
+                d = math.hypot(dx, dy) or 1
+                return 2.1 * dx / d, 1.8 * dy / d
+        return 0, 0
+
     # --- cuándo aparece cada elemento: al nombrarlo, o repartidos
     def _tiempos(self):
         n = len(self.elem)
@@ -158,32 +181,22 @@ class Escena:
         self.sonar_elementos()
         self.acc = set(self.d.get("accesorios") or [])
         self.prota = Muneco(self.guion_prota(), self.d.get("estilo", 0), self.num * .7, self.acc)
+        self.prota.mirada = self.mirar
 
     def sonar_elementos(self):
         for e in self.elem:
             self.efectos.append((e["t"], "lapiz" if e["dib"] else "pop", .75))
 
     def guion_prota(self, senalar=False):
+        """El muñeco actúa lo que dice la voz."""
         base = self.d.get("accion", "explica")
         emo = self.d.get("emocion") or EMOCION_DE.get(base, "feliz")
-        g = [(0, base, emo)]
-        if senalar and self.elem:
-            alterna = base if base not in ("quieto",) else "explica"
+        g = self.actuacion((0, base, emo), base)
+        if senalar:  # en los huecos, señala el dibujo que aparece
             for e in self.elem:
-                g.append((e["t"], "senala", emo))
-                g.append((e["t"] + 1.3, alterna, emo))
-        elif len(self.frases) > 1 and base in ("explica", "quieto", "piensa", "senala"):
-            otras = ["explica", "senala_arriba", "duda", "explica"]
-            for i, f in enumerate(self.frases[1:]):
-                g.append((f[0], otras[i % 4], "feliz" if otras[i % 4] != "duda" else "serio"))
-        # evitar cambios más rápidos de lo que se alcanza a ver
-        g.sort(key=lambda x: x[0])
-        out = [g[0]]
-        for i, x in enumerate(g[1:], 1):
-            if i + 1 < len(g) and g[i + 1][0] - x[0] < .5:
-                continue
-            out.append(x)
-        return out
+                if all(abs(e["t"] - x[0]) > 1.3 for x in g):
+                    g.append((e["t"], "senala", emo))
+        return sorted(g, key=lambda x: x[0])
 
     def boca(self, t, quien=None):
         for t0, t1, q, _, env in self.frases:
@@ -214,7 +227,9 @@ class Escena:
         for i, (n, (x, y, lado)) in enumerate(zip(self.d.get("decorado") or [], puntos)):
             k = (t - .5 - fin * .75 * i / 4) / .8
             if k > 0:
-                ico(c, n, x, y + 7 * math.sin(t * 1.8 + i * 1.7), lado, 1, 6 * math.sin(t * 1.3 + i), min(1, k))
+                h = buscar(n)
+                if h:
+                    dibujo(h).vivo(c, x, y, lado, k, t + i * .7)
 
     def pintar_titulo(self, c, t):
         if not self.titulo:
@@ -259,8 +274,8 @@ class Escena:
                 caja(c, skia.Rect.MakeXYWH(-an / 2 + 7, -al / 2 + 9, an, al), 0x22000000, 0, 0, 30)
                 caja(c, skia.Rect.MakeXYWH(-an / 2, -al / 2, an, al), 0xFFFFFFFF, ancho=5, radio=30)
                 c.restore()
-            flota = 5 * math.sin(t * 1.6 + cx)
-            e["dib"].pintar(c, cx, y + flota, lado, k / .95, 1.6 * math.sin(t * 1.1 + cy))
+            e["xy"] = (cx, y)
+            e["dib"].vivo(c, cx, y, lado * .94, k / .95, k)
             if hay:
                 texto(c, e["texto"], cx, y + lado / 2 + 2, ancho, lineas, tam, alfa=suave((k - .35) / .35))
         else:
@@ -426,7 +441,12 @@ class Actua(Escena):
 
     def guion_prota(self):
         a = self.d.get("accion", "explica")
-        return [(0, a, self.d.get("emocion") or EMOCION_DE.get(a, "feliz"))]
+        ini = (0, a, self.d.get("emocion") or EMOCION_DE.get(a, "feliz"))
+        if self.d.get("actos"):
+            return self.actuacion(ini, a)
+        if a in ("levanta_mal", "levanta_bien", "empuja", "escribe", "trepa", "duerme", "sentado", "resbala", "agachado", "corre", "baila"):
+            return [ini]  # la acción es la escena
+        return self.actuacion(ini, a)
 
     def contenido(self, c, t):
         W, S, el, a = self.W, self.suelo, self.elem[:2], self.d.get("accion")
@@ -539,7 +559,7 @@ class MalBien(Escena):
                     _dolor(c, px, piso - alto * .50, t)
             tx, ty, an = (r.left() + r.width() * .72, r.centerY() + 40, r.width() * .48) if self.v else (r.centerX(), r.top() + 105, r.width() * .8)
             if e["dib"] and self.v:
-                e["dib"].pintar(c, tx, ty - 95, 190, (t - e["t"] - .2) / .8)
+                e["dib"].vivo(c, tx, ty - 95, 180, (t - e["t"] - .2) / .8, t - e["t"])
                 ty += 75
             texto(c, e["texto"], tx, ty, an, 2, 58, centrar_v=True)
             q = suave((t - e["t"] - .5) / .4)
@@ -558,14 +578,21 @@ class Pasos(Escena):
         self.elem = self.elem[:5 if not self.v else 4]
         ac = self.d.get("accesorios") or []
         self.prota = Muneco([(0, "camina", "feliz")], self.d.get("estilo", 0), 0, ac)
-        self.quieto = Muneco([(0, "senala_arriba", "feliz")], self.d.get("estilo", 0), 0, ac)
+        self.haciendo = []
+        fijos = self.d.get("actos") or []
+        for n, e in enumerate(self.elem):  # el gesto sale del letrero del paso o de lo que se narra en ese momento
+            dichas = [p for t, p in self.palabras() if e["t"] - .4 <= t < e["t"] + 2.6]
+            a = next((x for x in map(acto_de, _norm(e["texto"]).split() + dichas) if x and x[0] not in ("niega", "camina", "corre")), None) or ("senala_arriba", "feliz")
+            if n < len(fijos):
+                a = (fijos[n], "feliz")
+            self.haciendo.append(Muneco([(0, a[0], a[1])], self.d.get("estilo", 0), 0, ac))
 
     def contenido(self, c, t):
         W, n, el = self.W, len(self.elem), self.elem
         if not n:
             return
         if self.v:
-            y0, y1 = self.arriba + 10, self.suelo - 330
+            y0, y1 = self.arriba + 10, self.suelo - 375
             al = (y1 - y0) / n
             lado = min(al * .84, 250)
             for i, e in enumerate(el):
@@ -583,7 +610,7 @@ class Pasos(Escena):
                 if k > 0 and e["dib"]:
                     texto(c, e["texto"], 480, cy, W - 590, 3, 60, alfa=suave((k - .3) / .3), izq=True, centrar_v=True)
             xs = [W * (.2 + .6 * i / max(1, n - 1)) for i in range(n)]
-            alto = 290
+            alto = 330
             self.adornos(c, t, [(W - 110, self.suelo - 70, 120)])
         else:
             an = (W - 120) / n
@@ -601,7 +628,7 @@ class Pasos(Escena):
         ini = xs[i - 1] if i else -140
         k = (t - el[i]["t"]) / (1.2 if i else 1.3)
         x = ini + (xs[i] - ini) * suave(k)
-        (self.prota if k < .93 else self.quieto).pintar(c, x, self.suelo, alto, t, self.boca(t))
+        (self.prota if k < .93 else self.haciendo[i]).pintar(c, x, self.suelo, alto, t, self.boca(t))
 
     def _numero(self, c, i, x, y, k):
         if k <= 0:
@@ -622,8 +649,7 @@ class Compara(Escena):
         super().preparar()
 
     def guion_prota(self):
-        g = [(0, "duda", "serio")]
-        return g + [(self.elem[-1]["t"] + 1.2, "piensa", "serio")] if self.elem else g
+        return self.actuacion((0, "duda", "serio"), "piensa")
 
     def contenido(self, c, t):
         W = self.W
@@ -778,7 +804,7 @@ class Resumen(Escena):
             tx = x0 + 105
             if e["dib"]:
                 lado = min(al * .92, 140)
-                e["dib"].pintar(c, tx + lado / 2, cy, lado, k / .8)
+                e["dib"].vivo(c, tx + lado / 2, cy, lado * .92, k / .8, k)
                 tx += lado + 24
             texto(c, e["texto"], tx, cy, x0 + an - tx, 2, 68, alfa=suave(k / .3), izq=True, centrar_v=True)
         self.prota.pintar(c, W * (.5 if self.v else .17), self.suelo, 420 if self.v else 540, t, self.boca(t))

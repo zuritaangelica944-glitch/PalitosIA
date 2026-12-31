@@ -122,10 +122,12 @@ def _lista(x, a, b):
     return {"type": "array", "items": x, "minItems": a, "maxItems": b}
 
 
+GESTOS = [p for p in POSES if p not in ("cae", "trepa", "duerme", "sentado", "escribe", "patea", "levanta_mal", "levanta_bien", "resbala", "quieto")]
 _ELEM = _obj(dibujo=_S, texto=_S)
 _ESCENA = _obj(tipo={"type": "string", "enum": ["actua", "mal_bien", "explica", "pasos", "compara", "dato", "dialogo"]},
                titulo=_S, narracion=_S, elementos=_lista(_ELEM, 1, 4),
                accion={"type": "string", "enum": list(POSES)}, accion_bien={"type": "string", "enum": list(POSES)}, suceso={"type": "string", "enum": list(SUCESOS)},
+               actos=_lista({"type": "string", "enum": GESTOS}, 2, 4),
                accesorios=_lista({"type": "string", "enum": list(ACCESORIOS)}, 0, 3), objeto=_S, decorado=_lista(_S, 3, 4), emocion={"type": "string", "enum": list(EMOCIONES)},
                fondo={"type": "string", "enum": list(FONDOS)}, personajes={"type": "integer", "enum": [1, 2, 3]}, cifra=_S,
                dialogo=_lista(_obj(quien={"type": "string", "enum": ["A", "B"]}, texto=_S), 0, 4))
@@ -202,6 +204,7 @@ En cada escena:
 - accion y emocion: lo que hace y siente el personaje en ese momento.
 - Nunca escribas las palabras «texto» ni «letrero» como contenido.
 - fondo: el lugar donde ocurre. altura = andamio alto; obra = construcción; bodega = estantes con cajas.
+- actos: el gesto del personaje en CADA frase de la narración, en orden (en "pasos", uno por paso). Debe representar lo que esa frase dice: si dice que llames, telefono; que limpies, limpia; que no lo hagas, niega; que revises, revisa.
 - suceso: lo que pasa alrededor. caida = se cae de un andamio; caida_frenada = el arnés lo sostiene; objeto_cae = le cae una herramienta; derrame = charco; también fuego, electricidad, idea, dinero, estres, corazon, crecimiento, engranajes, alerta, microbios. Usa "ninguno" si no aplica.
 - accesorios: ropa o equipo del personaje en esa escena (vacío si no aplica).
 - objeto: en inglés, lo que lleva en la mano, o vacío.
@@ -402,6 +405,7 @@ def revisar_escena(e):
     e["accion_bien"] = e.get("accion_bien") if e.get("accion_bien") in POSES else "celebra"
     e["suceso"] = e.get("suceso") if e.get("suceso") in SUCESOS else "ninguno"
     e["accesorios"] = [a for a in dict.fromkeys(e.get("accesorios") or []) if a in ACCESORIOS]
+    e["actos"] = [a for a in e.get("actos") or [] if a in POSES][:5]
     e["decorado"] = [str(x) for x in e.get("decorado") or []][:4]
     ps = e["titulo"].split()
     if len(ps) > 2 and sum(p[:1].isupper() for p in ps) > len(ps) * .6 and not e["titulo"].isupper():  # Título Así -> Título así

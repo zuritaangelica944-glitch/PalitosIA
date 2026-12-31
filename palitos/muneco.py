@@ -2,6 +2,8 @@
 import math
 import skia
 
+from .dibujos import buscar, dibujo
+
 TINTA = 0xFF111111
 BRAZO, PIERNA, TORSO, RX, RY = 17.0, 21.5, 28.0, 19.0, 14.2
 ALTO = 2 * PIERNA + TORSO + 2 * RY  # unidades de alto del muñeco
@@ -158,7 +160,105 @@ def empuja(t):
     return _p((78, 88), (86, 92), pi=(-38 + 14 * a, -30), pd=(16 + 14 * a, 6), lean=20)
 
 
-POSES = dict(cae=cae, trepa=trepa, escribe=escribe, levanta_mal=levanta_mal, levanta_bien=levanta_bien, resbala=resbala, telefono=telefono, empuja=empuja,
+def niega(t):
+    o = _oscila(t, 1.5)
+    return _p((-36, 26), (66, 158 + 20 * o), cab=8 * _oscila(t, 1.5, 1.2))
+
+
+def limpia(t):
+    o = _oscila(t, .8)
+    return _p((40 + 12 * o, 62 + 14 * o), (62 + 14 * o, 40 + 18 * o), pi=(-20, -12), pd=(18 + 4 * o, 8), lean=13 + 4 * o, cab=6)
+
+
+def frota(t):
+    o = _oscila(t, 2.4)
+    return _p((-40, 58 + 9 * o), (40, -58 + 9 * o), cab=5, lean=3)
+
+
+def respira(t):
+    k = .5 - .5 * cs(t * 2 * math.pi / 3.6)
+    return _p((-24 - 74 * k, -18 - 118 * k), (24 + 74 * k, 18 + 118 * k), cab=-5 * k, salto=1.2 * k)
+
+
+def revisa(t):
+    o = _oscila(t, .45)
+    return _p((-30, 24), (70 + 6 * o, 118 + 10 * o), lean=9 + 3 * o, cab=6 + 5 * o)
+
+
+def escucha(t):
+    o = _oscila(t, .5)
+    return _p((-24, -8), (78, 171 + 2 * o), lean=11 + 2 * o, cab=13 + 3 * o)
+
+
+def anota(t):
+    o = _oscila(t, 3)
+    return _p((30, 86 + 9 * o), (34, 104), cab=9)
+
+
+def lee(t):
+    o = _oscila(t, .4)
+    return _p((24, 96), (40, 112), cab=8 + 4 * o)
+
+
+def martilla(t):
+    k = (t * 1.35) % 1
+    a = 152 - 14 * k / .65 if k < .65 else 138 - 76 * (k - .65) / .35 if k < .85 else 74 + 78 * (k - .85) / .15
+    return _p((-20, 30), (74, a), lean=5, cab=4)
+
+
+def bebe(t):
+    o = _oscila(t, .5)
+    return _p((-24, -12), (62, 196 + 4 * o), cab=-9 - 3 * o)
+
+
+def suda(t):
+    o = _oscila(t, 1.1)
+    return _p((-18, -10), (80, 178 + 11 * o), pi=(-12, -8), pd=(12, 8), lean=5, cab=7)
+
+
+def duele(t):
+    o = _oscila(t, 1.3)
+    return _p((-46, 40 + 3 * o), (30, 12), pi=(-16, -4), pd=(22, -6), lean=24 + 2 * o, cab=10 + 3 * o)
+
+
+def estira(t):
+    o = _oscila(t, .42)
+    return _p((-76 - 24 * o, -160 + 6 * o), (76 - 24 * o, 160 + 6 * o), lean=17 * o, cab=9 * o)
+
+
+def bosteza(t):
+    k = .5 - .5 * cs(t * 2 * math.pi / 3)
+    return _p((-50 - 36 * k, -110 - 48 * k), (56, 206), lean=-4 * k, cab=-10 * k)
+
+
+def manipula(t):
+    o = _oscila(t, 1.7)
+    return _p((26, 82 - 10 * o), (52, 92 + 18 * o), lean=7, cab=7)
+
+
+def pide_ayuda(t):
+    o = _oscila(t, 1.5)
+    return _p((-86 + 8 * o, -154 + 20 * o), (86 + 8 * o, 154 + 20 * o), cab=4 * o, salto=2.5 * abs(o))
+
+
+def conversa(t):
+    a, b = _oscila(t, .9), _oscila(t, .6, 1)
+    return _p((-34, 40), (54 + 16 * b, 96 + 26 * a), lean=4 + 2 * b, cab=6 * a)
+
+
+def cuenta_dinero(t):
+    o = _oscila(t, 2)
+    return _p((26, 84 + 12 * o), (44, 100), cab=7)
+
+
+def corazon(t):
+    k = abs(_oscila(t, .6))
+    return _p((-44, 74 - 3 * k), (44, -74 + 3 * k), cab=6, lean=1)
+
+
+POSES = dict(niega=niega, limpia=limpia, frota=frota, respira=respira, revisa=revisa, escucha=escucha, anota=anota, lee=lee, martilla=martilla, bebe=bebe,
+             suda=suda, duele=duele, estira=estira, bosteza=bosteza, manipula=manipula, pide_ayuda=pide_ayuda, conversa=conversa, cuenta_dinero=cuenta_dinero,
+             corazon=corazon, cae=cae, trepa=trepa, escribe=escribe, levanta_mal=levanta_mal, levanta_bien=levanta_bien, resbala=resbala, telefono=telefono, empuja=empuja,
              quieto=quieto, explica=explica, senala=senala, senala_arriba=senala_arriba, piensa=piensa, saluda=saluda,
              celebra=celebra, triste=triste, asustado=asustado, duda=duda, camina=camina, corre=corre, baila=baila,
              agachado=agachado, sentado=sentado, duerme=duerme, carga=carga, patea=patea, brazos_cruzados=brazos_cruzados)
@@ -187,6 +287,7 @@ class Muneco:
 
     def __init__(self, guion, estilo=0, semilla=0.0, accesorios=()):
         self.acc = set(accesorios)
+        self.mirada = None
         self.guion = sorted(guion, key=lambda g: g[0])
         self.estilo = estilo
         self.semilla = semilla
@@ -196,6 +297,7 @@ class Muneco:
         while i + 1 < len(self.guion) and self.guion[i + 1][0] <= t:
             i += 1
         t0, pose, emo = self.guion[i]
+        self._desde = t0 if i else 0
         v = POSES[pose](t + self.semilla)
         if i:
             k = (t - t0) / .38
@@ -263,11 +365,38 @@ class Muneco:
         c.rotate(cab + lean * .5)
         self._cabeza(c, 0, -RY + .4, t, emo, boca, pose == "duerme", w)
         c.restore()
-        if pose in ("piensa", "celebra", "saluda", "carga", "senala_arriba", "asustado", "baila", "agachado"):
+        if pose in ("piensa", "niega", "escucha", "bebe", "suda", "telefono", "bosteza", "pide_ayuda", "respira", "estira", "martilla", "celebra", "saluda", "carga", "senala_arriba", "asustado", "baila", "agachado"):
             self._brazos(c, bi, bd, tinta)
-        if objeto is not None:
+        from .actuacion import EN_MANO
+        if pose in EN_MANO:  # el objeto con el que actúa
+            n, lado, dx, dy, gi = EN_MANO[pose]
+            h = buscar(n)
+            if h:
+                m = bd[2]
+                k = suave((t - self._desde) / .25) if self._desde else 1
+                if pose == "martilla":
+                    gi = 150 - rf - 6
+                dibujo(h).pintar(c, m[0] + dx, m[1] + dy, lado * max(.05, k), 1, gi)
+        elif objeto is not None:
             m = bd[2]
             objeto.pintar(c, m[0] + 2, m[1] - 8, 26, 1, 0)
+        if pose == "suda":
+            for i in range(2):
+                q = (t * 1.1 + i * .5) % 1
+                c.drawOval(skia.Rect.MakeXYWH(cuello[0] + 17 + 7 * q, cuello[1] - 22 + 24 * q, 3.2, 4.8), _pinta(1, 0xFF5BB8F5, True))
+        elif pose == "duele":
+            for i in range(4):
+                a = math.radians(150 + i * 26)
+                r = 7 + 1.5 * s(t * 11)
+                c.drawPath(_linea([(r * cs(a) + 2, r * s(a) - 9), ((r + 6) * cs(a) + 2, (r + 6) * s(a) - 9)]), _pinta(1.9, 0xFFE5402F))
+        elif pose == "respira":
+            q = (t / 3.6) % 1
+            for i in range(3):
+                x = 24 + 16 * (q if q < .5 else 1 - q) + i * 3
+                c.drawPath(_curva((x, cuello[1] - 14 + i * 5), (x + 5, cuello[1] - 17 + i * 5), (x + 10, cuello[1] - 14 + i * 5)), _pinta(1.3, 0xFF7FBCE0))
+        elif pose == "conversa":
+            for i in range(3):
+                c.drawPath(_curva((23 + i * 5, cuello[1] - 15 - i * 2.4), (26 + i * 5.4, cuello[1] - 10), (23 + i * 5, cuello[1] - 5 + i * 2.4)), _pinta(1.3, (int(200 * (.5 + .5 * s(t * 9 - i))) << 24) | 0x333333))
         c.restore()
 
     def _ropa(self, c, cu, ho):
@@ -363,7 +492,8 @@ class Muneco:
         # ojos (parpadeo)
         ciclo = (t + self.semilla * 1.7) % 3.4
         cerrado = dormido or ciclo < .12
-        ojos = ((-3.4, -3.0), (6.6, -3.6))
+        mx, my = self.mirada(t) if self.mirada else (0, 0)
+        ojos = ((-3.4 + mx, -3.0 + my), (6.6 + mx, -3.6 + my))
         for ex, ey in ojos:
             if cerrado:
                 c.drawPath(_linea([(ex - 1.7, ey), (ex + 1.7, ey)]), _pinta(1.1))

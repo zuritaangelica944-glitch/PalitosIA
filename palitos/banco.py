@@ -81,7 +81,7 @@ def listos():
             else:
                 for kv in ext.split():
                     k, v = kv.split("=", 1)
-                    e[k] = v.split(",") if k == "accesorios" else v.replace("_", " ") if k == "cifra" else v
+                    e[k] = v.split(",") if k in ("accesorios", "actos") else v.replace("_", " ") if k == "cifra" else v
             g["escenas"].append(e)
     for g in out.values():
         cat, fondo, acc = g.pop("_")

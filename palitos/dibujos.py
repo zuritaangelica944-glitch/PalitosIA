@@ -181,6 +181,8 @@ def _a_skia(sp):
 
 class Dibujo:
     def __init__(self, h, lado=560):
+        self.nombre = next((x[4] for x in _indice() if x[0] == h), "")
+        self._mov = None
         svg = _abrir().read(h + ".svg").decode()
         # `lado` alto para que se vea nítido incluso en grande
         self.completo = self._raster(svg, lado)
@@ -215,6 +217,20 @@ class Dibujo:
         dom.setContainerSize(skia.Size(lado, lado))
         dom.render(sup.getCanvas())
         return sup.makeImageSnapshot()
+
+    def vivo(self, c, cx, cy, lado, avance, t):
+        """Se traza y luego cobra vida con el movimiento propio de lo que es."""
+        if self._mov is None:
+            from .actuacion import movimiento
+            self._mov = movimiento(self.nombre)
+        k = max(0, min(1, (avance - 1) * 1.4 + .4)) if avance > .7 else 0
+        dx, dy, g, sx, sy = self._mov(t)
+        c.save()
+        c.translate(cx + dx * lado * k, cy + dy * lado * k)
+        c.rotate(g * k if abs(g) < 90 else g * (k > 0))
+        c.scale(1 + (sx - 1) * k, 1 + (sy - 1) * k)
+        self.pintar(c, 0, 0, lado, min(1, avance))
+        c.restore()
 
     def pintar(self, c, cx, cy, lado, avance=1.0, giro=0.0):
         """avance 0..1: primero se traza la línea y luego entra el color."""
