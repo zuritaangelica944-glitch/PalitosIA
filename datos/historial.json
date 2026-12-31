@@ -27,6 +27,20 @@
    "segundos": 52.1,
    "voz": "qwen",
    "version": "video-2-1"
+  },
+  {
+   "fecha": 1798757376,
+   "medidas": [],
+   "tema": "El riesgo principal de no usar arnés en altura es la caída libre sin detención con consecuencias mortales o discapacitantes —desde fracturas múltiples, traumatismo craneoencefálico y lesión medular hasta la muerte— porque no existe un sistema que frene el descenso ni absorba el impacto al golpear",
+   "categoria": null,
+   "gancho": null,
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Caída Libre: El Peligro Real",
+   "segundos": 49.8,
+   "voz": "qwen",
+   "version": "video-3-1"
   }
  ],
  "aprendido": {
