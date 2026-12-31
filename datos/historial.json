@@ -13,6 +13,20 @@
    "segundos": 57.1,
    "voz": "qwen",
    "version": "video-1-1"
+  },
+  {
+   "fecha": 1798756293,
+   "medidas": [],
+   "tema": "Por qué nos da sueño después de almorzar",
+   "categoria": null,
+   "gancho": null,
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Por qué duermes después de comer?",
+   "segundos": 52.1,
+   "voz": "qwen",
+   "version": "video-2-1"
   }
  ],
  "aprendido": {
