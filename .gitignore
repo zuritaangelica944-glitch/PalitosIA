@@ -1,6 +1,6 @@
-salida/
-voces/
+/salida/
+/voces/
 pedido.json
 aviso.md
 __pycache__/
-muestras/
+/muestras/

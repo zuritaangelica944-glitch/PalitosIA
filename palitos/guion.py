@@ -11,6 +11,7 @@ import re
 import urllib.parse
 import urllib.request
 
+from .dibujos import _norm, _raiz
 from .escenas import FONDOS, TIPOS, limpio
 from .muneco import EMOCIONES, POSES
 
@@ -38,6 +39,7 @@ Reglas de contenido:
 - Usa los DATOS DE CONSULTA cuando tengan que ver con el tema. Si no estás seguro de una cifra, una fecha o un nombre, no lo pongas.
 - Si el tema es de salud, dinero, leyes o emergencias, da información general y recomienda acudir a un profesional o a las autoridades.
 - Español neutro, trato de tú, frases cortas que suenen naturales en voz alta. Escribe los números en palabras dentro de la narración. Sin emojis, sin asteriscos, sin paréntesis.
+- Tono de documental: sereno, intrigante y cercano. Casi sin signos de exclamación y sin sonar infantil, salvo que las indicaciones lo pidan.
 - No te presentes ni saludes en medio del video. No repitas lo ya dicho."""
 
 TIPOS_DESC = """Tipos de escena que puedes usar:
@@ -73,24 +75,36 @@ def preguntar(modelo, mensaje, esquema, temp=.6, largo=2200):
     raise RuntimeError(f"La IA no logró responder: {error}")
 
 
-def consultar(busquedas):
-    """Resumen de los artículos de Wikipedia más cercanos al tema."""
-    textos, fuentes = [], []
-    for b in busquedas[:3]:
+def _claves(t):
+    vacias = {"porque", "como", "para", "cuando", "hacer", "sobre", "despues", "antes", "nuestro", "nuestra", "cosas", "tiene", "funciona", "gente", "entre", "desde", "donde"}
+    return {_raiz(p) for p in _norm(t).split() if len(p) > 3 and p not in vacias}
+
+
+def consultar(tema, busquedas):
+    """Artículos de Wikipedia que de verdad traten del tema."""
+    textos, fuentes, vistos = [], [], set()
+    quiero = _claves(tema + " " + " ".join(busquedas))
+    for b in [tema] + busquedas[:4]:
         try:
-            q = urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": b, "srlimit": 1, "format": "json"})
-            hay = _json(f"{WIKI}?{q}")["query"]["search"]
-            if not hay or hay[0]["title"] in [f["titulo"] for f in fuentes]:
-                continue
-            titulo = hay[0]["title"]
-            q = urllib.parse.urlencode({"action": "query", "prop": "extracts", "explaintext": 1, "titles": titulo, "format": "json", "redirects": 1})
-            pag = next(iter(_json(f"{WIKI}?{q}")["query"]["pages"].values()))
-            tx = re.sub(r"\n+", "\n", re.sub(r"=+ ?(Véase también|Referencias|Bibliografía|Enlaces externos|Notas).*", "", pag.get("extract", ""), flags=re.S)).strip()
-            if len(tx) > 200:
-                textos.append(f"[{titulo}]\n{tx[:2600]}")
-                fuentes.append({"titulo": titulo, "url": "https://es.wikipedia.org/wiki/" + urllib.parse.quote(titulo.replace(" ", "_"))})
+            q = urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": b, "srlimit": 3, "format": "json"})
+            for hay in _json(f"{WIKI}?{q}")["query"]["search"]:
+                titulo = hay["title"]
+                # el título debe hablar de algo que se está buscando
+                if titulo in vistos or not _claves(titulo) & quiero:
+                    continue
+                vistos.add(titulo)
+                q2 = urllib.parse.urlencode({"action": "query", "prop": "extracts", "explaintext": 1, "titles": titulo, "format": "json", "redirects": 1})
+                pag = next(iter(_json(f"{WIKI}?{q2}")["query"]["pages"].values()))
+                tx = re.sub(r"\n+", "\n", re.sub(r"=+ ?(Véase también|Referencias|Bibliografía|Enlaces externos|Notas).*", "", pag.get("extract", ""), flags=re.S)).strip()
+                if len(tx) > 200 and "puede referirse a" not in tx[:200]:
+                    textos.append(f"[{titulo}]\n{tx[:2400]}")
+                    fuentes.append({"titulo": titulo, "url": "https://es.wikipedia.org/wiki/" + urllib.parse.quote(titulo.replace(" ", "_"))})
+                    break
         except Exception as e:
             print(f"  no pude consultar «{b}»: {e}", flush=True)
+        if len(textos) == 3:
+            break
+    print("  fuentes: " + (", ".join(f["titulo"] for f in fuentes) or "ninguna"), flush=True)
     return "\n\n".join(textos), fuentes
 
 
@@ -120,19 +134,28 @@ def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles=""):
     pedido = f"TEMA DEL VIDEO: {tema}" + (f"\nINDICACIONES: {detalles}" if detalles else "")
     print("· Investigando el tema…", flush=True)
     try:
-        b = preguntar(modelo, f"{pedido}\n\nEscribe de 2 a 3 búsquedas cortas (1 a 4 palabras, en español) para encontrar en una enciclopedia los conceptos clave de este tema.",
-                      _obj(busquedas=_lista(_S, 2, 3)), .2, 200)["busquedas"]
+        b = preguntar(modelo, f"{pedido}\n\nEscribe de 3 a 4 búsquedas cortas (1 a 3 palabras, en español) con los nombres de los artículos de enciclopedia que explican la CAUSA o el concepto central de este tema. Usa términos precisos, por ejemplo «ritmo circadiano» y no «cosas del sueño».",
+                      _obj(busquedas=_lista(_S, 3, 4)), .2, 200)["busquedas"]
     except (RuntimeError, KeyError):
         b = [tema]
-    datos, fuentes = consultar(b)
+    datos, fuentes = consultar(tema, b)
     base = f"{pedido}\n\nDATOS DE CONSULTA:\n{datos or '(sin datos: usa solo conocimientos generales y bien establecidos)'}\n\n"
+
+    print("· Entendiendo el tema a fondo…", flush=True)
+    exp = preguntar(modelo, base + """Antes de escribir el guion, explica el tema como lo haría un buen profesor.
+- respuesta: la respuesta directa y completa en 2 o 3 frases.
+- causas: de 3 a 5 ideas o mecanismos concretos que la explican, del más importante al menos, cada uno con su porqué. Solo lo que esté bien establecido.
+- ejemplo: una situación cotidiana que lo muestre.
+- mito: una creencia equivocada muy común sobre esto, o vacío si no hay una clara.""",
+                    _obj(respuesta=_S, causas=_lista(_S, 3, 5), ejemplo=_S, mito=_S), .2, 900)
+    base += "EXPLICACIÓN CORRECTA (la columna vertebral del video):\n" + exp["respuesta"] + "\n- " + "\n- ".join(exp["causas"]) + f"\nEjemplo: {exp['ejemplo']}\n" + (f"Mito: {exp['mito']}\n" if exp["mito"].strip() else "") + "\n"
 
     print("· Planeando el video…", flush=True)
     plan = preguntar(modelo, base + f"""Planea el video. Devuelve:
 - titulo: atractivo y honesto, máximo 45 letras.
 - gancho: 2 frases cortas. La primera, de máximo 12 palabras, debe atrapar en 3 segundos; la segunda dice qué se va a descubrir. Nada de «hola» ni «bienvenidos».
 - dibujos_portada: 3 palabras en inglés de objetos que representen el tema.
-- partes: exactamente {n} partes en orden lógico (qué es, por qué o cómo pasa, ejemplos, qué hacer…). Cada una con "titulo" y "puntos" (2 o 3 ideas concretas y correctas). Que no se repitan.
+- partes: exactamente {n} partes en orden lógico que respondan de frente a la pregunta del tema (la causa principal, las otras causas, el ejemplo, qué hacer…). Cada una con "titulo" y "puntos" (2 o 3 ideas concretas y correctas). Que no se repitan. Si hay una sola parte, sus puntos son las causas principales.
 - resumen: 3 o 4 ideas finales de máximo 6 palabras, cada una con un "dibujo" en inglés.
 - despedida: 1 frase que invite a aplicar lo aprendido.
 - descripcion: 2 frases para la descripción del video.
@@ -159,12 +182,12 @@ TIPOS YA USADOS: {', '.join(usados[-4:]) or 'ninguno'}
 
 Escribe SOLO la parte {i}: «{p['titulo']}». Son exactamente {POR_PARTE} escenas seguidas, de tipos variados, que desarrollen: {'; '.join(p['puntos'])}.
 En cada escena:
-- titulo: máximo 28 letras.
-- narracion: lo que dice la voz, de 2 a 3 frases (25 a 45 palabras), que continúe con lo anterior.
+- titulo: máximo 28 letras, con mayúscula solo al inicio.
+- narracion: lo que dice la voz, de 2 a 3 frases (25 a 45 palabras), que continúe con lo anterior y agregue una idea nueva de la EXPLICACIÓN CORRECTA. Cada escena debe enseñar algo; nada de relleno como «es un proceso fascinante».
 - elementos: dibujos que muestren justo lo que se narra, en el mismo orden. "texto" es un letrero en español de 1 a 3 palabras que aparezca también en la narración.
 - accion y emocion: lo que hace y siente el personaje en ese momento.
 - fondo: el lugar donde ocurre.
-- cifra: vacía, salvo en "dato".
+- cifra: vacía, salvo en "dato". Ahí va el número o la palabra que la narración dice y explica en esa misma escena, con su unidad (ejemplo: «8 horas»). Nunca inventes un número.
 - dialogo: vacío, salvo en "dialogo".""", _obj(escenas=_lista(_ESCENA, POR_PARTE, POR_PARTE)), .6)
         nuevas = [e for e in (revisar_escena(x) for x in r.get("escenas", [])) if e]
         usados += [e["tipo"] for e in nuevas]
@@ -226,6 +249,39 @@ def _corto(t, n):
     return re.sub(r"(\s+(de|del|la|el|los|las|un|una|y|o|en|con|a|que|para|por))+$", "", t).strip(" ,.;:")
 
 
+def _letras(n):
+    """Número entero en palabras (hasta 999 999)."""
+    u = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte".split()
+    d = "x x veinti treinta cuarenta cincuenta sesenta setenta ochenta noventa".split()
+    c = "x ciento doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos".split()
+    if n <= 20:
+        return u[n]
+    if n < 30:
+        return "veinti" + u[n - 20]
+    if n < 100:
+        return d[n // 10] + (" y " + u[n % 10] if n % 10 else "")
+    if n < 1000:
+        return "cien" if n == 100 else c[n // 100] + (" " + _letras(n % 100) if n % 100 else "")
+    return ("mil" if n // 1000 == 1 else _letras(n // 1000) + " mil") + (" " + _letras(n % 1000) if n % 1000 else "")
+
+
+def _cifra_dicha(cifra, narracion):
+    """La cifra en pantalla tiene que decirse en la narración: así nunca aparece un número suelto."""
+    nar = _norm(narracion)
+    m = re.search(r"\d[\d .]*(?:,\d+)?", cifra)
+    if not m:
+        ps = _claves(cifra)
+        return not ps or bool(ps & _claves(narracion))
+    crudo = m.group(0).strip(" .")
+    entero = re.sub(r"\D", "", crudo.split(",")[0])
+    if re.search(rf"(?<!\d){entero}(?!\d)", re.sub(r"(?<=\d)[ .](?=\d{{3}})", "", narracion)):
+        return True
+    if len(entero) > 6:
+        return False
+    dicho = _letras(int(entero))
+    return bool(re.search(rf"\b{re.escape(dicho)}\b", nar) or (dicho.endswith("uno") and re.search(rf"\b{dicho[:-1]}\b", nar)))
+
+
 def revisar_escena(e):
     """Deja la escena siempre dibujable, aunque la IA se haya equivocado."""
     if not isinstance(e, dict):
@@ -253,7 +309,7 @@ def revisar_escena(e):
         e["dialogo"] = []
     if t == "dato":
         e["cifra"] = _voz(e.get("cifra"))
-        if not 0 < len(e["cifra"]) <= 24:
+        if not 0 < len(e["cifra"]) <= 24 or not _cifra_dicha(e["cifra"], e["narracion"]):
             t = "explica"
     if (t == "compara" and len(els) < 2) or (t == "pasos" and len(els) < 2):
         t = "explica"

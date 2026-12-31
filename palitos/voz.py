@@ -47,9 +47,9 @@ def _espeak(texto, quien, ruta):
 # La voz se DISEÑA una vez a partir de esta descripción y se guarda en recursos/voces,
 # para que el narrador suene siempre igual en todos los videos.
 DESCRIPCION = {
-    "A": "Male voice, about 45 years old, deep, warm and resonant, like a professional documentary narrator and radio host "
+    "A": "Adult male voice, about 50 years old, very deep low-pitched baritone, warm, resonant and calm, like a professional documentary narrator and radio host "
          "from Buenos Aires. Native Rioplatense Argentine Spanish accent, very clear diction, natural pauses, engaging storytelling "
-         "tone with curiosity and conviction, medium pace, studio quality recording, no background noise.",
+         "tone, serene and intriguing, never shouting, low steady pitch, medium pace, studio quality recording, no background noise.",
     "B": "Female voice, about 28 years old, bright, friendly and expressive, native Latin American Spanish speaker, "
          "natural conversational tone, clear diction, studio quality recording, no background noise.",
 }
@@ -102,10 +102,39 @@ def _generar(funcion, texto, semilla):
     raise RuntimeError(f"la voz no logró decir bien: {texto[:60]}")
 
 
-def disenar(quien, ruta, descripcion="", semilla=11):
-    """Crea una voz original desde una descripción y guarda su muestra."""
+TONO = {"A": 112, "B": 205}  # altura buscada en Hz: grave para el narrador
+
+
+def tono(a, sr):
+    """Altura media de la voz en Hz."""
+    a = np.asarray(a, dtype=np.float64).squeeze()
+    n, fs = int(sr * .05), []
+    for i in range(0, len(a) - n, n // 2):
+        x = a[i:i + n] - a[i:i + n].mean()
+        if np.sqrt((x * x).mean()) < .03:
+            continue
+        c = np.correlate(x, x, "full")[n - 1:]
+        bajo, alto = int(sr / 320), int(sr / 65)
+        k = bajo + int(np.argmax(c[bajo:alto]))
+        if c[k] > .5 * c[0]:
+            fs.append(sr / k)
+    return float(np.median(fs)) if fs else 0.0
+
+
+def disenar(quien, ruta, descripcion="", semilla=11, intentos=1):
+    """Crea una voz original desde una descripción y guarda su muestra. Con varios intentos, se queda con la de mejor tono."""
     m = _cargar_qwen("VoiceDesign")
-    a, sr = _generar(lambda **k: m.generate_voice_design(text=TEXTO_REF, language="Spanish", instruct=descripcion or DESCRIPCION[quien], **k), TEXTO_REF, semilla)
+    mejor = None
+    for i in range(intentos):
+        a, sr = _generar(lambda **k: m.generate_voice_design(text=TEXTO_REF, language="Spanish", instruct=descripcion or DESCRIPCION[quien], **k), TEXTO_REF, semilla + 1000 * i)
+        hz = tono(a, sr)
+        print(f"  voz {quien}, intento {i + 1}: {hz:.0f} Hz", flush=True)
+        dif = abs(hz - TONO[quien]) / TONO[quien]
+        if mejor is None or dif < mejor[0]:
+            mejor = dif, a, sr
+        if dif < .1:
+            break
+    _, a, sr = mejor
     Path(ruta).parent.mkdir(parents=True, exist_ok=True)
     _guardar(ruta, a, sr)
 
@@ -115,7 +144,7 @@ def _qwen_hablar(texto, quien, ruta):
     if faltan:
         print("· Diseñando las voces (solo la primera vez)…", flush=True)
         for q in faltan:
-            disenar(q, CARPETA_REF / f"{q}.wav")
+            disenar(q, CARPETA_REF / f"{q}.wav", intentos=5)
     m = _cargar_qwen("Base")
     if quien not in _qwen["refs"]:
         _qwen["refs"][quien] = m.create_voice_clone_prompt(ref_audio=str(CARPETA_REF / f"{quien}.wav"), ref_text=TEXTO_REF)
