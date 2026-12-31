@@ -41,6 +41,20 @@
    "segundos": 49.8,
    "voz": "qwen",
    "version": "video-3-1"
+  },
+  {
+   "fecha": 1798757850,
+   "medidas": [],
+   "tema": "guiones/arnes.json",
+   "categoria": null,
+   "gancho": null,
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El arnés: 1 segundo que te salva",
+   "segundos": 56.6,
+   "voz": "qwen",
+   "version": "video-4-1"
   }
  ],
  "aprendido": {
