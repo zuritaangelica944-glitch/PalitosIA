@@ -1,0 +1,458 @@
+"""Lugares ilustrados y sucesos animados: lo que rodea al personaje según el contexto."""
+import math
+
+import skia
+
+from .dibujos import buscar, dibujo
+from .muneco import Muneco, TINTA, _curva, _linea, _pinta, suave
+
+L = 0xFF6F6B62      # línea del decorado, más suave que la de los personajes
+sin = math.sin
+
+
+def ico(c, nombre, x, y, lado, alfa=1.0, giro=0.0, k=1.0):
+    h = buscar(nombre)
+    if not h or k <= 0 or alfa <= 0:
+        return
+    if alfa < 1:
+        c.saveLayerAlpha(None, int(255 * alfa))
+    dibujo(h).pintar(c, x, y, lado, k, giro)
+    if alfa < 1:
+        c.restore()
+
+
+def rect(c, x, y, w, h, color, radio=6, borde=3.5, linea=L):
+    r = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, w, h), radio, radio)
+    c.drawRRect(r, _pinta(1, color, True))
+    if borde:
+        c.drawRRect(r, _pinta(borde, linea))
+
+
+def lin(c, pts, w=3.5, color=L):
+    c.drawPath(_linea(pts), _pinta(w, color))
+
+
+def nube(c, x, y, e=1.0, color=0xFFFFFFFF):
+    p = skia.Path()
+    p.moveTo(x - 60 * e, y + 30 * e)
+    p.cubicTo(x - 95 * e, y, x - 45 * e, y - 28 * e, x - 25 * e, y - 5 * e)
+    p.cubicTo(x - 10 * e, y - 48 * e, x + 48 * e, y - 38 * e, x + 40 * e, y)
+    p.cubicTo(x + 90 * e, y - 6 * e, x + 82 * e, y + 30 * e, x + 55 * e, y + 30 * e)
+    p.close()
+    c.drawPath(p, _pinta(1, color, True))
+    c.drawPath(p, _pinta(3.5, 0xFFB9CBD6))
+
+
+def engranaje(c, x, y, r, ang, color=0xFFC9CDD6, linea=L):
+    p, n = skia.Path(), 10
+    for i in range(n * 4):
+        a = math.radians(ang) + i * math.pi / (n * 2)
+        q = r if i % 4 in (0, 1) else r * .80
+        (p.moveTo if i == 0 else p.lineTo)(x + q * math.cos(a), y + q * sin(a))
+    p.close()
+    c.drawPath(p, _pinta(1, color, True))
+    c.drawPath(p, _pinta(3.5, linea))
+    c.drawCircle(x, y, r * .3, _pinta(1, 0xFFFFFFFF, True))
+    c.drawCircle(x, y, r * .3, _pinta(3.5, linea))
+
+
+# ------------------------------------------------------------------ lugares (parte fija)
+def _pared(c, W, H, S, pared, piso):
+    c.clear(pared)
+    c.drawRect(skia.Rect.MakeLTRB(0, S, W, H), _pinta(1, piso, True))
+
+
+def _ventana(c, x, y, w, h, cielo=0xFFCDEBFA):
+    rect(c, x, y, w, h, cielo, 8, 6)
+    lin(c, [(x + w / 2, y), (x + w / 2, y + h)], 4)
+    lin(c, [(x, y + h / 2), (x + w, y + h / 2)], 4)
+
+
+def _oficina(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFF1F5FB, 0xFFE3D5C3)
+    _ventana(c, W - 250, S - 640, 200, 220)
+    ico(c, "bar chart", 130, S - 560, 150, .6)
+    ico(c, "alarm clock", W * .5, S - 640, 90, .5)
+    rect(c, W - 300, S - 170, 320, 22, 0xFFC99B6B)
+    for x in (W - 275, W - 25):
+        lin(c, [(x, S - 148), (x, S)], 7)
+    ico(c, "laptop", W - 180, S - 225, 130, .85)
+    ico(c, "potted plant", 80, S - 95, 190, .85)
+
+
+def _fabrica(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFEEF1F4, 0xFFD3D6DB)
+    for i in range(3):
+        rect(c, 40 + i * (W / 3), S - 660, W / 3 - 90, 120, 0xFFDCEBF3)
+    for y, w in ((S - 720, 18), (S - 505, 12)):
+        lin(c, [(0, y), (W, y)], w, 0xFFB4BBC6)
+        lin(c, [(0, y - w / 2), (W, y - w / 2)], 3)
+        lin(c, [(0, y + w / 2), (W, y + w / 2)], 3)
+    rect(c, -20, S - 120, W + 40, 34, 0xFF7C828E)
+    for i in range(int(W / 90) + 1):
+        c.drawCircle(i * 90 + 30, S - 103, 12, _pinta(1, 0xFFC5CAD3, True))
+    for x in (90, W - 90):
+        lin(c, [(x, S - 86), (x, S)], 9)
+
+
+def _bodega(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFF7F0E4, 0xFFD9CDB9)
+    for lado in (0, 1):
+        x = 20 if not lado else W - 300
+        for f in range(4):
+            y = S - 60 - f * 165
+            rect(c, x, y, 280, 14, 0xFFE08A3C, 2)
+            for j in range(3):
+                if (f * 3 + j + lado) % 5:
+                    a = 70 + (f * 17 + j * 23) % 40
+                    rect(c, x + 12 + j * 90, y - a, 76, a, 0xFFD7AE7C, 3)
+                    lin(c, [(x + 50 + j * 90, y - a), (x + 50 + j * 90, y - a + 24)], 6, 0xFFEFDDBF)
+        for q in (x, x + 280):
+            lin(c, [(q, S - 640), (q, S)], 8, 0xFF3E6FB5)
+
+
+def _obra(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFE3F2FA, 0xFFDCC8A4)
+    nube(c, W * .22, S - 760, 1.2)
+    nube(c, W * .72, S - 690, .9)
+    # grúa
+    x = W - 170
+    for d in (-22, 22):
+        lin(c, [(x + d, S), (x + d, S - 720)], 6, 0xFFE0A030)
+    for i in range(12):
+        y = S - i * 60
+        lin(c, [(x - 22, y), (x + 22, y - 60)], 4, 0xFFE0A030)
+    lin(c, [(x - W * .42, S - 720), (x + 120, S - 720)], 9, 0xFFE0A030)
+    lin(c, [(x, S - 780), (x - W * .40, S - 720)], 4, 0xFFE0A030)
+    lin(c, [(x - W * .34, S - 720), (x - W * .34, S - 560)], 3)
+    rect(c, x - W * .34 - 45, S - 560, 90, 40, 0xFFB9BDC6)
+    # muro en construcción
+    for f in range(5):
+        for j in range(4 - (f > 2)):
+            rect(c, -20 + j * 82 + (f % 2) * 30, S - 44 - f * 44, 80, 42, 0xFFDB7F5B, 3, 3)
+    ico(c, "construction", W * .60, S - 60, 120, .9)
+
+
+def _hospital(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFEAF7F5, 0xFFCFE4E1)
+    lin(c, [(0, S - 380), (W, S - 380)], 10, 0xFFBFE3DC)
+    rect(c, 60, S - 640, 150, 150, 0xFFFFFFFF, 16)
+    for a, b in (((135, S - 612), (135, S - 518)), ((88, S - 565), (182, S - 565))):
+        lin(c, [a, b], 26, 0xFFE5534B)
+    rect(c, W - 330, S - 130, 340, 50, 0xFFFFFFFF, 12)
+    rect(c, W - 90, S - 170, 80, 45, 0xFFD7ECFA, 14)
+    for x in (W - 310, W - 20):
+        lin(c, [(x, S - 80), (x, S)], 7)
+    lin(c, [(W - 300, S - 420), (W - 300, S - 130)], 5)
+    rect(c, W - 330, S - 440, 60, 90, 0xFFD2F0FB, 12)
+    rect(c, W - 230, S - 640, 190, 130, 0xFF20303A, 12)
+
+
+def _escuela(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFFFF6E2, 0xFFE2C9A0)
+    rect(c, W * .05, S - 720, W * .90, 330, 0xFF3F7A63, 10, 12, 0xFFA9743F)
+    ico(c, "books", 100, S - 70, 140, .9)
+    ico(c, "globe showing americas", W - 100, S - 75, 140, .9)
+
+
+def _casa(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFFDF1EA, 0xFFE6CBAE)
+    _ventana(c, W - 270, S - 640, 210, 230)
+    rect(c, 70, S - 610, 150, 120, 0xFFFFFFFF, 6, 7, 0xFFB08050)
+    ico(c, "mountain", 145, S - 550, 95, .8)
+    ico(c, "couch and lamp", W - 160, S - 120, 270, .8)
+    ico(c, "potted plant", 80, S - 90, 180, .85)
+
+
+def _cocina(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFFFF7E8, 0xFFE4DACB)
+    for i in range(int(W / 90) + 1):
+        for j in range(2):
+            rect(c, i * 90, S - 390 + j * 90, 88, 88, 0xFFEAF3F2, 2, 2, 0xFFC9D6D4)
+    rect(c, -20, S - 210, W + 40, 26, 0xFFB98A5E)
+    for i in range(int(W / 210) + 1):
+        rect(c, i * 210, S - 184, 206, 184, 0xFFF3E2CB, 4)
+        lin(c, [(i * 210 + 170, S - 110), (i * 210 + 170, S - 80)], 6)
+    ico(c, "pot of food", W - 150, S - 275, 150, .95)
+    ico(c, "kitchen knife", 120, S - 270, 110, .9)
+
+
+def _laboratorio(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFEFF0FB, 0xFFD4D6E6)
+    for y in (S - 470, S - 640):
+        rect(c, 40, y, W - 80, 14, 0xFFB9BEDB, 2)
+        for i, n in enumerate(("test tube", "alembic", "books", "petri dish", "jar", "test tube")):
+            ico(c, n, 100 + i * (W - 200) / 5, y - 55, 100, .55)
+    rect(c, W - 330, S - 180, 350, 24, 0xFF8C93B8)
+    lin(c, [(W - 300, S - 156), (W - 300, S)], 8)
+    ico(c, "microscope", W - 170, S - 255, 160, .9)
+
+
+def _calle(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFE1F1FB, 0xFFA9ABB0)
+    colores = (0xFFF7D9C4, 0xFFDCE9D5, 0xFFF9E8B8, 0xFFD9DDF0, 0xFFF3CFD2)
+    x, i = -20, 0
+    while x < W:
+        an, al = 150 + (i * 53) % 90, 300 + (i * 97) % 300
+        rect(c, x, S - al, an, al + 4, colores[i % 5], 3)
+        for vy in range(int(S - al + 34), int(S - 70), 72):
+            for vx in (x + an * .2, x + an * .58):
+                rect(c, vx, vy, 28, 36, 0xFFFFFFFF, 3, 2.5)
+        x += an + 6
+        i += 1
+    c.drawRect(skia.Rect.MakeLTRB(0, S, W, S + 26), _pinta(1, 0xFFD5D3CC, True))
+    for k in range(9):
+        rect(c, k * W / 7, S + 90, W / 13, 14, 0xFFFFFFFF, 2, 0)
+
+
+def _campo(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFDDF1FC, 0xFFB9DE9E)
+    c.drawCircle(W - 150, S - 720, 70, _pinta(1, 0xFFFFE27A, True))
+    for cx, r, col in ((W * .1, 420, 0xFFCBE8B4), (W * .85, 460, 0xFFC2E3AB), (W * .48, 520, 0xFFB4DB9B)):
+        c.drawOval(skia.Rect.MakeLTRB(cx - r, S - r * .55, cx + r, S + r * .55), _pinta(1, col, True))
+        c.drawPath(_curva((cx - r, S), (cx, S - r * 1.1), (cx + r, S)), _pinta(3, 0xFF9CC884))
+    c.drawRect(skia.Rect.MakeLTRB(0, S, W, H), _pinta(1, 0xFFA9D58C, True))
+    for i, n in enumerate(("deciduous tree", "evergreen tree", "sunflower", "deciduous tree")):
+        ico(c, n, (90, W - 100, W * .24, W - 270)[i], S - (120, 130, 50, 80)[i], (260, 280, 110, 170)[i], .9)
+
+
+def _noche(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFD5DDF4, 0xFFB4BEDD)
+    c.drawCircle(W - 150, S - 700, 75, _pinta(1, 0xFFFFF3BF, True))
+    c.drawCircle(W - 120, S - 720, 66, _pinta(1, 0xFFD5DDF4, True))
+    for i in range(24):
+        c.drawCircle((i * 311 + 70) % W, 60 + (i * 173) % int(S * .7), 3 + i % 3, _pinta(1, 0xFFFFFFFF, True))
+
+
+def _altura(c, W, H, S, y0):
+    """Trabajo en alturas: la plataforma está arriba y la ciudad, abajo."""
+    _pared(c, W, H, S, 0xFFD9EFFB, 0xFFBFE0F2)
+    nube(c, W * .2, S - 820, 1.3)
+    nube(c, W * .78, S - 560, 1.1)
+    x, i = -10, 0
+    while x < W:
+        an, al = 70 + (i * 37) % 50, 70 + (i * 61) % 120
+        rect(c, x, H - al - (H - S) * .0, an, al, 0xFFC3D3E4, 2, 2.5, 0xFF9FB3C8)
+        x += an + 4
+        i += 1
+
+
+def _nada(c, W, H, S, y0):
+    c.clear(0xFFFDFCF7)
+    c.drawRect(skia.Rect.MakeLTRB(0, S, W, H), _pinta(1, 0xFFF3EFE2, True))
+
+
+LUGARES = dict(nada=_nada, oficina=_oficina, fabrica=_fabrica, bodega=_bodega, obra=_obra, altura=_altura, hospital=_hospital, escuela=_escuela,
+               casa=_casa, cocina=_cocina, laboratorio=_laboratorio, calle=_calle, campo=_campo, noche=_noche)
+_fotos = {}
+
+
+def pintar_lugar(c, nombre, W, H, S, y0, t):
+    """Fondo fijo (se dibuja una vez y se reutiliza) más sus partes que se mueven."""
+    nombre = nombre if nombre in LUGARES else "nada"
+    k = (nombre, W, H, S)
+    if k not in _fotos:
+        sup = skia.Surface(int(W), int(H))
+        LUGARES[nombre](sup.getCanvas(), W, H, S, y0)
+        _fotos[k] = sup.makeImageSnapshot()
+    c.drawImage(_fotos[k], 0, 0)
+    if nombre == "fabrica":
+        engranaje(c, 120, S - 330, 88, t * 40, 0xFFD5D9E1)
+        engranaje(c, 262, S - 262, 62, -t * 57 + 12, 0xFFE3D3B4)
+        for i in range(int(W / 330) + 2):
+            x = (i * 330 + t * 60) % (W + 330) - 120
+            rect(c, x, S - 196, 90, 74, 0xFFD7AE7C, 4)
+    elif nombre == "hospital":
+        p = skia.Path()
+        for i in range(60):
+            q = (i / 60 * 2 + t * .9) % 1
+            y = {True: -34, False: 0}[.42 < q < .47] + {True: 22, False: 0}[.48 < q < .52]
+            (p.moveTo if i == 0 else p.lineTo)(W - 222 + i * 2.9, S - 572 + y)
+        c.drawPath(p, _pinta(4, 0xFF6BE58C))
+    elif nombre == "calle":
+        ico(c, "automobile", W + 150 - (t * 190) % (W + 500), S + 62, 170, 1)
+    elif nombre in ("campo", "obra", "altura"):
+        for i in range(3):
+            x = (i * W * .4 + t * 26) % (W + 160) - 80
+            y = S - 640 - i * 70 + 10 * sin(t * 3 + i)
+            a = 14 * sin(t * 7 + i * 2)
+            c.drawPath(_linea([(x - 26, y - a), (x, y), (x + 26, y - a)]), _pinta(4, 0xFF66727C))
+    elif nombre == "noche":
+        for i in range(8):
+            c.drawCircle((i * 311 + 70) % W, 60 + (i * 173) % int(S * .7), 3 + 3 * abs(sin(t * 1.5 + i)), _pinta(1, 0xFFFFFFFF, True))
+    elif nombre == "cocina":
+        for i in range(3):
+            q = (t * .4 + i / 3) % 1
+            c.drawPath(_curva((W - 170 + i * 22, S - 330 - q * 90), (W - 150 + i * 22, S - 350 - q * 90), (W - 170 + i * 22, S - 372 - q * 90)), _pinta(5, 0x55777777))
+
+
+# ------------------------------------------------------------------ sucesos
+def _estallido(c, x, y, r, k, texto_fn, palabra, color=0xFFFFD24D):
+    if k <= 0:
+        return
+    z = min(1, k * 4) * (1 + .15 * math.exp(-k * 5) * sin(k * 30))
+    p = skia.Path()
+    for i in range(24):
+        a = i * math.pi / 12
+        q = r * (1 if i % 2 else .72) * z
+        (p.moveTo if i == 0 else p.lineTo)(x + q * 1.35 * math.cos(a), y + q * sin(a))
+    p.close()
+    c.drawPath(p, _pinta(1, color, True))
+    c.drawPath(p, _pinta(5))
+    if z > .7:
+        texto_fn(c, palabra, x, y, r * 2, 1, int(r * .62) // 2 * 2, titulo=True, centrar_v=True)
+
+
+def _plataforma(c, x0, x1, y, S):
+    for x in (x0 + 26, x1 - 26):
+        lin(c, [(x, y), (x, S + 30)], 11, 0xFF8893A3)
+    n = 5
+    for i in range(n):
+        a, b = y + 20 + (S - y) * i / n, y + 20 + (S - y) * (i + 1) / n
+        lin(c, [(x0 + 26, a), (x1 - 26, b)], 5, 0xFFA5AFBC)
+        lin(c, [(x0 + 26, b), (x1 - 26, b)], 7, 0xFF8893A3)
+    rect(c, x0, y, x1 - x0, 24, 0xFFE3B36B, 4, 4.5, TINTA)
+
+
+def suceso_altura(c, e, t, T, texto_fn, protegido):
+    """Caída desde una plataforma: con arnés, la cuerda frena; sin él, aparece la alerta."""
+    W, S = e.W, e.suelo
+    alto = 350 if e.v else 300
+    y = S - (440 if e.v else 330)
+    x0, x1 = (-10, W * .52) if e.v else (W * .28, W * .52)
+    inicio = min(2.2, T * .3)
+    acc = {"casco", "chaleco"} | ({"arnes"} if protegido else set())
+    x = x0 + (x1 - x0) * .55
+    ancla = (x1 + 75, y - alto - 60)
+    _plataforma(c, x0, x1, y, S)
+    if protegido:
+        lin(c, [(x0 + 26, y), (x0 + 26, ancla[1])], 12, 0xFF8893A3)
+        lin(c, [(x0 + 20, ancla[1]), (x1 + 130, ancla[1])], 14, 0xFF8893A3)
+        c.drawCircle(*ancla, 13, _pinta(6, 0xFFE5533D))
+    k = t - inicio
+    if k < 0:
+        paso = suave(t / inicio)
+        px, py = x + (x1 - x) * paso * .8, y
+        m = Muneco([(0, "camina", "feliz")], 0, 0, acc)
+        m.pintar(c, px, py, alto, t, e.boca(t))
+    else:
+        largo = 185
+        g = 1500
+        cae = .5 * g * k * k
+        px = x1 + 75
+        if protegido:
+            tope = math.sqrt(2 * largo / g)
+            if k > tope:
+                q = k - tope
+                cae = largo + 46 * math.exp(-q * 1.7) * sin(q * 9)
+                px += 34 * math.exp(-q * .8) * sin(q * 2.6)
+        py = y + cae
+        if protegido or cae < S - y + 500:
+            pose = "celebra" if protegido and k > 2.2 else "cae"
+            m = Muneco([(0, pose, "feliz" if pose == "celebra" else "sorpresa")], 0, 0, acc)
+            if protegido:
+                c.drawPath(_curva(ancla, ((ancla[0] + px) / 2 + 6, (ancla[1] + py - alto * .62) / 2), (px, py - alto * .60)), _pinta(7, 0xFFE5533D))
+            else:
+                for i in range(4):
+                    lin(c, [(px - 60 + i * 40, py - alto - 40 - i % 2 * 30), (px - 60 + i * 40, py - alto - 150)], 5, 0xAA555555)
+            m.pintar(c, px, py, alto, t, 0, sombra=False)
+        if protegido:
+            if .45 < k:
+                _estallido(c, W * .80 if e.v else W * .70, y - alto * .2 if not e.v else S - 640, 92, k - .45, texto_fn, "¡Clac!")
+        elif k > .75:
+            q = k - .75
+            z = 1 + .06 * sin(q * 9)
+            ico(c, "warning", W * .74 if e.v else W * .66, y + 60 if e.v else y - 20, 300 * z, 1, 0, min(1, q * 2.2))
+            for i, (n, dx) in enumerate((("fracture leg", -105), ("ambulance", 105))):
+                ico(c, n, (W * .74 if e.v else W * .72) + dx, S - 130 if e.v else S - 110, 200, 1, 0, min(1, max(0, q - 1 - i * .7) * 2))
+
+
+def suceso(c, e, nombre, t, T, x, cabeza, texto_fn, acc):
+    """Efectos sobre el personaje. x = centro; cabeza = altura de la parte de arriba de la cabeza."""
+    W, S = e.W, e.suelo
+    i0 = .9
+    k = t - i0
+    if nombre == "objeto_cae":
+        ciclo = (t - i0) % 3.2
+        if t > i0:
+            choque = .52
+            if ciclo < choque:
+                y = cabeza - 420 + 420 * (ciclo / choque) ** 2
+                ico(c, "wrench", x + 6, y - 40, 105, 1, ciclo * 260)
+            elif "casco" in acc:
+                q = ciclo - choque
+                ico(c, "wrench", x + 6 + q * 330, cabeza - 40 - 330 * q + 900 * q * q, 105, max(0, 1 - max(0, q - .8) * 4), q * 420)
+                if q < 1.1:
+                    _estallido(c, x - 190, cabeza - 30, 76, q, texto_fn, "¡Toc!")
+            else:
+                q = ciclo - choque
+                if q < 1.6:
+                    _estallido(c, x - 180, cabeza - 40, 84, q, texto_fn, "¡Ay!", 0xFFFF8E7A)
+                for j in range(3):
+                    a = t * 4 + j * 2.1
+                    ico(c, "star", x + 105 * math.cos(a), cabeza - 24 + 24 * sin(a), 48)
+    elif nombre == "derrame":
+        c.drawOval(skia.Rect.MakeXYWH(x - 170, S - 12, 340, 40), _pinta(1, 0xFF9AD3F2, True))
+        c.drawOval(skia.Rect.MakeXYWH(x - 170, S - 12, 340, 40), _pinta(4, 0xFF4B9CC8))
+        ico(c, "warning", x - 290, S - 85, 150, 1, 6 * sin(t * 5), min(1, max(0, k) * 2))
+    elif nombre == "fuego":
+        for j in range(5):
+            q = (t * .5 + j / 5) % 1
+            c.drawCircle(W - 210 + 60 * sin(j * 2 + t), S - 170 - q * 520, 30 + 70 * q, _pinta(1, (int(120 * (1 - q)) << 24) | 0x6B6B6B, True))
+        for j, (dx, l) in enumerate(((-300, 170), (-200, 260), (-90, 190))):
+            ico(c, "fire", W + dx, S - l * .42, l * (1 + .07 * sin(t * 11 + j)), 1, 4 * sin(t * 9 + j), min(1, max(0, t - .2 * j) * 2))
+    elif nombre == "electricidad":
+        if int(t * 7) % 3:
+            for j in range(4):
+                a = j * 1.6 + int(t * 9)
+                x0, y0 = x + 150 * math.cos(a), cabeza + 170 + 190 * sin(a)
+                lin(c, [(x0, y0), (x0 + 34, y0 - 42), (x0 + 12, y0 - 50), (x0 + 52, y0 - 104)], 9, 0xFFFFC21A)
+        ico(c, "high voltage", x + 270, cabeza + 60, 190 * (1 + .05 * sin(t * 14)), 1, 0, min(1, t * 1.6))
+    elif nombre == "idea":
+        ico(c, "light bulb", x, cabeza - 105, 170 * (1 + .05 * sin(t * 5)), 1, 0, min(1, max(0, k) * 2))
+        if k > .5:
+            for j in range(8):
+                a = j * math.pi / 4 + t * .5
+                lin(c, [(x + 105 * math.cos(a), cabeza - 115 + 105 * sin(a)), (x + 138 * math.cos(a), cabeza - 115 + 138 * sin(a))], 7, 0xFFFFC21A)
+    elif nombre == "dinero":
+        for j in range(12):
+            y = (j * 173 + t * (240 + j * 11)) % (S - 60)
+            ico(c, "coin" if j % 3 else "dollar banknote", (j * 263 + 70) % W, y, 74, .95, t * 90 + j * 40)
+    elif nombre == "estres":
+        p = skia.Path()
+        n = 130
+        for j in range(int(n * min(1, t / 1.6)) + 2):
+            a = j * .52 + t * .8
+            r = 40 + 34 * sin(j * 1.7)
+            (p.moveTo if j == 0 else p.lineTo)(x + r * 2.1 * math.cos(a), cabeza - 95 + r * sin(a))
+        c.drawPath(p, _pinta(5))
+        for j in range(5):
+            a = t * 1.1 + j * 1.26
+            ico(c, ("envelope", "alarm clock", "page facing up", "mobile phone", "red exclamation mark")[j], x + 250 * math.cos(a), cabeza + 40 + 120 * sin(a), 88, 1, 12 * sin(t * 4 + j))
+    elif nombre == "corazon":
+        b = 1 + .13 * max(0, sin(t * 7)) ** 3
+        ico(c, "red heart", x + (250 if not e.v else 270), cabeza + 130, 230 * b, 1, 0, min(1, t * 1.5))
+    elif nombre == "crecimiento":
+        x0 = x + 150
+        for j in range(4):
+            q = suave((t - .5 - j * .3) / .5)
+            h = (70 + 75 * j) * q
+            if h > 2:
+                rect(c, x0 + j * 72, S - h, 56, h, (0xFFFFD24D, 0xFFFFA48F, 0xFF8FD3F7, 0xFFA5DE9B)[j], 4, 5, TINTA)
+        ico(c, "chart increasing", x - 250, cabeza + 90, 180, 1, 0, min(1, max(0, t - 1.4)))
+    elif nombre == "engranajes":
+        engranaje(c, x + 260, cabeza + 50, 105, t * 50, 0xFFFFD24D, TINTA)
+        engranaje(c, x + 395, cabeza + 190, 78, -t * 67 + 9, 0xFF8FD3F7, TINTA)
+        engranaje(c, x - 265, cabeza + 90, 88, t * 44, 0xFFFFA48F, TINTA)
+    elif nombre == "alerta":
+        a = .5 + .5 * sin(t * 6)
+        c.drawRect(skia.Rect.MakeLTRB(0, 0, W, e.H), _pinta(34, (int(150 * a) << 24) | 0xE5402F))
+        ico(c, "warning", x, cabeza - 120, 190 * (1 + .07 * a), 1, 0, min(1, t * 2))
+    elif nombre == "microbios":
+        for j in range(8):
+            a = j * .785 + t * .5
+            ico(c, "microbe", x + (250 + 26 * sin(t * 2 + j)) * math.cos(a), cabeza + 170 + 240 * sin(a), 80 + 20 * (j % 3), 1, 20 * sin(t * 2 + j), min(1, max(0, t - j * .12) * 2))
+
+
+SUCESOS = ("ninguno", "caida", "caida_frenada", "objeto_cae", "derrame", "fuego", "electricidad", "idea", "dinero", "estres", "corazon",
+           "crecimiento", "engranajes", "alerta", "microbios")

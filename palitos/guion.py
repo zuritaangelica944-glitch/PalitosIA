@@ -11,9 +11,10 @@ import re
 import urllib.parse
 import urllib.request
 
-from .dibujos import _norm, _raiz
+from .dibujos import _norm, _raiz, buscar
 from .escenas import FONDOS, TIPOS, limpio
-from .muneco import EMOCIONES, POSES
+from .escenarios import SUCESOS
+from .muneco import ACCESORIOS, EMOCIONES, POSES
 
 OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 WIKI = os.environ.get("WIKI_URL", "https://es.wikipedia.org/w/api.php")
@@ -43,8 +44,9 @@ Reglas de contenido:
 - No te presentes ni saludes en medio del video. No repitas lo ya dicho."""
 
 TIPOS_DESC = """Tipos de escena que puedes usar:
-- explica: un personaje explica con 1 a 4 dibujos. La más usada.
-- actua: el personaje VIVE la situación (usa "accion" y "emocion", 1 o 2 dibujos, y "personajes" de 1 a 3).
+- actua: el personaje VIVE la situación en el lugar. Es la más importante: muestra la historia. Usa "accion", "suceso", "accesorios" y "objeto".
+- mal_bien: compara la forma equivocada y la correcta. "accion" es lo que hace mal, "accion_bien" lo que hace bien, y 2 elementos con el letrero de cada una.
+- explica: un personaje explica con 2 a 4 dibujos.
 - pasos: proceso u orden de 3 a 4 pasos, un dibujo por paso.
 - compara: exactamente 2 dibujos, uno frente al otro.
 - dato: una cifra o palabra clave muy grande en "cifra" (máximo 14 letras) y 1 dibujo.
@@ -121,17 +123,17 @@ def _lista(x, a, b):
 
 
 _ELEM = _obj(dibujo=_S, texto=_S)
-_ESCENA = _obj(tipo={"type": "string", "enum": ["explica", "actua", "pasos", "compara", "dato", "dialogo"]},
+_ESCENA = _obj(tipo={"type": "string", "enum": ["actua", "mal_bien", "explica", "pasos", "compara", "dato", "dialogo"]},
                titulo=_S, narracion=_S, elementos=_lista(_ELEM, 1, 4),
-               accion={"type": "string", "enum": list(POSES)}, emocion={"type": "string", "enum": list(EMOCIONES)},
+               accion={"type": "string", "enum": list(POSES)}, accion_bien={"type": "string", "enum": list(POSES)}, suceso={"type": "string", "enum": list(SUCESOS)},
+               accesorios=_lista({"type": "string", "enum": list(ACCESORIOS)}, 0, 3), objeto=_S, decorado=_lista(_S, 3, 4), emocion={"type": "string", "enum": list(EMOCIONES)},
                fondo={"type": "string", "enum": list(FONDOS)}, personajes={"type": "integer", "enum": [1, 2, 3]}, cifra=_S,
                dialogo=_lista(_obj(quien={"type": "string", "enum": ["A", "B"]}, texto=_S), 0, 4))
 
 
 # ------------------------------------------------------------------ escritura
-def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles=""):
-    n = PARTES[duracion]
-    pedido = f"TEMA DEL VIDEO: {tema}" + (f"\nINDICACIONES: {detalles}" if detalles else "")
+def _investigar(modelo, tema, pedido):
+    """Para temas nuevos: busca en Wikipedia y ordena la explicación antes de escribir."""
     print("· Investigando el tema…", flush=True)
     try:
         b = preguntar(modelo, f"{pedido}\n\nEscribe de 3 a 4 búsquedas cortas (1 a 3 palabras, en español) con los nombres de los artículos de enciclopedia que explican la CAUSA o el concepto central de este tema. Usa términos precisos, por ejemplo «ritmo circadiano» y no «cosas del sueño».",
@@ -149,6 +151,18 @@ def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles=""):
 - mito: una creencia equivocada muy común sobre esto, o vacío si no hay una clara.""",
                     _obj(respuesta=_S, causas=_lista(_S, 3, 5), ejemplo=_S, mito=_S), .2, 900)
     base += "EXPLICACIÓN CORRECTA (la columna vertebral del video):\n" + exp["respuesta"] + "\n- " + "\n- ".join(exp["causas"]) + f"\nEjemplo: {exp['ejemplo']}\n" + (f"Mito: {exp['mito']}\n" if exp["mito"].strip() else "") + "\n"
+    return base, fuentes
+
+
+def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles="", ficha=None):
+    n = PARTES[duracion]
+    pedido = f"TEMA DEL VIDEO: {tema}" + (f"\nINDICACIONES: {detalles}" if detalles else "")
+    if ficha:
+        print("· Uso mis datos verificados de este tema.", flush=True)
+        fuentes = []
+        base = f"{pedido}\n\nDATOS VERIFICADOS (son la columna vertebral del video; úsalos todos los que quepan y NO agregues otras cifras ni afirmaciones):\n- " + "\n- ".join(ficha["hechos"]) + f"\n\nLUGAR SUGERIDO: {ficha['fondo']}. ACCESORIOS: {', '.join(ficha['accesorios']) or 'ninguno'}. SUCESOS SUGERIDOS: {', '.join(ficha['sucesos'])}.\n\n"
+    else:
+        base, fuentes = _investigar(modelo, tema, pedido)
 
     print("· Planeando el video…", flush=True)
     plan = preguntar(modelo, base + f"""Planea el video. Devuelve:
@@ -163,7 +177,7 @@ def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles=""):
                      _obj(titulo=_S, gancho=_S, dibujos_portada=_lista(_S, 3, 3), partes=_lista(_obj(titulo=_S, puntos=_lista(_S, 2, 3)), n, n),
                           resumen=_lista(_ELEM, 3, 4), despedida=_S, descripcion=_S, etiquetas=_lista(_S, 4, 8)), .5)
 
-    escenas = [{"tipo": "portada", "titulo": plan["titulo"], "narracion": plan["gancho"],
+    escenas = [{"tipo": "portada", "titulo": plan["titulo"], "narracion": plan["gancho"], "fondo": (ficha or {}).get("fondo", "nada"),
                 "elementos": [{"dibujo": d, "texto": ""} for d in plan["dibujos_portada"]], "dialogo": []}]
     indice = "\n".join(f"{i}. {p['titulo']}: {'; '.join(p['puntos'])}" for i, p in enumerate(plan["partes"], 1))
     usados = []
@@ -180,13 +194,18 @@ DIBUJOS DISPONIBLES (usa estos nombres en inglés en "dibujo"; si ninguno sirve,
 LO ÚLTIMO QUE SE DIJO: {escenas[-1].get('narracion') or 'un diálogo sobre lo anterior'}
 TIPOS YA USADOS: {', '.join(usados[-4:]) or 'ninguno'}
 
-Escribe SOLO la parte {i}: «{p['titulo']}». Son exactamente {POR_PARTE} escenas seguidas, de tipos variados, que desarrollen: {'; '.join(p['puntos'])}.
+Escribe SOLO la parte {i}: «{p['titulo']}». Son exactamente {POR_PARTE} escenas seguidas, de tipos distintos entre sí (al menos una "actua" con suceso o acción clara), que cuenten una pequeña historia y desarrollen: {'; '.join(p['puntos'])}.
 En cada escena:
 - titulo: máximo 28 letras, con mayúscula solo al inicio.
 - narracion: lo que dice la voz, de 2 a 3 frases (25 a 45 palabras), que continúe con lo anterior y agregue una idea nueva de la EXPLICACIÓN CORRECTA. Cada escena debe enseñar algo; nada de relleno como «es un proceso fascinante».
 - elementos: dibujos que muestren justo lo que se narra, en el mismo orden. "texto" es un letrero en español de 1 a 3 palabras que aparezca también en la narración.
 - accion y emocion: lo que hace y siente el personaje en ese momento.
-- fondo: el lugar donde ocurre.
+- Nunca escribas las palabras «texto» ni «letrero» como contenido.
+- fondo: el lugar donde ocurre. altura = andamio alto; obra = construcción; bodega = estantes con cajas.
+- suceso: lo que pasa alrededor. caida = se cae de un andamio; caida_frenada = el arnés lo sostiene; objeto_cae = le cae una herramienta; derrame = charco; también fuego, electricidad, idea, dinero, estres, corazon, crecimiento, engranajes, alerta, microbios. Usa "ninguno" si no aplica.
+- accesorios: ropa o equipo del personaje en esa escena (vacío si no aplica).
+- objeto: en inglés, lo que lleva en la mano, o vacío.
+- decorado: 3 o 4 objetos concretos en inglés que ambienten la escena, distintos en cada escena y distintos de "elementos".
 - cifra: vacía, salvo en "dato". Ahí va el número o la palabra que la narración dice y explica en esa misma escena, con su unidad (ejemplo: «8 horas»). Nunca inventes un número.
 - dialogo: vacío, salvo en "dialogo".""", _obj(escenas=_lista(_ESCENA, POR_PARTE, POR_PARTE)), .6)
         nuevas = [e for e in (revisar_escena(x) for x in r.get("escenas", [])) if e]
@@ -200,8 +219,62 @@ En cada escena:
     if duracion != "reel":
         escenas.append({"tipo": "resumen", "titulo": "Recuerda", "narracion": "Para terminar, recuerda: " + _enumerar([x["texto"] for x in plan["resumen"]]) + ".",
                         "elementos": plan["resumen"], "accion": "senala", "emocion": "feliz", "fondo": "nada"})
-    escenas.append({"tipo": "cierre", "titulo": "¡Hasta pronto!", "narracion": plan["despedida"], "elementos": []})
+    lugares = [e["fondo"] for e in escenas[1:] if e.get("fondo") not in (None, "nada")]
+    lugar = ficha["fondo"] if ficha else (max(set(lugares), key=lugares.count) if lugares else "nada")
+    escenas.append({"tipo": "cierre", "titulo": "Tenlo presente", "narracion": plan["despedida"], "elementos": [], "fondo": lugar, "accesorios": (ficha or {}).get("accesorios", [])})
+    ambientar(escenas, lugar, ficha)
     return revisar({"titulo": plan["titulo"], "descripcion": plan["descripcion"], "etiquetas": plan["etiquetas"], "fuentes": fuentes, "escenas": escenas})
+
+
+AMBIENTE = {
+    "oficina": ["laptop", "pencil", "hot beverage", "clipboard", "calendar", "briefcase", "books", "mobile phone"],
+    "fabrica": ["gear", "wrench", "toolbox", "nut and bolt", "battery", "factory", "hammer", "warning"],
+    "bodega": ["package", "delivery truck", "clipboard", "label", "shopping cart", "key", "ladder"],
+    "obra": ["hammer", "ladder", "brick", "toolbox", "shovel", "screwdriver", "carpentry saw", "wrench"],
+    "altura": ["wrench", "toolbox", "link", "hook"],
+    "hospital": ["stethoscope", "pill", "syringe", "thermometer", "first aid kit", "adhesive bandage", "red heart"],
+    "escuela": ["pencil", "books", "graduation cap", "backpack", "light bulb", "triangular ruler", "memo"],
+    "casa": ["teapot", "books", "television", "key", "cat", "candle", "alarm clock"],
+    "cocina": ["red apple", "carrot", "bread", "egg", "salt", "spoon", "leafy green"],
+    "laboratorio": ["test tube", "dna", "atom symbol", "magnet", "petri dish", "goggles", "light bulb"],
+    "calle": ["traffic light", "bicycle", "bus", "stop sign", "shopping bags", "map"],
+    "campo": ["sunflower", "butterfly", "bird", "seedling", "honeybee", "deciduous tree"],
+    "noche": ["star", "crescent moon", "zzz", "owl", "candle", "bed"],
+    "nada": ["light bulb", "star", "books", "puzzle piece", "pencil", "red question mark"]}
+
+
+def ambientar(escenas, lugar, ficha=None):
+    """Completa lo que la IA deje vacío, para que ninguna escena quede pelada ni fuera de contexto."""
+    usados, turno = [], 0
+    equipo = (ficha or {}).get("accesorios", [])
+    sucesos = [s for s in (ficha or {}).get("sucesos", []) if s != "ninguno"]
+    puestos = {e.get("suceso") for e in escenas}
+    for e in escenas:
+        if e.get("fondo") in (None, "", "nada"):
+            e["fondo"] = lugar
+        bolsa = AMBIENTE.get(e["fondo"], AMBIENTE["nada"])
+        dec = [d for d in dict.fromkeys(e.get("decorado") or []) if buscar(d) and d not in usados[-6:]]
+        while len(dec) < 4 and turno < 200:
+            x = bolsa[turno % len(bolsa)]
+            turno += 1
+            if x not in dec and (x not in usados[-3:] or turno > 60):
+                dec.append(x)
+        e["decorado"] = dec[:4]
+        usados += e["decorado"]
+        if equipo and not e.get("accesorios") and e["tipo"] != "mal_bien":
+            e["accesorios"] = equipo
+        if e["tipo"] == "mal_bien" and equipo:
+            e["accesorios"] = equipo
+        if e["tipo"] == "actua" and e.get("suceso") in (None, "", "ninguno"):
+            nuevo = next((s for s in sucesos if s not in puestos), None)
+            if nuevo:
+                e["suceso"] = nuevo
+                puestos.add(nuevo)
+    # que siempre haya al menos una escena vivida
+    if sucesos and not any(e["tipo"] == "actua" for e in escenas):
+        e = next((e for e in escenas[1:] if e["tipo"] == "explica"), None)
+        if e:
+            e.update(tipo="actua", suceso=sucesos[0], elementos=e["elementos"][:2])
 
 
 # ------------------------------------------------------------------ revisión
@@ -292,6 +365,8 @@ def revisar_escena(e):
     els = []
     for x in e.get("elementos") or []:
         if isinstance(x, dict):
+            if str(x.get("texto")).strip().lower() in ("texto", "letrero", "dibujo"):
+                x["texto"] = ""
             x = {"dibujo": str(x.get("dibujo") or ""), "texto": _corto(x.get("texto"), 48 if e.get("tipo") == "resumen" else 30)}
             if (x["dibujo"] or x["texto"]) and x not in els:
                 els.append(x)
@@ -311,11 +386,18 @@ def revisar_escena(e):
         e["cifra"] = _voz(e.get("cifra"))
         if not 0 < len(e["cifra"]) <= 24 or not _cifra_dicha(e["cifra"], e["narracion"]):
             t = "explica"
-    if (t == "compara" and len(els) < 2) or (t == "pasos" and len(els) < 2):
+    if (t in ("compara", "mal_bien") and len(els) < 2) or (t == "pasos" and len(els) < 2):
         t = "explica"
     e["tipo"] = t
     e["accion"] = e.get("accion") if e.get("accion") in POSES else "explica"
     e["emocion"] = e.get("emocion") if e.get("emocion") in EMOCIONES else "feliz"
+    e["accion_bien"] = e.get("accion_bien") if e.get("accion_bien") in POSES else "celebra"
+    e["suceso"] = e.get("suceso") if e.get("suceso") in SUCESOS else "ninguno"
+    e["accesorios"] = [a for a in dict.fromkeys(e.get("accesorios") or []) if a in ACCESORIOS]
+    e["decorado"] = [str(x) for x in e.get("decorado") or []][:4]
+    e["titulo"] = e["titulo"][:1].upper() + e["titulo"][1:]
+    if t == "mal_bien" and e["accion"] == e["accion_bien"]:
+        e["accion"], e["accion_bien"] = "duda", "celebra"
     e["fondo"] = e.get("fondo") if e.get("fondo") in FONDOS else "nada"
     try:
         e["personajes"] = max(1, min(3, int(e.get("personajes") or 1)))

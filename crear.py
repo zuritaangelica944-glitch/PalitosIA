@@ -6,6 +6,7 @@
 """
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -30,18 +31,22 @@ def main():
     a = p.parse_args()
     sal = Path(a.salida)
     sal.mkdir(parents=True, exist_ok=True)
+    if re.fullmatch(r"guiones/[\w-]+\.json", a.tema.strip()) and Path(a.tema.strip()).exists():
+        a.guion = a.tema.strip()  # guion ya escrito dentro del proyecto
     if a.guion:
         g = G.revisar(json.loads(Path(a.guion).read_text(encoding="utf-8")))
     elif a.tema.strip():
+        from palitos.aprendizaje import ficha_de
+        ficha = ficha_de(a.tema)
         pedido = a.tema.strip()[:300], a.duracion
         try:
-            g = G.escribir(*pedido, a.modelo, a.detalles.strip()[:1500])
+            g = G.escribir(*pedido, a.modelo, a.detalles.strip()[:1500], ficha)
         except RuntimeError as e:
             if a.modelo == RESPALDO:
                 raise
             print(f"! {e}. Pruebo con la IA de respaldo ({RESPALDO})…", flush=True)
             subprocess.run(["ollama", "pull", RESPALDO], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            g = G.escribir(*pedido, RESPALDO, a.detalles.strip()[:1500])
+            g = G.escribir(*pedido, RESPALDO, a.detalles.strip()[:1500], ficha)
     else:
         p.error("falta --tema o --guion")
     (sal / "guion.json").write_text(json.dumps(g, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -1,8 +1,15 @@
 {
-  "nicho": "curiosidades y situaciones de la vida diaria, explicadas fácil",
-  "publico": "personas de habla hispana de todas las edades",
+  "nicho": "seguridad y salud en el trabajo, bienestar, gestión de empresas y educación, explicado fácil",
+  "publico": "trabajadores, líderes y dueños de negocio de habla hispana",
   "video_diario_automatico": true,
   "publicar_en_facebook": true,
-  "formatos": ["vertical reel", "vertical corto"],
-  "categorias": ["ciencia", "cuerpo", "mente", "historia", "naturaleza", "espacio", "tecnologia", "dinero", "seguridad", "vida diaria"]
+  "formatos": [
+    "vertical reel"
+  ],
+  "categorias": [
+    "riesgos",
+    "salud",
+    "empresa",
+    "educacion"
+  ]
 }

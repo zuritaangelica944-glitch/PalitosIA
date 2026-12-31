@@ -25,7 +25,8 @@ on:
         type: choice
         options: ["sí", "no"]
   schedule:
-    - cron: "23 20 * * *"   # todos los días a las 3:23 p. m. de Colombia
+    - cron: "23 11 * * *"   # 6:23 a. m. de Colombia
+    - cron: "23 20 * * *"   # 3:23 p. m. de Colombia
 
 permissions:
   contents: write

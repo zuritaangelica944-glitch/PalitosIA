@@ -144,7 +144,7 @@ def _qwen_hablar(texto, quien, ruta):
     if faltan:
         print("· Diseñando las voces (solo la primera vez)…", flush=True)
         for q in faltan:
-            disenar(q, CARPETA_REF / f"{q}.wav", intentos=5)
+            disenar(q, CARPETA_REF / f"{q}.wav", intentos=5 if q == "A" else 1)
     m = _cargar_qwen("Base")
     if quien not in _qwen["refs"]:
         _qwen["refs"][quien] = m.create_voice_clone_prompt(ref_audio=str(CARPETA_REF / f"{quien}.wav"), ref_text=TEXTO_REF)

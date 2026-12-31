@@ -118,11 +118,53 @@ def brazos_cruzados(t):
     return _p((-34, 72 + o), (34, -66 - o), cab=-3 + 2 * o)
 
 
-POSES = dict(quieto=quieto, explica=explica, senala=senala, senala_arriba=senala_arriba, piensa=piensa, saluda=saluda,
+def cae(t):
+    a = _oscila(t, 2.2)
+    return _p((-105 + 30 * a, -150 + 40 * a), (105 + 30 * a, 150 + 40 * a), pi=(-38 + 16 * a, -10 + 24 * a), pd=(42 + 16 * a, 70 + 24 * a), giro=14 * _oscila(t, .8), salto=2)
+
+
+def trepa(t):
+    a = _oscila(t, .7)
+    return _p((-60 - 14 * a, -168), (60 - 14 * a, 168), pi=(-34 - 16 * a, 14), pd=(34 - 16 * a, -14))
+
+
+def escribe(t):
+    a = _oscila(t, 3.4)
+    return _p((28, 82 + 5 * a), (34, 88 - 5 * a), pi=(74, 0), pd=(88, 4), lean=5, cab=4)
+
+
+def levanta_mal(t):
+    o = _oscila(t, .6)
+    return _p((14, 6), (24, 14), pi=(-7, -5), pd=(7, 5), lean=78 - 8 * o, cab=-22)
+
+
+def levanta_bien(t):
+    o = .5 + .5 * _oscila(t, .3)
+    return _p((30, 62), (38, 66), pi=(-20 - 40 * o, -6 + 26 * o), pd=(28 + 44 * o, 4 - 24 * o), lean=7)
+
+
+def resbala(t):
+    o = _oscila(t, 1.6)
+    return _p((-120 + 24 * o, -150), (112 - 24 * o, 150), pi=(-6, -2), pd=(72 + 10 * o, 84), lean=-32, cab=8)
+
+
+def telefono(t):
+    o = _oscila(t, .5)
+    return _p((-26 - 4 * o, 30), (54, 196 + 3 * o), cab=6)
+
+
+def empuja(t):
+    a = _oscila(t, .8)
+    return _p((78, 88), (86, 92), pi=(-38 + 14 * a, -30), pd=(16 + 14 * a, 6), lean=20)
+
+
+POSES = dict(cae=cae, trepa=trepa, escribe=escribe, levanta_mal=levanta_mal, levanta_bien=levanta_bien, resbala=resbala, telefono=telefono, empuja=empuja,
+             quieto=quieto, explica=explica, senala=senala, senala_arriba=senala_arriba, piensa=piensa, saluda=saluda,
              celebra=celebra, triste=triste, asustado=asustado, duda=duda, camina=camina, corre=corre, baila=baila,
              agachado=agachado, sentado=sentado, duerme=duerme, carga=carga, patea=patea, brazos_cruzados=brazos_cruzados)
 EMOCIONES = ("feliz", "triste", "sorpresa", "serio", "enojado", "preocupado")
-EMOCION_DE = dict(triste="triste", asustado="sorpresa", agachado="preocupado", duda="serio", piensa="serio", brazos_cruzados="enojado")
+ACCESORIOS = ("casco", "chaleco", "arnes", "mascarilla", "gafas", "guantes", "orejeras", "bata", "corbata")
+EMOCION_DE = dict(cae="sorpresa", resbala="sorpresa", levanta_mal="preocupado", triste="triste", asustado="sorpresa", agachado="preocupado", duda="serio", piensa="serio", brazos_cruzados="enojado")
 
 
 def suave(x):
@@ -143,7 +185,8 @@ def _dir(a, l):
 class Muneco:
     """guion: lista de (instante, pose, emocion); se mezcla suavemente entre una y otra."""
 
-    def __init__(self, guion, estilo=0, semilla=0.0):
+    def __init__(self, guion, estilo=0, semilla=0.0, accesorios=()):
+        self.acc = set(accesorios)
         self.guion = sorted(guion, key=lambda g: g[0])
         self.estilo = estilo
         self.semilla = semilla
@@ -164,7 +207,7 @@ class Muneco:
                 v = [a + (b - a) * k for a, b in zip(ant, v)]
         return v, pose, emo
 
-    def pintar(self, c, x, suelo, alto, t, boca=0.0, mira=1, objeto=None):
+    def pintar(self, c, x, suelo, alto, t, boca=0.0, mira=1, objeto=None, sombra=True):
         v, pose, emo = self._estado(t)
         lu, lf, ru, rf, lt, ls, rt, rs, lean, cab, giro, salto = v
         e = alto / ALTO
@@ -190,13 +233,14 @@ class Muneco:
         c.save()
         c.translate(x, suelo)
         # sombra
-        c.drawOval(skia.Rect.MakeXYWH(-17 * e, -2.0 * e, 34 * e, 4.4 * e), _pinta(1, 0x16000000, True))
+        if sombra:
+            c.drawOval(skia.Rect.MakeXYWH(-17 * e, -2.0 * e, 34 * e, 4.4 * e), _pinta(1, 0x20000000, True))
         c.scale(e * mira, e)
         c.translate(0, -base - salto)
         c.rotate(giro)
         w = 1.75
         tinta = _pinta(w)
-        if pose == "sentado":
+        if pose in ("sentado", "escribe"):
             c.drawPath(_linea([(-9, 1.6), (13, 1.6)]), _pinta(2.4, 0xFF8A5A34))
             c.drawPath(_linea([(-7, 2), (-9, base - 1)]), _pinta(1.8, 0xFF8A5A34))
             c.drawPath(_linea([(11, 2), (13, base - 1)]), _pinta(1.8, 0xFF8A5A34))
@@ -204,6 +248,7 @@ class Muneco:
         for pierna in (pi, pd):
             c.drawPath(_miembro(*pierna), tinta)
         c.drawPath(_miembro((0, 0), (cuello[0] * .5 - lean * .06 + .5, cuello[1] * .5), cuello), tinta)
+        self._ropa(c, cuello, hombro)
         for pierna, lado in ((pi, -1), (pd, 1)):
             f = pierna[2]
             d = 1 if pose in ("camina", "corre", "sentado", "patea") else lado
@@ -225,11 +270,62 @@ class Muneco:
             objeto.pintar(c, m[0] + 2, m[1] - 8, 26, 1, 0)
         c.restore()
 
+    def _ropa(self, c, cu, ho):
+        """Ropa y equipo de protección sobre el torso; va de los hombros a la cadera."""
+        if not self.acc & {"chaleco", "arnes", "bata", "corbata"}:
+            return
+        c.save()
+        c.rotate(math.degrees(math.atan2(cu[0], -cu[1])))
+        h = ho[1] / (cs(math.atan2(cu[0], -cu[1])) or 1)
+
+        def forma(pts, color, borde=1.1):
+            p = _linea(pts)
+            p.close()
+            c.drawPath(p, _pinta(1, color, True))
+            c.drawPath(p, _pinta(borde))
+        if "bata" in self.acc:
+            forma([(-6.5, h - 1), (6.5, h - 1), (9.5, 11), (-9.5, 11)], 0xFFFFFFFF)
+            c.drawPath(_linea([(0, h), (0, 11)]), _pinta(.9))
+        if "chaleco" in self.acc:
+            forma([(-6.6, h - 1.5), (6.6, h - 1.5), (7.6, 1), (-7.6, 1)], 0xFFFF8A3D)
+            c.drawPath(_linea([(0, h - 1), (0, 1)]), _pinta(.9))
+            c.drawPath(_linea([(-6.6, h * .42), (6.6, h * .42)]), _pinta(2.6, 0xFFE9F56A))
+            c.drawPath(_linea([(-3.8, h - 1), (-4.4, 0)]), _pinta(1.7, 0xFFE9F56A))
+            c.drawPath(_linea([(3.8, h - 1), (4.4, 0)]), _pinta(1.7, 0xFFE9F56A))
+        if "corbata" in self.acc:
+            forma([(-1.6, h - 1), (1.6, h - 1), (1, h + 3)], 0xFFD6453D, .6)
+            forma([(-1, h + 3), (1, h + 3), (2.3, h * .3), (0, h * .16), (-2.3, h * .3)], 0xFFD6453D, .8)
+        if "arnes" in self.acc:
+            az = 0xFF2F6FDE
+            for x in (-1, 1):
+                c.drawPath(_linea([(5.6 * x, h - 1.5), (-4.6 * x, -1), (-7 * x, 9)]), _pinta(2.3, az))
+            c.drawPath(_linea([(-6, -1), (6, -1)]), _pinta(2.6, az))
+            c.drawCircle(0, h * .52, 2, _pinta(1.2, 0xFF8B8F98))
+        c.restore()
+
     @staticmethod
-    def _brazos(c, bi, bd, tinta):
+    def _casco(c):
+        p = skia.Path()
+        p.moveTo(-17.5, -6.2)
+        p.cubicTo(-17, -23, 17, -24.5, 17.5, -7.4)
+        p.close()
+        c.drawPath(p, _pinta(1, 0xFFFFC928, True))
+        c.drawPath(p, _pinta(1.5))
+        c.drawPath(_linea([(-19.5, -5.9), (22.5, -7.6)]), _pinta(3.6))
+        c.drawPath(_linea([(-19.2, -5.9), (22.2, -7.6)]), _pinta(1.7, 0xFFFFC928))
+        c.drawPath(_curva((-3, -19), (0, -21.5), (4, -19.4)), _pinta(1.2))
+
+    def _brazos(self, c, bi, bd, tinta):
         for b in (bi, bd):
+            if "bata" in self.acc:
+                c.drawPath(_miembro(*b), _pinta(5.2))
+                c.drawPath(_miembro(*b), _pinta(3.4, 0xFFFFFFFF))
             c.drawPath(_miembro(*b), tinta)
-            c.drawCircle(b[2][0], b[2][1], 2.15, _pinta(1, TINTA, True))
+            if "guantes" in self.acc:
+                c.drawCircle(b[2][0], b[2][1], 3.3, _pinta(1, 0xFFF2A33A, True))
+                c.drawCircle(b[2][0], b[2][1], 3.3, _pinta(1))
+            else:
+                c.drawCircle(b[2][0], b[2][1], 2.15, _pinta(1, TINTA, True))
 
     def _cabeza(self, c, x, y, t, emo, boca, dormido, w):
         c.save()
@@ -306,6 +402,25 @@ class Muneco:
             c.drawPath(_curva((bx - 5.4, 8.2), (bx, 4.4), (bx + 5.4, 7.8)), _pinta(1.15))
         else:
             c.drawPath(_curva((bx - 7.6, 5.0), (bx, 11.6), (bx + 7.6, 4.4)), _pinta(1.15))
+        if "gafas" in self.acc:
+            r = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-9.5, -8, 12.5, .6), 4, 4)
+            c.drawRRect(r, _pinta(1, 0x5588CCFF, True))
+            c.drawRRect(r, _pinta(1.3))
+            c.drawPath(_linea([(-9.5, -4), (-18, -4.5)]), _pinta(1.3))
+        if "mascarilla" in self.acc:
+            r = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-7, 1.4, 10.4, 12), 4, 4)
+            c.drawRRect(r, _pinta(1, 0xFFBFE6F5, True))
+            c.drawRRect(r, _pinta(1.1))
+            c.drawPath(_linea([(-7, 4), (-17.5, 0)]), _pinta(.9))
+            c.drawPath(_linea([(10.4, 4), (18, 0)]), _pinta(.9))
+        if "casco" in self.acc:
+            self._casco(c)
+        if "orejeras" in self.acc:
+            c.drawPath(_curva((-19, -2), (0, -34), (19, -3)), _pinta(2))
+            for x in (-19, 19):
+                o = skia.Rect.MakeXYWH(x - 3.6, -6, 7.2, 11)
+                c.drawOval(o, _pinta(1, 0xFFE5533D, True))
+                c.drawOval(o, _pinta(1.2))
         c.restore()
 
 

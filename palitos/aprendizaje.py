@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from . import facebook as fb
+from .banco import BANCO
 from .dibujos import _norm, _raiz
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -20,11 +21,10 @@ DIA = 86400
 EDAD_JUSTA = 2.5  # todos los videos se comparan con sus vistas a esta edad (días)
 
 CATEGORIAS = {
-    "ciencia": "ciencia curiosa de lo que nos rodea", "cuerpo": "cómo funciona el cuerpo humano, sin consejos médicos",
-    "mente": "cómo funcionan la mente, los hábitos y las emociones, sin diagnósticos", "historia": "historias e inventos que cambiaron el mundo",
-    "naturaleza": "animales, plantas y fenómenos naturales", "espacio": "el universo y los planetas",
-    "tecnologia": "cómo funcionan los aparatos y la tecnología que usamos", "dinero": "educación básica sobre el dinero, sin recomendar inversiones",
-    "seguridad": "qué hacer en situaciones de emergencia conocidas", "vida diaria": "situaciones cotidianas y por qué pasan"}
+    "riesgos": "riesgos laborales y seguridad en el trabajo: accidentes comunes y cómo evitarlos",
+    "salud": "salud y bienestar en el trabajo y la vida diaria: prevención, hábitos y primeros auxilios básicos",
+    "empresa": "educación empresarial: liderazgo, finanzas básicas, productividad, servicio al cliente y calidad",
+    "educacion": "cómo funcionan las cosas: ciencia, aprendizaje, dinero y tecnología explicados fácil"}
 GANCHOS = {
     "pregunta": "Empieza con una pregunta que el espectador se haya hecho alguna vez.",
     "sorpresa": "Empieza con un hecho verdadero y muy sorprendente sobre el tema.",
@@ -106,6 +106,12 @@ def _parecido(a, b):
     return len(x & y) / max(1, min(len(x), len(y)))
 
 
+def ficha_de(tema):
+    """Si el tema está en el banco propio, devuelve sus datos verificados."""
+    mejor = max(BANCO, key=lambda b: _parecido(b["tema"], tema))
+    return mejor if _parecido(mejor["tema"], tema) >= .6 else None
+
+
 def _ranking(h):
     ns = sorted(((nota(v), v) for v in h["videos"] if nota(v) is not None), key=lambda x: -x[0])
     linea = lambda v: f"- «{v['titulo']}» ({v['medidas'][-1].get('vistas', 0)} vistas)"
@@ -127,6 +133,15 @@ def decidir(modelo, config, semilla=None):
     forma = _elegir(config.get("formatos") or ["vertical reel"], "forma", azar)
     bien, mal = _ranking(h)
     hechos = [v["tema"] for v in h["videos"]] + [v["titulo"] for v in h["videos"]]
+    formato, duracion = forma.split()
+    detalles = GANCHOS[gan] + (" Los videos que más gustaron en esta página: " + "; ".join(b[2:] for b in bien[:3]) + ". Usa un tono parecido." if bien else "")
+    listo = lambda tema: {"tema": tema, "detalles": detalles, "categoria": cat, "gancho": gan, "formato": formato, "duracion": duracion, "forma": forma}
+    # primero, los temas propios con datos verificados; cuando se acaban, la IA propone nuevos
+    libres = [b["tema"] for b in BANCO if b["categoria"] == cat and max((_parecido(b["tema"], x) for x in hechos), default=0) < .75]
+    if libres:
+        tema = azar.choice(libres)
+        print(f"· Decisión de hoy: {tema} [{cat} · gancho {gan} · {forma}]", flush=True)
+        return listo(tema)
     msj = f"""Eres quien decide los temas de una página educativa.
 NICHO: {config.get('nicho') or 'curiosidades y situaciones de la vida diaria, explicadas fácil'}
 PÚBLICO: {config.get('publico') or 'personas de habla hispana de todas las edades'}
@@ -134,16 +149,14 @@ CATEGORÍA DE HOY: {cat} ({CATEGORIAS[cat]})
 """ + (f"\nLO QUE MÁS HA GUSTADO:\n" + "\n".join(bien) + "\n\nLO QUE MENOS:\n" + "\n".join(mal) + "\nFíjate en qué tienen en común los que gustaron (tipo de pregunta, cercanía, sorpresa) y aplícalo a temas NUEVOS.\n" if bien else "") + (
         "\nYA HECHOS, NO REPETIR:\n" + "\n".join("- " + t for t in dict.fromkeys(v["tema"] for v in h["videos"][-40:])) + "\n" if h["videos"] else "") + """
 Propón 6 temas. Cada uno: una sola idea concreta, que dé curiosidad inmediata, que se pueda explicar con dibujos y cuya respuesta esté bien establecida.
-Evita política, religión, noticias, personas reales, tragedias, consejos médicos o de inversión y cualquier cosa peligrosa de imitar."""
+Evita política, religión, noticias, personas reales, tragedias, diagnósticos, tratamientos, recomendaciones de inversión y cualquier cosa peligrosa de imitar."""
     ops = preguntar(modelo, msj, _obj(temas=_lista(_S, 6, 6)), .9, 500)["temas"]
     ops = [re.sub(r"^\W*\d*[.)]?\s*", "", t).strip() for t in ops]
     nuevos = [t for t in ops if len(t) > 8 and max((_parecido(t, x) for x in hechos), default=0) < .6]
     if not nuevos:
         raise RuntimeError("La IA solo propuso temas repetidos; mañana lo intenta otra vez")
-    formato, duracion = forma.split()
-    detalles = GANCHOS[gan] + (" Los videos que más gustaron en esta página: " + "; ".join(b[2:] for b in bien[:3]) + ". Usa un tono parecido." if bien else "")
     print(f"· Decisión de hoy: {nuevos[0]} [{cat} · gancho {gan} · {forma}]", flush=True)
-    return {"tema": nuevos[0], "detalles": detalles, "categoria": cat, "gancho": gan, "formato": formato, "duracion": duracion, "forma": forma}
+    return listo(nuevos[0])
 
 
 def resumen():

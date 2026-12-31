@@ -9,7 +9,7 @@ Una fábrica de videos educativos con muñequitos de palitos que corre sola en G
 3. **Settings → Pages → Branch: `main`, carpeta `/docs` → Save**. Tu página queda en `https://TU-USUARIO.github.io/PalitosIA/`.
 4. Haz la primera prueba: **Actions → Crear video → Run workflow**, con *Publicar en Facebook: no*.
 
-Desde ese momento crea un video diario a las 3:23 p. m. de Colombia. Para apagarlo, pon `"video_diario_automatico": false` en `config.json`.
+Desde ese momento crea dos videos al día (6:23 a. m. y 3:23 p. m. de Colombia) sobre riesgos laborales, salud, empresa y educación, con un banco propio de temas verificados (`palitos/banco.py`). Para apagarlo, pon `"video_diario_automatico": false` en `config.json`.
 
 ## 2. La voz
 
