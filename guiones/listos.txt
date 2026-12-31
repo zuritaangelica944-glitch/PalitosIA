@@ -1,0 +1,83 @@
+# riesgos | Cómo levantar una caja sin lastimarte la espalda | Tu espalda no es una grúa | bodega | chaleco guantes
+actua|Un segundo, un tirón|Vas a levantar una caja, doblas la espalda y sientes el tirón. Así empiezan muchas lesiones en el trabajo.||accion=levanta_mal
+explica|Lo que pasa por dentro|Tu columna tiene discos que funcionan como amortiguadores. Al doblarte con peso, la presión se carga sobre ellos y pueden lesionarse.|bone:Columna;package:Peso;headache:Dolor|accion=explica
+mal_bien|Usa las piernas|No dobles la espalda. Dobla las rodillas, pega la carga al cuerpo y sube con la fuerza de las piernas.|cross mark:Espalda doblada;check mark button:Rodillas dobladas|accion=levanta_mal accion_bien=levanta_bien
+pasos|Hazlo en este orden|Acércate y separa los pies. Dobla las rodillas y agarra firme. Levanta despacio y gira con los pies, nunca con la cintura.|running shoe:Separa los pies;gloves:Agarra firme;clockwise vertical arrows:Gira con los pies
+actua|¿Pesa demasiado?|Si pesa demasiado, no demuestres nada. Pide ayuda o usa una carretilla.|people hugging:Pide ayuda;shopping cart:Usa carretilla|accion=empuja
+# riesgos | Resbalones y caídas: el accidente más tonto y más común | El charco que nadie limpió | fabrica | casco chaleco
+actua|Parecía poca cosa|Un poco de agua en el piso. Tres personas lo vieron y nadie lo limpió. Hasta que pasó esto.||accion=resbala suceso=derrame
+explica|Por qué resbalas|El líquido se mete entre la suela y el piso. Pierdes el agarre y tu cuerpo sigue de largo.|droplet:Líquido;running shoe:Suela;warning:Sin agarre|accion=duda
+mal_bien|¿Qué haces si lo ves?|No lo esquives y sigas como si nada. Señalízalo, límpialo o avisa, aunque no lo hayas derramado tú.|no entry:Esquivar y seguir;loudspeaker:Avisar y limpiar|accion=camina accion_bien=telefono
+pasos|Tres hábitos simples|Mantén los pasillos libres de cables y cajas. Usa zapato cerrado con suela antideslizante. Y reporta la mala iluminación.|package:Pasillos libres;hiking boot:Buen calzado;flashlight:Buena luz
+# riesgos | Riesgo eléctrico: lo que no ves también te toca | La electricidad no avisa | fabrica | casco guantes gafas
+actua|No se ve, no huele|La electricidad no se ve ni huele. Cuando la sientes, ya está pasando por tu cuerpo.||accion=asustado suceso=electricidad
+explica|Tú puedes ser el cable|La corriente busca un camino hacia la tierra. Si tocas un cable dañado, ese camino puedes ser tú. Y con agua es peor.|electric plug:Cable dañado;droplet:Agua;high voltage:Corriente|accion=explica
+pasos|Antes de reparar|Primero, corta la energía. Segundo, bloquea con candado y etiqueta. Tercero, comprueba que no haya tensión.|electric plug:Corta la energía;locked:Bloquea y etiqueta;magnifying glass tilted left:Comprueba
+mal_bien|Si alguien queda pegado|No lo toques, porque la corriente también te atrapa. Corta la energía y pide ayuda de inmediato.|raised hand:Tocarlo;telephone:Cortar y llamar|accion=corre accion_bien=telefono
+# riesgos | Por qué el casco no se quita ni un minuto en la obra | Un minuto sin casco | obra | casco chaleco
+actua|Solo fue un minuto|Se lo quitó un minuto, porque hacía calor. Y arriba alguien soltó una herramienta.||accion=quieto suceso=objeto_cae accesorios=chaleco
+actua|Con casco, otra historia|Con el casco puesto, la parte dura reparte el golpe y las correas de adentro lo amortiguan.||accion=celebra suceso=objeto_cae
+mal_bien|¿Cuándo se cambia?|Un casco que ya recibió un golpe fuerte no se sigue usando, aunque parezca bueno. Se cambia, igual que cuando pasa su fecha de uso.|broken chain:Ya recibió un golpe;calendar:En buen estado y vigente|accion=duda accion_bien=celebra
+pasos|Revísalo cada día|Mira que no tenga grietas. Ajusta la correa para que no se mueva. Y guárdalo lejos del sol.|magnifying glass tilted left:Sin grietas;link:Correa ajustada;sun:Lejos del sol
+# riesgos | Qué hacer si empieza un incendio en el trabajo | El humo llega antes que el fuego | oficina | corbata
+actua|Huele a quemado|Huele a quemado y aparece humo. Lo que hagas en este primer minuto lo cambia todo.||accion=asustado suceso=fuego
+pasos|Lo primero|Activa la alarma y avisa. Sal por la ruta de evacuación. Y ve directo al punto de encuentro.|bell:Activa la alarma;emergency exit:Sal por la ruta;assembly point:Punto de encuentro
+actua|Agáchate|Si hay humo, avanza agachado. El humo caliente sube, y el aire más limpio queda cerca del piso.|fog:Humo arriba;wind face:Aire abajo|accion=agachado
+mal_bien|¿Ascensor o escaleras?|Nunca uses el ascensor: puede quedarse detenido y llenarse de humo. Baja siempre por las escaleras.|elevator:Ascensor;stairway:Escaleras|accion=asustado accion_bien=camina
+# salud | Pausas activas: cinco minutos que tu cuerpo agradece | Llevas horas sentado | oficina | corbata
+actua|¿Hace cuánto no te paras?|Llevas horas en la misma posición. Tu cuello, tu espalda y hasta tu corazón ya lo notan.|alarm clock:Horas quieto|accion=escribe suceso=estres
+explica|Qué le pasa al cuerpo|Los músculos quietos se tensan y la sangre circula más lento. Con los años, pasar el día sentado se asocia con más riesgo para el corazón.|backache:Tensión;drop of blood:Circulación;red heart:Corazón|accion=explica
+pasos|Cinco minutos bastan|Cada hora, levántate. Mueve cuello, hombros y muñecas, sin dolor. Y mira lejos veinte segundos para descansar los ojos.|chair:Levántate;people hugging:Mueve el cuerpo;eye:Mira lejos
+actua|Tu cuerpo lo agradece|No necesitas ropa deportiva ni un gimnasio. Solo levantarte y moverte un poco, varias veces al día.||accion=baila suceso=corazon
+# salud | Qué le hace el estrés a tu cuerpo | La alarma que no se apaga | oficina | corbata
+actua|Todo es para ya|Correos, llamadas, entregas. Tu cuerpo reacciona como si te persiguiera un tigre.|tiger face:Peligro|accion=asustado suceso=estres
+explica|Una alarma muy útil|Ante un peligro, el corazón se acelera y los músculos se preparan. Por un rato corto, esa alarma te ayuda.|red heart:Corazón;high voltage:Energía;shield:Defensa|accion=explica
+actua|El problema es no apagarla|Si la alarma sigue encendida por semanas, afecta tu sueño, tu digestión y tu concentración.|zzz:Sueño;stomach:Digestión|accion=triste suceso=alerta
+pasos|Cómo bajarla|Respira lento durante un minuto. Muévete un poco cada día. Y háblalo con alguien de confianza.|wind face:Respira lento;running shoe:Muévete;chats:Habla con alguien
+actua|Pedir ayuda es valiente|Y si no te deja vivir tranquilo, busca ayuda profesional. Eso también es cuidarte.|stethoscope:Ayuda profesional|accion=telefono suceso=idea
+# salud | Lavarse las manos bien: los veinte segundos que importan | Veinte segundos contra los gérmenes | hospital | -
+actua|No los ves, pero están|Tocaste una baranda, un teléfono y un billete. Tus manos ya no viajan solas.|mobile phone:Teléfono;dollar banknote:Billetes|accion=duda suceso=microbios
+explica|Por qué el jabón funciona|El agua sola resbala sobre la grasa, donde se agarran los gérmenes. El jabón despega esa grasa, y el agua se la lleva.|droplet:Agua;soap:Jabón;microbe:Gérmenes|accion=explica
+dato|El tiempo sí importa|Frota al menos veinte segundos. Menos que eso, y muchos se quedan.|wash hands:Frota sin afán|cifra=20_segundos accion=celebra
+pasos|Los olvidados|Casi todos olvidan los pulgares, los espacios entre los dedos y debajo de las uñas.|raised fist:Pulgares;raised hand:Entre los dedos;wash hands:Debajo de las uñas
+# salud | Señales de un derrame cerebral que debes reconocer | Tres señales que salvan una vida | casa | -
+actua|Algo no está bien|Estás hablando con alguien y, de pronto, algo en su cara no está bien. Cada minuto cuenta.|alarm clock:Cada minuto|accion=asustado suceso=alerta
+pasos|Pídele tres cosas|Que sonría: ¿un lado de la cara se cae? Que levante los brazos: ¿uno se baja? Que repita una frase: ¿habla enredado?|slightly smiling face:Que sonría;raised hand:Levante los brazos;speaking head:Repita una frase
+actua|Una sola señal basta|Si ves una sola de esas señales, llama a emergencias de inmediato. No esperes a que se le pase.|telephone:Emergencias;ambulance:Ambulancia|accion=telefono
+explica|Anota la hora|Mira el reloj y anota a qué hora empezó. Los médicos lo necesitan, porque el tratamiento depende del tiempo.|alarm clock:Hora de inicio;hospital:Hospital|accion=senala_arriba
+# empresa | Qué es el flujo de caja y por qué quiebra negocios rentables | Vendía mucho y quebró | oficina | corbata
+actua|El mejor mes de ventas|Fue su mejor mes de ventas. Y aun así, no tenía con qué pagar la nómina.|chart increasing:Ventas|accion=celebra suceso=dinero
+compara|No es lo mismo|La ganancia está en el papel. La caja es el dinero que de verdad tienes hoy.|page facing up:Ganancia;money bag:Caja|
+actua|La trampa del crédito|Vendió a noventa días, pero a los empleados y a los proveedores se les paga este mes.|calendar:Cobra después;receipt:Paga ya|accion=duda suceso=estres
+pasos|Cómo protegerte|Anota cuándo entra y cuándo sale cada pago. Cobra antes y negocia plazos. Y guarda una reserva.|calendar:Anota las fechas;handshake:Negocia plazos;money bag:Guarda reserva
+actua|Míralo cada semana|Revisa tu caja cada semana. Así ves venir el problema cuando todavía puedes resolverlo.||accion=senala_arriba suceso=crecimiento
+# empresa | La matriz de Eisenhower: urgente no es lo mismo que importante | Ocupado no es productivo | oficina | corbata
+actua|Todo el día corriendo|Corriste todo el día, y lo importante sigue sin hacerse. ¿Te suena?||accion=corre suceso=estres
+compara|No son lo mismo|Lo urgente hace ruido y pide atención ya. Lo importante es callado, pero te acerca a tus metas.|bell:Urgente;bullseye:Importante|
+pasos|Cuatro decisiones|Urgente e importante, hazlo ahora. Importante sin afán, agéndalo. Urgente sin importancia, delégalo. Y lo demás, elimínalo.|fire:Hazlo ahora;calendar:Agéndalo;handshake:Delégalo;wastebasket:Elimínalo
+actua|El secreto|El crecimiento está en lo importante que no tiene afán. Resérvale una hora fija en tu día.|alarm clock:Una hora fija|accion=piensa suceso=idea
+# empresa | Correos falsos: cómo roban a las empresas con un solo clic | Un clic que cuesta millones | oficina | corbata
+actua|Un correo del jefe|Te escribe el jefe: paga esto ya, es urgente. Pero no es tu jefe.|envelope:Urgente|accion=escribe suceso=alerta
+explica|Cómo te engañan|Copian un nombre conocido y te meten prisa o miedo. Quieren que actúes antes de pensar.|performing arts:Identidad falsa;alarm clock:Prisa;warning:Miedo|accion=explica
+mal_bien|Antes de pagar|No confíes en el nombre que aparece. Revisa la dirección completa y confirma por teléfono.|envelope:Solo ver el nombre;telephone:Confirmar por teléfono|accion=celebra accion_bien=telefono
+pasos|Si ya hiciste clic|No lo escondas. Avisa de inmediato, cambia tus claves y desconecta el equipo de la red.|loudspeaker:Avisa ya;key:Cambia tus claves;wireless:Desconecta el equipo
+# empresa | Un cliente molesto es una segunda oportunidad | El cliente que sí te lo dijo | oficina | corbata
+actua|Llegó furioso|Un cliente llega furioso. Y aunque no lo parezca, te está haciendo un favor.|enraged face:Molesto|accion=asustado suceso=estres
+explica|Los que se van callados|La mayoría de los clientes molestos no reclama. Simplemente no vuelve, y nunca sabes por qué.|door:Se va;red question mark:No sabes por qué|accion=duda
+dialogo|Así se hace|||A:Entiendo. Su pedido llegó tarde y eso le causó un problema.;B:Sí, y nadie me avisó.;A:Le pido disculpas. Hoy mismo se lo resuelvo y lo llamo mañana.
+pasos|Cuatro pasos|Escucha sin interrumpir. Repite lo que entendiste. Ofrece una solución con fecha. Y haz seguimiento.|ear:Escucha;chats:Repite;handshake:Soluciona;telephone:Haz seguimiento
+# educacion | Por qué olvidas lo que estudias y cómo evitarlo | Estudiaste y se te borró | escuela | -
+actua|Anoche te lo sabías|Anoche te lo sabías todo. Hoy, frente al examen, la mente en blanco.|memo:Examen;red question mark:En blanco|accion=asustado
+explica|Tu cerebro hace limpieza|El cerebro borra rápido lo que no vuelve a usar. No es mala memoria: es ahorro de energía.|brain:Cerebro;wastebasket:Lo que no usa|accion=explica
+mal_bien|Cambia el método|Estudiar todo en una noche se borra pronto. Repasar un poco en días distintos dura mucho más.|hot beverage:Todo en una noche;calendar:Un poco cada día|accion=triste accion_bien=celebra
+pasos|Pruébalo hoy|Cierra el libro e intenta recordar. Explícalo con tus palabras. Y duerme bien esa noche.|closed book:Recuerda sin mirar;speaking head:Explícalo;zzz:Duerme bien
+# educacion | El interés compuesto explicado con una bola de nieve | La bola de nieve del dinero | casa | -
+actua|Una bola pequeñita|Una bola de nieve pequeña baja por la montaña. Mientras más rueda, más nieve recoge.|snow capped mountain:Montaña;snowflake:Nieve|accion=senala suceso=idea
+explica|Con el dinero pasa igual|Ganas intereses por tu dinero. Luego ganas intereses también sobre esos intereses. Y así, cada año crece más rápido.|coin:Dinero;money bag:Intereses;chart increasing:Crece más|accion=explica
+actua|El ingrediente es el tiempo|Al principio parece que no pasa nada. Con los años, se nota mucho. Por eso importa empezar temprano.||accion=celebra suceso=crecimiento
+compara|También puede ir en contra|Si ahorras, la bola trabaja para ti. Si debes, la misma bola crece en tu contra.|money bag:Ahorro;credit card:Deuda|
+# educacion | Cómo funciona una vacuna dentro de tu cuerpo | El entrenamiento de tus defensas | hospital | -
+actua|Un enemigo desconocido|Entra un microbio que tu cuerpo nunca ha visto. Tus defensas tardan días en saber cómo atacarlo.|shield:Defensas|accion=asustado suceso=microbios
+explica|La vacuna es una pista|La vacuna les muestra a tus defensas una pista de ese microbio, sin causarte la enfermedad.|syringe:Vacuna;microbe:Pista;shield:Defensas|accion=explica
+pasos|El entrenamiento|Tu cuerpo reconoce la pista. Fabrica anticuerpos. Y guarda células de memoria.|magnifying glass tilted left:Reconoce;shield:Fabrica anticuerpos;brain:Guarda memoria
+actua|Cuando llega el de verdad|Si un día llega el microbio real, tu cuerpo ya lo conoce y responde mucho más rápido.||accion=celebra suceso=corazon

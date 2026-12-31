@@ -198,7 +198,7 @@ Escribe SOLO la parte {i}: «{p['titulo']}». Son exactamente {POR_PARTE} escena
 En cada escena:
 - titulo: máximo 28 letras, con mayúscula solo al inicio.
 - narracion: lo que dice la voz, de 2 a 3 frases (25 a 45 palabras), que continúe con lo anterior y agregue una idea nueva de la EXPLICACIÓN CORRECTA. Cada escena debe enseñar algo; nada de relleno como «es un proceso fascinante».
-- elementos: dibujos que muestren justo lo que se narra, en el mismo orden. "texto" es un letrero en español de 1 a 3 palabras que aparezca también en la narración.
+- elementos: solo objetos que representen LITERALMENTE lo narrado (si hablas de memoria, un cerebro; nunca una casa para decir «fuerte»). Dibujos que muestren justo lo que se narra, en el mismo orden. "texto" es un letrero en español de 1 a 3 palabras que aparezca también en la narración.
 - accion y emocion: lo que hace y siente el personaje en ese momento.
 - Nunca escribas las palabras «texto» ni «letrero» como contenido.
 - fondo: el lugar donde ocurre. altura = andamio alto; obra = construcción; bodega = estantes con cajas.
@@ -250,6 +250,14 @@ def ambientar(escenas, lugar, ficha=None):
     sucesos = [s for s in (ficha or {}).get("sucesos", []) if s != "ninguno"]
     puestos = {e.get("suceso") for e in escenas}
     for e in escenas:
+        if ficha:  # con ficha, el lugar, el equipo y los sucesos salen de ella: nada fuera de contexto
+            e["fondo"], e["accesorios"], e["decorado"] = lugar, list(equipo), []
+            if e.get("suceso") not in sucesos:
+                e["suceso"] = "ninguno"
+            if e["tipo"] == "compara":
+                e["tipo"] = "explica"
+            if e.get("accion") in ("resbala", "cae", "trepa", "levanta_mal", "patea", "duerme", "carga") and e["tipo"] == "actua" and ficha["categoria"] != "riesgos":
+                e["accion"] = "explica"
         if e.get("fondo") in (None, "", "nada"):
             e["fondo"] = lugar
         bolsa = AMBIENTE.get(e["fondo"], AMBIENTE["nada"])
@@ -395,6 +403,9 @@ def revisar_escena(e):
     e["suceso"] = e.get("suceso") if e.get("suceso") in SUCESOS else "ninguno"
     e["accesorios"] = [a for a in dict.fromkeys(e.get("accesorios") or []) if a in ACCESORIOS]
     e["decorado"] = [str(x) for x in e.get("decorado") or []][:4]
+    ps = e["titulo"].split()
+    if len(ps) > 2 and sum(p[:1].isupper() for p in ps) > len(ps) * .6 and not e["titulo"].isupper():  # Título Así -> Título así
+        e["titulo"] = " ".join([ps[0]] + [p if p.isupper() and len(p) > 1 else p[:1].lower() + p[1:] for p in ps[1:]])
     e["titulo"] = e["titulo"][:1].upper() + e["titulo"][1:]
     if t == "mal_bien" and e["accion"] == e["accion_bien"]:
         e["accion"], e["accion_bien"] = "duda", "celebra"

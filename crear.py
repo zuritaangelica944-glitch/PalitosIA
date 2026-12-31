@@ -33,7 +33,13 @@ def main():
     sal.mkdir(parents=True, exist_ok=True)
     if re.fullmatch(r"guiones/[\w-]+\.json", a.tema.strip()) and Path(a.tema.strip()).exists():
         a.guion = a.tema.strip()  # guion ya escrito dentro del proyecto
-    if a.guion:
+    from palitos.banco import listos
+    listo = None if a.guion else listos().get(a.tema.strip())
+    if listo:
+        print("· Este tema ya tiene guion completo.", flush=True)
+        G.ambientar(listo["escenas"], listo["escenas"][0]["fondo"])
+        g = G.revisar(listo)
+    elif a.guion:
         g = G.revisar(json.loads(Path(a.guion).read_text(encoding="utf-8")))
     elif a.tema.strip():
         from palitos.aprendizaje import ficha_de

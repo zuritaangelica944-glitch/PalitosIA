@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 from . import facebook as fb
-from .banco import BANCO
+from .banco import BANCO, listos
 from .dibujos import _norm, _raiz
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -139,7 +139,8 @@ def decidir(modelo, config, semilla=None):
     # primero, los temas propios con datos verificados; cuando se acaban, la IA propone nuevos
     libres = [b["tema"] for b in BANCO if b["categoria"] == cat and max((_parecido(b["tema"], x) for x in hechos), default=0) < .75]
     if libres:
-        tema = azar.choice(libres)
+        escritos = listos()  # los que ya tienen guion completo van primero
+        tema = azar.choice([t for t in libres if t in escritos] or libres)
         print(f"· Decisión de hoy: {tema} [{cat} · gancho {gan} · {forma}]", flush=True)
         return listo(tema)
     msj = f"""Eres quien decide los temas de una página educativa.

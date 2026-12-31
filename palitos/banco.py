@@ -49,3 +49,42 @@ BANCO = [dict(zip(CAMPOS, x)) for x in T]
 for b in BANCO:
     b["accesorios"], b["sucesos"] = b["accesorios"].split(), b["sucesos"].split()
     b["hechos"] = [h.strip() for h in b["hechos"].split("|")]
+
+
+# ------------------------------------------------------------------ guiones completos (guiones/listos.txt)
+from pathlib import Path  # noqa: E402
+
+CIERRES = {"riesgos": ("Vuelve a casa", "Cuídate hoy, que en tu casa te esperan."), "salud": ("Cuídate", "Tu cuerpo te acompaña toda la vida. Cuídalo desde hoy."),
+           "empresa": ("Ponlo en práctica", "Pruébalo esta semana en tu trabajo y cuéntanos cómo te fue."), "educacion": ("Compártelo", "Ahora ya lo sabes. Compártelo con alguien a quien le sirva.")}
+AVISO = {"salud": " Información educativa general; no reemplaza la consulta médica.", "riesgos": " Material educativo; sigue siempre los procedimientos y las normas de tu empresa y tu país."}
+
+
+def _elementos(t):
+    return [dict(zip(("dibujo", "texto"), x.split(":", 1))) for x in t.split(";") if ":" in x]
+
+
+def listos():
+    """{tema: guion completo}"""
+    out, g = {}, None
+    for l in (Path(__file__).resolve().parent.parent / "guiones" / "listos.txt").read_text(encoding="utf-8").splitlines():
+        if l.startswith("# "):
+            cat, tema, titulo, fondo, acc = [x.strip() for x in l[2:].split(" | ")]
+            acc = [a for a in acc.split() if a != "-"]
+            g = out[tema] = {"titulo": titulo, "descripcion": tema + "." + AVISO.get(cat, ""), "etiquetas": [cat, "aprende", "seguridad" if cat == "riesgos" else "educación"], "escenas": [], "_": (cat, fondo, acc)}
+        elif l.strip():
+            p = (l.split("|") + [""] * 5)[:6]
+            tipo, tit, nar, els, ext = p[:5]
+            e = {"tipo": tipo, "titulo": tit, "narracion": nar, "elementos": _elementos(els), "fondo": g["_"][1], "accesorios": g["_"][2]}
+            if tipo == "dialogo":
+                e["dialogo"] = [dict(zip(("quien", "texto"), x.split(":", 1))) for x in (ext or els).split(";")]
+                e["elementos"] = []
+            else:
+                for kv in ext.split():
+                    k, v = kv.split("=", 1)
+                    e[k] = v.split(",") if k == "accesorios" else v.replace("_", " ") if k == "cifra" else v
+            g["escenas"].append(e)
+    for g in out.values():
+        cat, fondo, acc = g.pop("_")
+        tit, fin = CIERRES[cat]
+        g["escenas"].append({"tipo": "cierre", "titulo": tit, "narracion": fin, "elementos": [], "fondo": fondo, "accesorios": acc})
+    return out
