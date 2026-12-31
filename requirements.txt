@@ -1,0 +1,5 @@
+skia-python==144.*
+svgelements==1.9.6
+numpy>=2,<3
+piper-tts==1.9.3
+qwen-tts==0.1.1

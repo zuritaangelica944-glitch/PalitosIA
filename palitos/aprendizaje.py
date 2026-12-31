@@ -1,0 +1,160 @@
+"""La memoria de la app: mide cada video, compara y decide qué hacer después.
+
+No reentrena la IA. Lleva la cuenta de qué temas, ganchos y formatos rinden más, repite lo que
+funciona y reserva una parte para probar cosas nuevas (muestreo de Thompson).
+"""
+import json
+import math
+import random
+import re
+import statistics as st
+import time
+from pathlib import Path
+
+from . import facebook as fb
+from .dibujos import _norm, _raiz
+
+RAIZ = Path(__file__).resolve().parent.parent
+HISTORIAL = RAIZ / "datos" / "historial.json"
+DIA = 86400
+EDAD_JUSTA = 2.5  # todos los videos se comparan con sus vistas a esta edad (días)
+
+CATEGORIAS = {
+    "ciencia": "ciencia curiosa de lo que nos rodea", "cuerpo": "cómo funciona el cuerpo humano, sin consejos médicos",
+    "mente": "cómo funcionan la mente, los hábitos y las emociones, sin diagnósticos", "historia": "historias e inventos que cambiaron el mundo",
+    "naturaleza": "animales, plantas y fenómenos naturales", "espacio": "el universo y los planetas",
+    "tecnologia": "cómo funcionan los aparatos y la tecnología que usamos", "dinero": "educación básica sobre el dinero, sin recomendar inversiones",
+    "seguridad": "qué hacer en situaciones de emergencia conocidas", "vida diaria": "situaciones cotidianas y por qué pasan"}
+GANCHOS = {
+    "pregunta": "Empieza con una pregunta que el espectador se haya hecho alguna vez.",
+    "sorpresa": "Empieza con un hecho verdadero y muy sorprendente sobre el tema.",
+    "error": "Empieza con un error o mito que casi todos creen, y promete aclararlo.",
+    "situacion": "Empieza poniendo al espectador dentro de una situación concreta: imagina que…",
+    "reto": "Empieza retando al espectador a adivinar la respuesta antes del final."}
+
+
+def leer():
+    try:
+        return json.loads(HISTORIAL.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {"videos": []}
+
+
+def guardar(h):
+    HISTORIAL.parent.mkdir(exist_ok=True)
+    HISTORIAL.write_text(json.dumps(h, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def anotar(**video):
+    h = leer()
+    h["videos"].append({"fecha": int(time.time()), "medidas": [], **video})
+    guardar(h)
+
+
+# ------------------------------------------------------------------ medir
+def actualizar():
+    """Lee en Facebook los resultados de los videos de los últimos 60 días."""
+    p = fb.pagina()
+    if not p:
+        print("· Sin Facebook conectado: todavía no hay vistas que medir.", flush=True)
+        return
+    h, ahora, n = leer(), time.time(), 0
+    for v in h["videos"]:
+        edad = (ahora - v["fecha"]) / DIA
+        if not v.get("fb_id") or edad > 60 or edad < .5:
+            continue
+        try:
+            m = fb.medir(v["fb_id"], v.get("fb_tipo", "video"), p[2])
+        except fb.ErrorFacebook as e:
+            print(f"  no pude medir «{v['titulo']}»: {e}", flush=True)
+            continue
+        v["medidas"] = [x for x in v["medidas"] if x["dias"] < 8][-10:] + [{"dias": round(edad, 1), **m}]
+        n += 1
+    guardar(h)
+    print(f"· Resultados actualizados: {n} videos.", flush=True)
+
+
+def nota(v):
+    """Qué tan bien le fue: vistas + interacción + cuánto se quedó la gente. None si aún es pronto."""
+    ms = [m for m in v["medidas"] if m["dias"] >= EDAD_JUSTA and "vistas" in m]
+    if not ms:
+        return None
+    m = min(ms, key=lambda x: x["dias"])
+    ret = min(1.2, m.get("ms_vistos", 0) / 1000 / max(1, v.get("segundos", 60)))
+    return math.log1p(m["vistas"]) + .4 * math.log1p(m.get("me_gusta", 0) + 3 * m.get("charla", 0)) + 1.5 * ret
+
+
+def _elegir(opciones, campo, azar):
+    """Thompson: gana casi siempre lo que mejor rinde, pero lo poco probado también recibe turnos."""
+    datos = [(v.get(campo), nota(v)) for v in leer()["videos"]]
+    datos = [(c, n) for c, n in datos if n is not None]
+    todas = [n for _, n in datos] or [0.0]
+    media, desv = st.fmean(todas), max(.5, st.pstdev(todas))
+    mejor, top = None, -1e9
+    for o in opciones:
+        ns = [n for c, n in datos if c == o]
+        esperado = (sum(ns) + 1.5 * media) / (len(ns) + 1.5)
+        x = azar.gauss(esperado, desv / math.sqrt(len(ns) + 1))
+        if x > top:
+            mejor, top = o, x
+    return mejor
+
+
+def _parecido(a, b):
+    pal = lambda t: {_raiz(p) for p in _norm(t).split() if len(p) > 3 and p not in ("porque", "como", "para", "cuando", "hacer", "sobre", "esto", "nuestro", "nuestra")}
+    x, y = pal(a), pal(b)
+    return len(x & y) / max(1, min(len(x), len(y)))
+
+
+def _ranking(h):
+    ns = sorted(((nota(v), v) for v in h["videos"] if nota(v) is not None), key=lambda x: -x[0])
+    linea = lambda v: f"- «{v['titulo']}» ({v['medidas'][-1].get('vistas', 0)} vistas)"
+    k = max(1, len(ns) // 3) if len(ns) >= 3 else 0
+    return [linea(v) for _, v in ns[:min(5, k)]], [linea(v) for _, v in ns[-min(4, k):]] if k else []
+
+
+def decidir(modelo, config, semilla=None):
+    """Elige categoría, gancho y formato con los resultados, y le pide a la IA un tema nuevo."""
+    from .guion import _S, _lista, _obj, preguntar
+    azar = random.Random(semilla)
+    h = leer()
+    cats = [c for c in config.get("categorias") or CATEGORIAS if c in CATEGORIAS] or list(CATEGORIAS)
+    ult = [v.get("categoria") for v in h["videos"][-2:]]
+    if len(ult) == 2 and ult[0] == ult[1] and len(cats) > 1:  # no más de dos seguidos de lo mismo
+        cats = [c for c in cats if c != ult[0]]
+    cat = _elegir(cats, "categoria", azar)
+    gan = _elegir(list(GANCHOS), "gancho", azar)
+    forma = _elegir(config.get("formatos") or ["vertical reel"], "forma", azar)
+    bien, mal = _ranking(h)
+    hechos = [v["tema"] for v in h["videos"]] + [v["titulo"] for v in h["videos"]]
+    msj = f"""Eres quien decide los temas de una página educativa.
+NICHO: {config.get('nicho') or 'curiosidades y situaciones de la vida diaria, explicadas fácil'}
+PÚBLICO: {config.get('publico') or 'personas de habla hispana de todas las edades'}
+CATEGORÍA DE HOY: {cat} ({CATEGORIAS[cat]})
+""" + (f"\nLO QUE MÁS HA GUSTADO:\n" + "\n".join(bien) + "\n\nLO QUE MENOS:\n" + "\n".join(mal) + "\nFíjate en qué tienen en común los que gustaron (tipo de pregunta, cercanía, sorpresa) y aplícalo a temas NUEVOS.\n" if bien else "") + (
+        "\nYA HECHOS, NO REPETIR:\n" + "\n".join("- " + t for t in dict.fromkeys(v["tema"] for v in h["videos"][-40:])) + "\n" if h["videos"] else "") + """
+Propón 6 temas. Cada uno: una sola idea concreta, que dé curiosidad inmediata, que se pueda explicar con dibujos y cuya respuesta esté bien establecida.
+Evita política, religión, noticias, personas reales, tragedias, consejos médicos o de inversión y cualquier cosa peligrosa de imitar."""
+    ops = preguntar(modelo, msj, _obj(temas=_lista(_S, 6, 6)), .9, 500)["temas"]
+    ops = [re.sub(r"^\W*\d*[.)]?\s*", "", t).strip() for t in ops]
+    nuevos = [t for t in ops if len(t) > 8 and max((_parecido(t, x) for x in hechos), default=0) < .6]
+    if not nuevos:
+        raise RuntimeError("La IA solo propuso temas repetidos; mañana lo intenta otra vez")
+    formato, duracion = forma.split()
+    detalles = GANCHOS[gan] + (" Los videos que más gustaron en esta página: " + "; ".join(b[2:] for b in bien[:3]) + ". Usa un tono parecido." if bien else "")
+    print(f"· Decisión de hoy: {nuevos[0]} [{cat} · gancho {gan} · {forma}]", flush=True)
+    return {"tema": nuevos[0], "detalles": detalles, "categoria": cat, "gancho": gan, "formato": formato, "duracion": duracion, "forma": forma}
+
+
+def resumen():
+    """Lo aprendido, en datos simples para la página web."""
+    h = leer()
+    out = {}
+    for campo in ("categoria", "gancho", "forma"):
+        g = {}
+        for v in h["videos"]:
+            if nota(v) is not None and v.get(campo):
+                g.setdefault(v[campo], []).append(v["medidas"][-1].get("vistas", 0))
+        out[campo] = sorted(({"nombre": k, "videos": len(x), "vistas": round(st.fmean(x))} for k, x in g.items()), key=lambda x: -x["vistas"])
+    h["aprendido"] = out
+    guardar(h)

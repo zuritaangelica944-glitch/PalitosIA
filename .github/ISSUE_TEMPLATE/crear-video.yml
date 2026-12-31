@@ -1,0 +1,52 @@
+name: Crear un video
+description: Escribe un tema o una situación y recibe un video educativo con muñequitos.
+title: "[Video] "
+body:
+  - type: textarea
+    id: tema
+    attributes:
+      label: Tema
+      description: Cualquier tema o situación.
+      placeholder: "Ejemplo: Por qué nos da sueño después de almorzar"
+    validations:
+      required: true
+  - type: textarea
+    id: detalles
+    attributes:
+      label: Detalles
+      description: Opcional. Para quién es, qué no puede faltar, el tono…
+      placeholder: "Ejemplo: para niños de 8 años, con un ejemplo en el colegio"
+  - type: dropdown
+    id: formato
+    attributes:
+      label: Formato
+      options:
+        - Vertical (Reels, TikTok)
+        - Horizontal (YouTube)
+      default: 0
+  - type: dropdown
+    id: duracion
+    attributes:
+      label: Duración
+      options:
+        - Reel (menos de 90 segundos)
+        - Corto (unos 2 minutos)
+        - Medio (unos 3 minutos)
+        - Largo (unos 5 minutos)
+      default: 0
+  - type: dropdown
+    id: calidad
+    attributes:
+      label: Calidad
+      options:
+        - Máxima (tarda más)
+        - Rápida (la IA pequeña)
+      default: 0
+  - type: dropdown
+    id: facebook
+    attributes:
+      label: Facebook
+      options:
+        - Sí, publicarlo en mi Página
+        - No, solo crear el video
+      default: 0

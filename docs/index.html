@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PalitosIA: videos educativos con muñequitos</title>
+<style>
+@font-face{font-family:Mano;src:url(PatrickHand.ttf)}
+@font-face{font-family:Titulo;src:url(GochiHand.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#fdfcf7;color:#111;font:20px/1.45 Mano,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 20px 80px}
+header{display:flex;align-items:flex-end;gap:24px;border-bottom:4px solid #111;margin-bottom:32px}
+header svg{width:112px;flex:none;display:block}
+h1{font:400 clamp(42px,8vw,76px)/1 Titulo;margin:0 0 6px}
+h1 span,h2 span{background:linear-gradient(transparent 52%,#ffd24d 52% 90%,transparent 90%);padding:0 6px}
+header p{margin:0 0 18px;font-size:22px}
+h2{font:400 40px/1.1 Titulo;margin:48px 0 18px}
+form{display:grid;gap:16px}
+label{display:grid;gap:6px}
+textarea,select{font:inherit;color:inherit;width:100%;padding:12px 14px;border:3px solid #111;border-radius:14px;background:#fff}
+textarea{min-height:92px;resize:vertical}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+button{font:400 30px/1 Titulo;color:#111;padding:16px 28px 18px;border:3px solid #111;border-radius:16px;background:#ffd24d;cursor:pointer;justify-self:start}
+button:hover{background:#ffc61f}
+:focus-visible{outline:4px solid #3d9be0;outline-offset:2px}
+.nota{color:#55524a;margin:0;font-size:18px}
+#videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px}
+article{border:3px solid #111;border-radius:16px;overflow:hidden;background:#fff}
+video{display:block;width:100%;aspect-ratio:16/9;background:#111}
+article div{padding:12px 16px 16px}
+h3{font:400 25px/1.2 Mano;margin:0 0 6px;overflow-wrap:anywhere}
+a{color:#0b62a8}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:2px solid #e4e0d4}
+li b{font-weight:400;font-variant-numeric:tabular-nums}
+.enlaces{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 112 170" fill="none" stroke="#111" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="34" rx="33" ry="25" transform="rotate(-3 50 34)"/><path d="M50 60v52M50 112 34 164M50 112l16 52M50 70C34 78 28 92 24 104M50 70c16 6 34 4 40-20"/><path d="M52 31c5 1 4 7-1 7M38 44c6 9 20 9 27-1" stroke-width="2.4"/><g fill="#111" stroke="none"><circle cx="42" cy="29" r="2.6"/><circle cx="60" cy="28" r="2.6"/><circle cx="24" cy="105" r="4"/><circle cx="90" cy="49" r="4"/><ellipse cx="31" cy="165" rx="7" ry="3.6"/><ellipse cx="69" cy="165" rx="7" ry="3.6"/></g></svg>
+<div><h1><span>PalitosIA</span></h1><p>Escribe un tema y recibe un video educativo con muñequitos.</p></div>
+</header>
+<form id="f">
+<label>¿Qué quieres explicar?<textarea id="tema" required maxlength="300" placeholder="Por qué nos da sueño después de almorzar"></textarea></label>
+<label>Detalles (opcional)<textarea id="detalles" maxlength="1500" placeholder="Para niños de 8 años, con un ejemplo en el colegio"></textarea></label>
+<div class="tres">
+<label>Formato<select id="formato"><option>Vertical (Reels, TikTok)</option><option>Horizontal (YouTube)</option></select></label>
+<label>Duración<select id="duracion"><option>Reel (menos de 90 segundos)</option><option>Corto (unos 2 minutos)</option><option>Medio (unos 3 minutos)</option><option>Largo (unos 5 minutos)</option></select></label>
+<label>Calidad<select id="calidad"><option>Máxima (tarda más)</option><option>Rápida (la IA pequeña)</option></select></label>
+<label>Facebook<select id="facebook"><option>Sí, publicarlo en mi Página</option><option>No, solo crear el video</option></select></label>
+</div>
+<button>Crear video</button>
+<p class="nota">Se abre GitHub con todo escrito: revisa y pulsa el botón verde para enviarlo. Ahí mismo te avisa cuando el video esté listo.</p>
+</form>
+<section id="aprende" hidden>
+<h2><span>Lo que va aprendiendo</span></h2>
+<p class="nota">Promedio de vistas en Facebook. Con esto decide los próximos videos.</p>
+<div class="tres" id="tablas"></div>
+</section>
+<h2><span>Tus videos</span></h2>
+<p id="estado" class="nota" role="status">Buscando videos…</p>
+<div id="videos"></div>
+<p class="nota" style="margin-top:56px"><a href="privacidad.html">Política de privacidad</a></p>
+</main>
+<script>
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i);
+const repo=q.get('repo')||location.hostname.split('.')[0]+'/'+(location.pathname.split('/')[1]||location.hostname);
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const tema=$('tema').value.trim();if(!tema)return;
+  const v=k=>$(k).value.trim().replace(/^#+/gm,'')||'_No response_';
+  const p=new URLSearchParams({title:'[Video] '+tema.replace(/\s+/g,' ').slice(0,90),
+    body:[['Tema','tema'],['Detalles','detalles'],['Formato','formato'],['Duración','duracion'],['Calidad','calidad'],['Facebook','facebook']].map(([t,k])=>'### '+t+'\n\n'+v(k)).join('\n\n')});
+  window.open('https://github.com/'+repo+'/issues/new?'+p,'_blank','noopener');
+});
+function crear(t,props,...hijos){const n=Object.assign(document.createElement(t),props);n.append(...hijos);return n}
+const BONITO={ciencia:'Ciencia',cuerpo:'Cuerpo humano',mente:'Mente y hábitos',historia:'Historia',naturaleza:'Naturaleza',espacio:'Espacio',tecnologia:'Tecnología',dinero:'Dinero',seguridad:'Seguridad','vida diaria':'Vida diaria',pregunta:'Con una pregunta',sorpresa:'Con un dato sorprendente',error:'Con un mito común',situacion:'Con una situación',reto:'Con un reto'},
+  bonito=n=>BONITO[n]||n[0].toUpperCase()+n.slice(1);
+const NOMBRES={categoria:'Temas',gancho:'Comienzos',forma:'Formatos'},num=n=>n.toLocaleString('es');
+const memoria=fetch('https://raw.githubusercontent.com/'+repo+'/HEAD/datos/historial.json?'+Date.now()).then(r=>r.ok?r.json():{videos:[]}).catch(()=>({videos:[]}));
+memoria.then(h=>{
+  const a=Object.entries(h.aprendido||{}).filter(([,x])=>x.length);
+  $('aprende').hidden=!a.length;
+  for(const[k,x]of a)$('tablas').append(crear('div',{},crear('h3',{textContent:NOMBRES[k]||k}),
+    crear('ol',{},...x.slice(0,6).map(f=>crear('li',{},crear('span',{textContent:bonito(f.nombre)}),crear('b',{textContent:num(f.vistas)}))))));
+});
+(async()=>{
+  try{
+    const r=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=60');
+    if(!r.ok)throw r.status;
+    const vs=(await r.json()).map(x=>({x,a:n=>(x.assets.find(a=>a.name===n)||{}).browser_download_url})).filter(v=>v.a('video.mp4'));
+    $('estado').textContent=vs.length?'':'Todavía no hay videos. Pide el primero arriba.';
+    const datos=Object.fromEntries((await memoria).videos.map(v=>[v.version,v]));
+    for(const{x,a}of vs){const d=datos[x.tag_name]||{},u=(d.medidas||[]).at(-1);$('videos').append(crear('article',{},
+      crear('video',{controls:true,preload:'none',playsInline:true,poster:a('miniatura.jpg')||'',src:a('video.mp4')}),
+      crear('div',{},crear('h3',{textContent:x.name}),
+        crear('span',{className:'nota',textContent:new Date(x.published_at).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})+(u&&u.vistas!=null?' · '+num(u.vistas)+' vistas':'')}),
+        crear('div',{className:'enlaces',style:'padding:0'},
+          crear('a',{href:a('video.mp4'),textContent:'Descargar'}),crear('a',{href:x.html_url,textContent:'Descripción y subtítulos'}),
+          ...(d.fb_enlace?[crear('a',{href:d.fb_enlace,textContent:'Ver en Facebook'})]:[])))));}
+  }catch(e){$('estado').textContent=e===403?'GitHub pide esperar unos minutos antes de mostrar la lista. Recarga más tarde.':'No pude cargar los videos. Revisa tu conexión y que el repositorio sea público.'}
+})();
+</script>
+</body>
+</html>

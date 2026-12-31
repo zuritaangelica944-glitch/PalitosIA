@@ -1,0 +1,702 @@
+"""Convierte cada escena del guion en dibujo animado."""
+import math
+import re
+from functools import lru_cache
+
+import skia
+
+from .dibujos import RECURSOS, buscar, dibujo, recortar, _norm, _raiz
+from .muneco import EMOCION_DE, Muneco, TINTA, _pinta, suave
+
+PAPEL = 0xFFFDFCF7
+ACENTOS = [0xFFFFD24D, 0xFF8FD3F7, 0xFFFFA48F, 0xFFA5DE9B, 0xFFD3B5F2]
+GRIS = 0xFFD9D6CC
+
+
+@lru_cache(None)
+def _tipo(nombre):
+    return skia.Typeface.MakeFromFile(str(RECURSOS / nombre))
+
+
+@lru_cache(None)
+def fuente(tam, titulo=False):
+    f = skia.Font(_tipo("GochiHand.ttf" if titulo else "PatrickHand.ttf"), tam)
+    f.setEdging(skia.Font.Edging.kAntiAlias)
+    f.setSubpixel(True)
+    return f
+
+
+def limpio(t):
+    f = _tipo("PatrickHand.ttf")
+    t = t.replace("→", "-").replace("₂", "2").replace("₃", "3").replace("\n", " ")
+    return re.sub(r"\s+", " ", "".join(c for c in t if c == " " or f.unicharToGlyph(ord(c)))).strip()
+
+
+def partir(texto, f, ancho):
+    lineas, act = [], ""
+    for p in texto.split():
+        q = (act + " " + p).strip()
+        if act and f.measureText(q) > ancho:
+            lineas.append(act)
+            act = p
+        else:
+            act = q
+    return lineas + ([act] if act else [])
+
+
+@lru_cache(4096)
+def encajar(texto, ancho, max_lineas, tam, titulo=False, minimo=26):
+    while True:
+        f = fuente(tam, titulo)
+        ls = partir(texto, f, ancho)
+        if tam <= minimo or (len(ls) <= max_lineas and all(f.measureText(l) <= ancho for l in ls)):
+            return ls, tam
+        tam -= 2
+
+
+def texto(c, t, cx, y, ancho, lineas, tam, color=TINTA, titulo=False, alfa=1.0, izq=False, centrar_v=False):
+    """y = parte de arriba (o el centro si centrar_v). Devuelve el alto usado."""
+    ls, tam = encajar(limpio(t), ancho, lineas, tam, titulo)
+    f = fuente(tam, titulo)
+    alto = tam * 1.12
+    if centrar_v:
+        y -= alto * len(ls) / 2
+    p = skia.Paint(AntiAlias=True, Color=color, Alphaf=alfa)
+    for i, l in enumerate(ls):
+        x = cx if izq else cx - f.measureText(l) / 2
+        c.drawString(l, x, y + tam * .86 + i * alto, f, p)
+    return alto * len(ls)
+
+
+def rebote(x):
+    x = max(0, min(1, x))
+    return 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2
+
+
+def trazo(c, pts, avance, ancho=6, color=TINTA, curva=False):
+    p = skia.Path()
+    p.moveTo(*pts[0])
+    if curva:
+        p.quadTo(*pts[1], *pts[2])
+    else:
+        for q in pts[1:]:
+            p.lineTo(*q)
+    pt = _pinta(ancho, color)
+    if avance <= 0:
+        return
+    recortar(pt, avance)
+    c.drawPath(p, pt)
+
+
+def flecha(c, a, b, avance, color=TINTA):
+    trazo(c, [a, ((a[0] + b[0]) / 2 - (b[1] - a[1]) * .12, (a[1] + b[1]) / 2 - abs(b[0] - a[0]) * .16), b], avance * 1.25, 6, color, True)
+    if avance > .8:
+        an = math.atan2(b[1] - a[1], b[0] - a[0]) + .3 * (1 if abs(b[0] - a[0]) > abs(b[1] - a[1]) else 0)
+        for d in (2.55, -2.55):
+            trazo(c, [b, (b[0] + 24 * math.cos(an + d), b[1] + 24 * math.sin(an + d))], 1, 6, color)
+
+
+def caja(c, r, color=0xFFFFFFFF, borde=TINTA, ancho=5, radio=26):
+    rr = skia.RRect.MakeRectXY(r, radio, radio)
+    c.drawRRect(rr, _pinta(1, color, True))
+    if ancho:
+        c.drawRRect(rr, _pinta(ancho, borde))
+
+
+# ------------------------------------------------------------------ escena base
+class Escena:
+    """d: datos de la escena; frases: [(t0, t1, quien, texto, envolvente)] en tiempo local."""
+
+    def __init__(self, d, frases, dur, W, H, num, fps):
+        self.d, self.frases, self.dur, self.W, self.H, self.num, self.fps = d, frases, dur, W, H, num, fps
+        self.v = H > W
+        self.acento = ACENTOS[num % len(ACENTOS)]
+        self.titulo = limpio(d.get("titulo", ""))
+        self.arriba = 330 if self.v else 190
+        self.suelo = 1400 if self.v else 890
+        self.elem = []
+        for e in d.get("elementos", []):
+            tx = limpio(e.get("texto", ""))
+            h = buscar(e.get("dibujo", "")) or buscar(tx)
+            if h or tx:
+                self.elem.append(dict(texto=tx, dib=dibujo(h) if h else None, clave=e.get("dibujo", "")))
+        self._tiempos()
+        self.efectos = []  # (t, tipo, dur) para el audio
+        self.preparar()
+
+    # --- cuándo aparece cada elemento: al nombrarlo, o repartidos
+    def _tiempos(self):
+        n = len(self.elem)
+        if not n:
+            return
+        fin = max((f[1] for f in self.frases), default=self.dur)
+        palabras = []
+        for t0, t1, _, tx, _ in self.frases:
+            ps = re.findall(r"\w+", _norm(tx))
+            for i, p in enumerate(ps):
+                palabras.append((t0 + (t1 - t0) * i / max(1, len(ps)), _raiz(p)))
+        previo = .15
+        for i, e in enumerate(self.elem):
+            justo = .25 + (fin - 1.2) * i / n
+            claves = {_raiz(p) for p in _norm(e["texto"]).split() if len(p) > 3}
+            t = next((t for t, p in palabras if p in claves and t >= previo), None)
+            e["t"] = max(previo, min(t - .35, justo + fin * .28) if t is not None else justo)
+            previo = e["t"] + .55
+        # que el último alcance a verse
+        tope = max(.3, self.dur - 1.8)
+        if self.elem[-1]["t"] > tope:
+            k = tope / self.elem[-1]["t"]
+            for e in self.elem:
+                e["t"] *= k
+
+    def preparar(self):
+        self.sonar_elementos()
+        self.prota = Muneco(self.guion_prota(), self.d.get("estilo", 0), self.num * .7)
+
+    def sonar_elementos(self):
+        for e in self.elem:
+            self.efectos.append((e["t"], "lapiz" if e["dib"] else "pop", .75))
+
+    def guion_prota(self, senalar=False):
+        base = self.d.get("accion", "explica")
+        emo = self.d.get("emocion") or EMOCION_DE.get(base, "feliz")
+        g = [(0, base, emo)]
+        if senalar and self.elem:
+            alterna = base if base not in ("quieto",) else "explica"
+            for e in self.elem:
+                g.append((e["t"], "senala", emo))
+                g.append((e["t"] + 1.3, alterna, emo))
+        elif len(self.frases) > 1 and base in ("explica", "quieto", "piensa", "senala"):
+            otras = ["explica", "senala_arriba", "duda", "explica"]
+            for i, f in enumerate(self.frases[1:]):
+                g.append((f[0], otras[i % 4], "feliz" if otras[i % 4] != "duda" else "serio"))
+        # evitar cambios más rápidos de lo que se alcanza a ver
+        g.sort(key=lambda x: x[0])
+        out = [g[0]]
+        for i, x in enumerate(g[1:], 1):
+            if i + 1 < len(g) and g[i + 1][0] - x[0] < .5:
+                continue
+            out.append(x)
+        return out
+
+    def boca(self, t, quien=None):
+        for t0, t1, q, _, env in self.frases:
+            if t0 <= t < t1 and (quien is None or q == quien):
+                i = int((t - t0) * self.fps)
+                if i < len(env):
+                    # se mezcla con una oscilación para que no quede abierta fija
+                    return float(env[i]) * (.62 + .38 * math.sin(t * 27))
+        return 0.0
+
+    # --- fondo
+    def fondo(self, c, t):
+        W, S, x0 = self.W, self.suelo, 0
+        f = self.d.get("fondo", "nada")
+        g = _pinta(4, GRIS)
+        c.clear(PAPEL)
+        if f in ("calle", "ciudad"):
+            x = 30
+            i = 0
+            while x < W:
+                an, al = 130 + (i * 53) % 90, 230 + (i * 97) % 260
+                c.drawRect(skia.Rect.MakeXYWH(x, S - al, an, al), g)
+                for vy in range(int(S - al + 34), int(S - 50), 62):
+                    for vx in (x + an * .24, x + an * .6):
+                        c.drawRect(skia.Rect.MakeXYWH(vx, vy, 22, 28), _pinta(3, 0xFFE6E3DA))
+                x += an + 16
+                i += 1
+        elif f == "campo":
+            for cx, r in ((W * .12, 300), (W * .5, 380), (W * .9, 320)):
+                c.drawPath(_arco(cx - r, S, cx, S - r * .9, cx + r, S), g)
+            for i in range(9):
+                x = (i * 233 + 60) % W
+                for d in (-9, 0, 9):
+                    trazo(c, [(x, S), (x + d, S - 20)], 1, 4, 0xFFC5DDB9)
+        elif f == "casa":
+            c.drawRect(skia.Rect.MakeXYWH(W * .80, S - 520, 210, 230), g)
+            trazo(c, [(W * .80 + 105, S - 520), (W * .80 + 105, S - 290)], 1, 4, GRIS)
+            trazo(c, [(W * .80, S - 405), (W * .80 + 210, S - 405)], 1, 4, GRIS)
+            c.drawRect(skia.Rect.MakeXYWH(W * .06, S - 500, 150, 120), g)
+            trazo(c, [(0, S - 26), (W, S - 26)], 1, 4, GRIS)
+        elif f == "escuela":
+            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(W * .05, self.arriba - 12, W * .95, S - 110), 14, 14), _pinta(7, GRIS))
+        elif f == "noche":
+            c.drawRect(skia.Rect.MakeWH(W, S), _pinta(1, 0xFFE9EEFA, True))
+            c.drawCircle(W * .9, self.arriba + 20, 48, _pinta(1, 0xFFFFF0B8, True))
+            c.drawCircle(W * .9, self.arriba + 20, 48, g)
+            for i in range(16):
+                x, y = (i * 311 + 90) % W, 70 + (i * 173) % int(S * .6)
+                r = 5 + 2 * math.sin(t * 2 + i)
+                trazo(c, [(x - r, y), (x + r, y)], 1, 3, 0xFFB9C4E2)
+                trazo(c, [(x, y - r), (x, y + r)], 1, 3, 0xFFB9C4E2)
+        if f in ("campo", "calle"):
+            for i in range(3):
+                x = (i * W * .42 + t * 9 + 80) % (W + 260) - 130
+                y = (190 if self.v else 60) + (i % 2) * 60
+                p = skia.Path()
+                p.moveTo(x - 60, y + 30)
+                p.cubicTo(x - 90, y, x - 40, y - 25, x - 25, y - 5)
+                p.cubicTo(x - 10, y - 45, x + 45, y - 35, x + 40, y)
+                p.cubicTo(x + 85, y - 5, x + 80, y + 30, x + 55, y + 30)
+                p.close()
+                c.drawPath(p, g)
+        # suelo dibujado a mano
+        p = skia.Path()
+        p.moveTo(0, S)
+        for i in range(1, 13):
+            p.quadTo(W * (i - .5) / 12, S + (5 if i % 2 else -4), W * i / 12, S)
+        c.drawPath(p, _pinta(4.5, 0xFF8D8A80))
+
+    def pintar_titulo(self, c, t):
+        if not self.titulo:
+            return
+        W = self.W
+        ancho = W * (.88 if self.v else .84)
+        y = 150 if self.v else 52
+        ls, tam = encajar(self.titulo, ancho, 2 if self.v else 1, 88 if self.v else 84, True)
+        f = fuente(tam, True)
+        a = suave(t / .45)
+        for i, l in enumerate(ls):
+            an = f.measureText(l)
+            base = y + tam * .86 + i * tam * 1.05
+            # marcador de color detrás
+            trazo(c, [(W / 2 - an / 2 - 8, base - tam * .14), (W / 2 + an / 2 + 8, base - tam * .20)], suave((t - .15) / .5), tam * .42, self.acento)
+            c.save()
+            c.clipRect(skia.Rect.MakeLTRB(0, 0, W / 2 - an / 2 + (an + 20) * a, self.H))
+            c.drawString(l, W / 2 - an / 2, base, f, skia.Paint(AntiAlias=True, Color=TINTA))
+            c.restore()
+
+    def pintar_elemento(self, c, e, cx, cy, lado, t, ancho=None, tam=50, lineas=2):
+        """Dibujo con su letrero debajo; (cx, cy) es el centro del conjunto."""
+        k = t - e["t"]
+        if k <= 0:
+            return
+        ancho = ancho or lado * 1.3
+        if e["dib"]:
+            hay = bool(e["texto"])
+            y = cy - (tam * .85 if hay else 0)
+            flota = 5 * math.sin(t * 1.6 + cx)
+            e["dib"].pintar(c, cx, y + flota, lado, k / .95, 1.6 * math.sin(t * 1.1 + cy))
+            if hay:
+                texto(c, e["texto"], cx, y + lado / 2 + 2, ancho, lineas, tam, alfa=suave((k - .35) / .35))
+        else:
+            z = rebote(k / .4)
+            c.save()
+            c.translate(cx, cy)
+            c.scale(z, z)
+            an = min(ancho, lado * 1.35)
+            caja(c, skia.Rect.MakeXYWH(-an / 2, -lado * .3, an, lado * .6), self.acento)
+            texto(c, e["texto"], 0, 0, an - 40, 3, int(tam * 1.25), centrar_v=True)
+            c.restore()
+
+    def pintar_subtitulo(self, c, t):
+        for t0, t1, quien, tx, _ in self.frases:
+            if t0 <= t < t1 + .12:
+                trozos = trocear(limpio(tx), 40 if self.v else 62)
+                pesos = [len(x) + 4 for x in trozos]
+                k, ac = (t - t0) / (t1 - t0) * sum(pesos), 0
+                for x, p in zip(trozos, pesos):
+                    ac += p
+                    if k < ac or x is trozos[-1]:
+                        self._sub(c, x)
+                        return
+
+    def _sub(self, c, tx):
+        W = self.W
+        ls, tam = encajar(tx, W * (.86 if self.v else .8), 2, 62 if self.v else 54)
+        f = fuente(tam)
+        an = max(f.measureText(l) for l in ls) + 64
+        al = len(ls) * tam * 1.12 + 30
+        cy = 1510 if self.v else 985
+        caja(c, skia.Rect.MakeXYWH(W / 2 - an / 2, cy - al / 2, an, al), 0xF21B1B1F, 0, 0, 24)
+        texto(c, tx, W / 2, cy, W * (.86 if self.v else .8), 2, 62 if self.v else 54, 0xFFFFFFFF, centrar_v=True)
+
+    def pintar(self, c, t):
+        self.fondo(c, t)
+        self.contenido(c, t)
+        self.pintar_titulo(c, t)
+        self.pintar_subtitulo(c, t)
+
+
+def _arco(x1, y1, xm, ym, x2, y2):
+    p = skia.Path()
+    p.moveTo(x1, y1)
+    p.cubicTo(x1 + (xm - x1) * .4, ym, x2 - (x2 - xm) * .4, ym, x2, y2)
+    return p
+
+
+def trocear(t, largo):
+    """Parte una frase en subtítulos cortos, prefiriendo las comas."""
+    if len(t) <= largo:
+        return [t]
+    n = math.ceil(len(t) / largo)
+    out, act, meta = [], "", len(t) / n
+    for p in t.split():
+        if act and (len(act) + len(p) + 1 > largo or (act[-1] in ",;:" and len(act) > meta * .55)):
+            out.append(act)
+            act = p
+        else:
+            act = (act + " " + p).strip()
+    if out and len(act) < 12 and len(out[-1]) + len(act) < largo * 1.3:
+        out[-1] += " " + act
+    else:
+        out.append(act)
+    return out
+
+
+# ------------------------------------------------------------------ tipos de escena
+class Portada(Escena):
+    def guion_prota(self):
+        return [(0, "saluda", "feliz"), (1.9, "explica", "feliz")]
+
+    def preparar(self):
+        for i, e in enumerate(self.elem):
+            e["t"] = .7 + i * .45
+        super().preparar()
+
+    def pintar_titulo(self, c, t):
+        W = self.W
+        cx, an = (W / 2, W * .86) if self.v else (W * .37, W * .60)
+        cy = 420 if self.v else 330
+        ls, tam = encajar(self.titulo, an, 4 if self.v else 3, 138, True)
+        f = fuente(tam, True)
+        y = cy - len(ls) * tam * 1.05 / 2
+        for i, l in enumerate(ls):
+            k = (t - .05 - i * .28) / .45
+            w = f.measureText(l)
+            base = y + tam * .86 + i * tam * 1.05
+            trazo(c, [(cx - w / 2 - 10, base - tam * .12), (cx + w / 2 + 10, base - tam * .2)], suave(k - .3), tam * .42, self.acento)
+            c.save()
+            c.clipRect(skia.Rect.MakeLTRB(0, 0, cx - w / 2 + (w + 20) * suave(k), self.H))
+            c.drawString(l, cx - w / 2, base, f, skia.Paint(AntiAlias=True, Color=TINTA))
+            c.restore()
+
+    def contenido(self, c, t):
+        W, n = self.W, len(self.elem[:3])
+        cx, paso, y = (W / 2, 300, 830) if self.v else (W * .37, 300, 690)
+        for i, e in enumerate(self.elem[:3]):
+            self.pintar_elemento(c, dict(e, texto="") if e["dib"] else e, cx + (i - (n - 1) / 2) * paso, y, 250, t)
+        self.prota.pintar(c, W * (.5 if self.v else .83), self.suelo, 440 if self.v else 640, t, self.boca(t))
+
+
+class Explica(Escena):
+    def guion_prota(self):
+        return super().guion_prota(senalar=not self.v)
+
+    def contenido(self, c, t):
+        W, n = self.W, len(self.elem[:4])
+        el = self.elem[:4]
+        alto = 430 if self.v else 540
+        if n == 0:
+            self.prota.pintar(c, W / 2, self.suelo, 600, t, self.boca(t))
+            return
+        if self.v:
+            zona, px = (40, self.arriba + 20, W - 40, self.suelo - alto - 30), W / 2
+        else:
+            zona, px = (W * .31, self.arriba, W * .97, self.suelo - 20), W * .16
+        filas = [[1], [2], [3], [2, 2]][n - 1]
+        if self.v and n == 3:
+            filas = [2, 1]
+        if self.v and n == 2:
+            filas = [2]
+        al = (zona[3] - zona[1]) / len(filas)
+        k = 0
+        for fi, cant in enumerate(filas):
+            an = (zona[2] - zona[0]) / cant
+            lado = min(an * .82, al * (.66 if len(filas) > 1 else .74), 470)
+            for j in range(cant):
+                self.pintar_elemento(c, el[k], zona[0] + an * (j + .5), zona[1] + al * (fi + .5), lado, t, an * .92, 66 if len(filas) == 1 else 54, 2 if len(filas) == 1 else 1)
+                k += 1
+        self.prota.pintar(c, px, self.suelo, alto, t, self.boca(t))
+
+
+class Actua(Escena):
+    """El personaje vive la situación en el centro."""
+
+    def preparar(self):
+        super().preparar()
+        a = self.d.get("accion", "explica")
+        self.otros = []
+        for i in range(max(0, min(2, int(self.d.get("personajes", 1) or 1) - 1))):
+            self.otros.append(Muneco([(0, a, self.d.get("emocion") or EMOCION_DE.get(a, "feliz"))], 1 + i, 1.3 + i * .9))
+
+    def guion_prota(self):
+        a = self.d.get("accion", "explica")
+        return [(0, a, self.d.get("emocion") or EMOCION_DE.get(a, "feliz"))]
+
+    def contenido(self, c, t):
+        W, el = self.W, self.elem[:2]
+        a = self.d.get("accion")
+        alto = 470 if self.v else (500 if self.otros else 580)
+        if a == "duerme":
+            alto *= 1.15
+        if self.v:
+            for i, e in enumerate(el):
+                self.pintar_elemento(c, e, W * ((i + .5) / len(el)), 620, 330 if len(el) > 1 else 400, t, W * .44 if len(el) > 1 else W * .8)
+        else:
+            for i, e in enumerate(el):
+                self.pintar_elemento(c, e, W * (.84 if i == 0 else .16), 540, 340, t, W * .27, 60)
+        cx = W / 2
+        if a in ("camina", "corre"):  # atraviesa la escena
+            v = suave(min(1, t / 1.6)) if a == "camina" else suave(min(1, t / 1.0))
+            cx = -200 + (W / 2 + 200) * v
+        sep = 250 if self.v else 300
+        grupo = self.otros[:1] + [self.prota] + self.otros[1:]
+        for i, m in enumerate(grupo):
+            x = cx + (i - (len(grupo) - 1) / 2) * sep
+            m.pintar(c, x + (alto * .3 if a == "duerme" else 0), self.suelo, alto, t, self.boca(t) if m is self.prota else 0)
+        if a == "duerme":
+            for i in range(3):
+                k = (t * .45 + i / 3) % 1
+                texto(c, "z", cx - alto * .30 + k * 90, self.suelo - 190 - k * 190, 200, 1, int(44 + 44 * k) // 2 * 2, alfa=math.sin(k * math.pi))
+
+
+class Pasos(Escena):
+    def preparar(self):
+        self.sonar_elementos()
+        self.elem = self.elem[:5 if not self.v else 4]
+        self.prota = Muneco([(0, "camina", "feliz")], self.d.get("estilo", 0))
+        self.quieto = Muneco([(0, "senala_arriba", "feliz")], self.d.get("estilo", 0))
+
+    def contenido(self, c, t):
+        W, n, el = self.W, len(self.elem), self.elem
+        if not n:
+            return
+        if self.v:
+            y0, y1 = self.arriba + 10, self.suelo - 330
+            al = (y1 - y0) / n
+            lado = min(al * .84, 250)
+            for i, e in enumerate(el):
+                cy = y0 + al * (i + .5)
+                k = t - e["t"]
+                self.pintar_elemento(c, dict(e, texto="") if e["dib"] else e, 320, cy, lado, t)
+                self._numero(c, i, 110, cy, k)
+                if k > 0 and e["dib"]:
+                    texto(c, e["texto"], 480, cy, W - 520, 3, 60, alfa=suave((k - .3) / .3), izq=True, centrar_v=True)
+                if i + 1 < n:
+                    flecha(c, (110, cy + 48), (110, cy + al - 52), (t - el[i + 1]["t"] + .3) / .5)
+            xs = [W * (.2 + .6 * i / max(1, n - 1)) for i in range(n)]
+            alto = 290
+        else:
+            an = (W - 120) / n
+            lado = min(an * .72, 330)
+            cy = self.arriba + 190
+            xs = [60 + an * (i + .5) for i in range(n)]
+            for i, e in enumerate(el):
+                self.pintar_elemento(c, e, xs[i], cy + 40, lado, t, an * .90, 60)
+                self._numero(c, i, xs[i] - lado * .5, cy - lado * .5 + 6, t - e["t"])
+                if i + 1 < n:
+                    flecha(c, (xs[i] + lado * .52, cy), (xs[i + 1] - lado * .55, cy), (t - el[i + 1]["t"] + .3) / .5)
+            alto = 250
+        # el muñeco camina hasta cada paso
+        i = max([j for j, e in enumerate(el) if t >= e["t"]], default=0)
+        ini = xs[i - 1] if i else -140
+        k = (t - el[i]["t"]) / (1.2 if i else 1.3)
+        x = ini + (xs[i] - ini) * suave(k)
+        (self.prota if k < .93 else self.quieto).pintar(c, x, self.suelo, alto, t, self.boca(t))
+
+    def _numero(self, c, i, x, y, k):
+        if k <= 0:
+            return
+        z = rebote(k / .4)
+        c.save()
+        c.translate(x, y)
+        c.scale(z, z)
+        c.drawCircle(0, 0, 38, _pinta(1, self.acento, True))
+        c.drawCircle(0, 0, 38, _pinta(5))
+        texto(c, str(i + 1), 0, -2, 80, 1, 54, centrar_v=True)
+        c.restore()
+
+
+class Compara(Escena):
+    def preparar(self):
+        self.elem = self.elem[:2]
+        super().preparar()
+
+    def guion_prota(self):
+        g = [(0, "duda", "serio")]
+        return g + [(self.elem[-1]["t"] + 1.2, "piensa", "serio")] if self.elem else g
+
+    def contenido(self, c, t):
+        W = self.W
+        colores = [0xFFE3F3FC, 0xFFFFEBE3]
+        for i, e in enumerate(self.elem):
+            if self.v:
+                al = (self.suelo - 350 - self.arriba) / 2
+                r = skia.Rect.MakeXYWH(60, self.arriba + 10 + i * al, W - 120, al - 24)
+            else:
+                r = skia.Rect.MakeXYWH(W * (.05 if i == 0 else .60), self.arriba, W * .35, self.suelo - self.arriba - 40)
+            k = (t - e["t"] + .25) / .4
+            if k <= 0:
+                continue
+            c.save()
+            c.translate(r.centerX(), r.centerY())
+            c.scale(rebote(k), rebote(k))
+            c.translate(-r.centerX(), -r.centerY())
+            caja(c, r, colores[i])
+            c.restore()
+            self.pintar_elemento(c, e, r.centerX(), r.centerY(), min(r.height() * .60, r.width() * .7), t, r.width() * .9, 70)
+        self.prota.pintar(c, W / 2, self.suelo, 310 if self.v else 380, t, self.boca(t))
+        if len(self.elem) > 1 and not self.v:
+            k = (t - self.elem[1]["t"]) / .4
+            if k > 0:
+                c.save()
+                c.translate(W / 2, self.arriba + 120)
+                c.scale(rebote(k), rebote(k))
+                texto(c, "VS", 0, 0, 300, 1, 120, titulo=True, centrar_v=True)
+                c.restore()
+
+
+class Dato(Escena):
+    def guion_prota(self):
+        a = self.d.get("accion", "asustado")
+        a = a if a not in ("explica", "quieto") else "asustado"
+        return [(0, "senala", "feliz"), (1.3, a, self.d.get("emocion") or EMOCION_DE.get(a, "feliz")), (3.4, "senala", "feliz")]
+
+    def contenido(self, c, t):
+        W = self.W
+        cifra = limpio(str(self.d.get("cifra", "")))
+        m = re.fullmatch(r"(\D*)(\d{1,6})(\D*)", cifra)
+        if m and int(m.group(2)) > 3 and not (len(m.group(2)) == 4 and 1000 <= int(m.group(2)) <= 2100):  # los años no se cuentan
+            cifra_t = f"{m.group(1)}{round(int(m.group(2)) * suave(t / 1.2))}{m.group(3)}"
+        else:
+            cifra_t = cifra
+        cx, cy, an = (W / 2, 560, W * .8) if self.v else (W * .60, 390, W * .56)
+        ls, tam = encajar(cifra, an * .80, 1, 230, True, 120)
+        if fuente(tam, True).measureText(cifra) > an * .80:
+            ls, tam = encajar(cifra, an * .80, 2, 120, True, 60)
+        f = fuente(tam, True)
+        ancho = max(f.measureText(l) for l in ls) if ls else 0
+        z = rebote(t / .5)
+        c.save()
+        c.translate(cx, cy)
+        c.scale(z, z)
+        rx, ry = max(200, ancho * .66), tam * .62 * max(1, len(ls)) + 40
+        c.drawOval(skia.Rect.MakeLTRB(-rx, -ry, rx, ry), _pinta(1, self.acento, True))
+        c.restore()
+        p = skia.Path()
+        p.addArc(skia.Rect.MakeLTRB(cx - rx - 14, cy - ry - 12, cx + rx + 14, cy + ry + 12), -80, 352)
+        pt = _pinta(6)
+        recortar(pt, suave((t - .3) / .8))
+        c.drawPath(p, pt)
+        texto(c, cifra_t, cx, cy, an * .80, len(ls), tam, titulo=True, centrar_v=True, alfa=suave(t / .3))
+        y = cy + ry + 50
+        el = self.elem[:2]
+        if el and el[0]["dib"]:
+            e = el[0]
+            lado = 230 if self.v else 210
+            self.pintar_elemento(c, dict(e, texto=""), cx - (an * .32 if e["texto"] else 0), y + lado / 2, lado, t)
+            if e["texto"]:
+                texto(c, e["texto"], cx - an * .32 + lado * .62, y + lado / 2, an * .62, 3, 60, izq=True, centrar_v=True, alfa=suave((t - e["t"] - .3) / .3))
+        elif el:
+            texto(c, el[0]["texto"], cx, y, an, 2, 62, alfa=suave((t - el[0]["t"]) / .3))
+        self.prota.pintar(c, W * (.5 if self.v else .17), self.suelo, 420 if self.v else 540, t, self.boca(t))
+
+
+class Dialogo(Escena):
+    def preparar(self):
+        self.sonar_elementos()
+        self.p = {}
+        for q, est, em in (("A", 0, self.d.get("emocion") or "feliz"), ("B", 1, "feliz")):
+            g = [(0, "quieto", em)]
+            for f in self.frases:
+                g.append((f[0], "explica" if f[2] == q else "quieto", em))
+            self.p[q] = Muneco(g, est, 0 if q == "A" else 1.4)
+        self.hablan = {f[2] for f in self.frases if f[2] in "AB"}
+
+    def contenido(self, c, t):
+        W = self.W
+        alto = 470 if self.v else 410
+        xs = {"A": W * (.27 if self.v else .24), "B": W * (.73 if self.v else .76)}
+        for i, e in enumerate(self.elem[:1]):
+            self.pintar_elemento(c, e, W / 2, 1100 if self.v else 690, 210 if self.v else 300, t, W * .24)
+        for q in "AB":
+            self.p[q].pintar(c, xs[q], self.suelo, alto, t, self.boca(t, q), 1 if q == "A" else -1)
+        for t0, t1, q, tx, _ in self.frases:
+            if q in "AB" and t0 - .1 <= t < t1 + .2:
+                z = rebote((t - t0 + .1) / .35)
+                cabeza = self.suelo - alto - 40
+                an = W * (.84 if self.v else .46)
+                ls, tam = encajar(limpio(tx), an - 80, 4, 66 if self.v else 58)
+                f = fuente(tam)
+                aw = max(320, max(f.measureText(l) for l in ls) + 80)
+                ah = len(ls) * tam * 1.12 + 50
+                bx = min(max(xs[q], aw / 2 + 40), W - aw / 2 - 40)
+                by = max(cabeza - 50 - ah / 2, self.arriba - 25 + ah / 2)
+                c.save()
+                c.translate(xs[q], cabeza)
+                c.scale(z, z)
+                c.translate(-xs[q], -cabeza)
+                r = skia.Rect.MakeXYWH(bx - aw / 2, by - ah / 2, aw, ah)
+                cola = skia.Path()
+                d = 1 if q == "A" else -1
+                cola.moveTo(xs[q] + 34 * d, by + ah / 2 - 4)
+                cola.lineTo(xs[q] + 14 * d, cabeza + 4)
+                cola.lineTo(xs[q] + 84 * d, by + ah / 2 - 4)
+                caja(c, r, 0xFFFFFFFF, radio=44)
+                c.drawPath(cola, _pinta(1, 0xFFFFFFFF, True))
+                c.drawPath(cola, _pinta(5))
+                texto(c, tx, bx, by, an - 80, 4, 66 if self.v else 58, centrar_v=True)
+                c.restore()
+
+    def pintar_subtitulo(self, c, t):
+        # el globo ya muestra lo que dicen los personajes
+        for f in self.frases:
+            if f[2] not in "AB" and f[0] <= t < f[1] + .1:
+                super().pintar_subtitulo(c, t)
+
+
+class Resumen(Escena):
+    def contenido(self, c, t):
+        W, el = self.W, self.elem[:5]
+        n = max(1, len(el))
+        if self.v:
+            x0, y0, y1, an = 90, self.arriba + 20, self.suelo - 470, W - 180
+        else:
+            x0, y0, y1, an = W * .36, self.arriba + 10, self.suelo - 30, W * .60
+        al = min(170 if not self.v else 180, (y1 - y0) / n)
+        y0 += ((y1 - y0) - al * n) / 2
+        for i, e in enumerate(el):
+            k = t - e["t"]
+            if k <= 0:
+                continue
+            cy = y0 + al * (i + .5)
+            q = 30
+            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x0, cy - q, 2 * q, 2 * q), 10, 10), _pinta(5))
+            trazo(c, [(x0 + 8, cy - 2), (x0 + 26, cy + 20), (x0 + 74, cy - 40)], suave((k - .5) / .35), 10, 0xFF2EA35A)
+            tx = x0 + 105
+            if e["dib"]:
+                lado = min(al * .92, 140)
+                e["dib"].pintar(c, tx + lado / 2, cy, lado, k / .8)
+                tx += lado + 24
+            texto(c, e["texto"], tx, cy, x0 + an - tx, 2, 68, alfa=suave(k / .3), izq=True, centrar_v=True)
+        self.prota.pintar(c, W * (.5 if self.v else .17), self.suelo, 420 if self.v else 540, t, self.boca(t))
+
+
+class Cierre(Escena):
+    def guion_prota(self):
+        return [(0, "celebra", "feliz"), (1.8, "saluda", "feliz")]
+
+    def preparar(self):
+        super().preparar()
+        self.am = [Muneco([(0, "saluda" if i else "celebra", "feliz")], i + 1, i + .5) for i in range(2)]
+
+    def contenido(self, c, t):
+        W = self.W
+        alto = 480 if self.v else 520
+        sep = 300 if self.v else 380
+        for i in range(34):  # confeti
+            x = (i * 397 + 50) % W + 24 * math.sin(t * 2 + i)
+            y = ((i * 211) % 900 + t * (120 + (i * 37) % 90)) % (self.suelo - 40)
+            c.save()
+            c.translate(x, y)
+            c.rotate(t * 130 + i * 40)
+            c.drawRect(skia.Rect.MakeXYWH(-9, -5, 18, 10), _pinta(1, ACENTOS[i % 5], True))
+            c.restore()
+        self.am[0].pintar(c, W / 2 - sep, self.suelo, alto * .86, t)
+        self.am[1].pintar(c, W / 2 + sep, self.suelo, alto * .86, t)
+        self.prota.pintar(c, W / 2, self.suelo, alto, t, self.boca(t))
+
+
+TIPOS = dict(portada=Portada, explica=Explica, actua=Actua, pasos=Pasos, compara=Compara, dato=Dato, dialogo=Dialogo, resumen=Resumen, cierre=Cierre)
+FONDOS = ("nada", "calle", "campo", "casa", "escuela", "noche")

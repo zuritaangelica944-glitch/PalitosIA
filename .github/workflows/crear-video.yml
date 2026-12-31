@@ -1,0 +1,150 @@
+name: Crear video
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: "Tema o situación (vacío = usa temas.txt o inventa uno)"
+        required: false
+      detalles:
+        description: "Detalles opcionales"
+        required: false
+      formato:
+        type: choice
+        options: [vertical, horizontal]
+      duracion:
+        type: choice
+        options: [reel, corto, medio, largo]
+      calidad:
+        type: choice
+        options: [maxima, rapida]
+      facebook:
+        description: "¿Publicar en Facebook?"
+        type: choice
+        options: ["sí", "no"]
+  schedule:
+    - cron: "23 20 * * *"   # todos los días a las 3:23 p. m. de Colombia
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  video:
+    # solo tú y tus colaboradores pueden pedir videos, aunque el repositorio sea público
+    if: >-
+      github.event_name != 'issues' ||
+      (startsWith(github.event.issue.title, '[Video]') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      RAMA: ${{ github.ref_name }}
+      TAG: video-${{ github.run_number }}-${{ github.run_attempt }}
+      ENLACE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Leer el pedido
+        id: pedido
+        run: python3 .github/pedido.py
+
+      - name: Avisar que empezó
+        if: github.event_name == 'issues'
+        run: gh issue comment "$ISSUE" --body "✏️ ¡Manos a la obra! Puedes cerrar esta página; te aviso aquí cuando el video esté listo. [Ver el avance]($ENLACE)"
+
+      - name: Instalar herramientas
+        if: steps.pedido.outputs.hay == 'si'
+        run: bash .github/actions-instalar.sh
+
+      - name: Encender la IA
+        if: steps.pedido.outputs.hay == 'si'
+        env:
+          MODELO: ${{ steps.pedido.outputs.modelo }}
+        run: |
+          curl -fsSL --retry 3 https://ollama.com/install.sh | sh
+          sudo rm -rf /usr/local/lib/ollama/cuda* /usr/local/lib/ollama/rocm* || true
+          for i in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 2; done
+          for i in 1 2 3; do ollama pull "$MODELO" > /dev/null 2>&1 && break; sleep 15; done
+          ollama list
+
+      - name: Medir resultados y decidir el tema
+        if: steps.pedido.outputs.hay == 'si'
+        env:
+          FACEBOOK_TOKEN: ${{ secrets.FACEBOOK_TOKEN }}
+          FACEBOOK_PAGINA: ${{ vars.FACEBOOK_PAGINA }}
+        run: ~/venv/bin/python automatico.py decidir
+
+      - name: Crear el video
+        if: steps.pedido.outputs.hay == 'si'
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOZ: ${{ vars.ELEVENLABS_VOZ }}
+          ELEVENLABS_VOZ_B: ${{ vars.ELEVENLABS_VOZ_B }}
+        run: |
+          ~/venv/bin/python - <<'PY'
+          import json, subprocess, sys
+          p = json.load(open("pedido.json"))
+          sys.exit(subprocess.call([sys.executable, "crear.py", "--tema=" + p["tema"], "--detalles=" + p["detalles"],
+                                    "--formato", p["formato"], "--duracion", p["duracion"], "--modelo", p["modelo"]]))
+          PY
+
+      - name: Guardar el video en GitHub
+        id: guardar
+        if: steps.pedido.outputs.hay == 'si'
+        run: |
+          gh release create "$TAG" salida/video.mp4 salida/miniatura.jpg salida/subtitulos.srt salida/guion.json \
+            --title "$(cat salida/titulo.txt)" --notes-file salida/descripcion.txt
+
+      - name: Publicar en Facebook
+        if: steps.pedido.outputs.hay == 'si'
+        env:
+          FACEBOOK_TOKEN: ${{ secrets.FACEBOOK_TOKEN }}
+          FACEBOOK_PAGINA: ${{ vars.FACEBOOK_PAGINA }}
+        run: ~/venv/bin/python automatico.py publicar
+
+      - name: Recordar el video y lo aprendido
+        if: steps.pedido.outputs.hay == 'si'
+        env:
+          FACEBOOK_TOKEN: ${{ secrets.FACEBOOK_TOKEN }}
+          FACEBOOK_PAGINA: ${{ vars.FACEBOOK_PAGINA }}
+        run: |
+          git config user.name "PalitosIA"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "$RAMA"
+            git reset -q --hard FETCH_HEAD
+            ~/venv/bin/python automatico.py registrar
+            git add datos temas.txt recursos
+            git commit -q -m "Nuevo video y resultados"
+            git push -q origin "HEAD:$RAMA" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+
+      - name: Avisar que terminó
+        if: github.event_name == 'issues' && steps.guardar.outcome == 'success'
+        run: |
+          BASE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases"
+          {
+            echo "## 🎬 ¡Tu video está listo!"
+            echo
+            echo "**[⬇️ Descargar el video]($BASE/download/$TAG/video.mp4)** · [Miniatura]($BASE/download/$TAG/miniatura.jpg) · [Subtítulos]($BASE/download/$TAG/subtitulos.srt) · [Ver todo]($BASE/tag/$TAG)"
+            echo
+            cat salida/facebook.txt
+          } > aviso.md
+          gh issue comment "$ISSUE" --body-file aviso.md
+          gh issue close "$ISSUE"
+
+      - name: Marcar error si Facebook falló
+        if: steps.pedido.outputs.hay == 'si'
+        run: |
+          if [ -f salida/facebook-fallo ]; then cat salida/facebook.txt; exit 1; fi
+
+      - name: Avisar si falló
+        if: failure() && github.event_name == 'issues'
+        run: gh issue comment "$ISSUE" --body "😕 Algo no salió bien. [Mira el error aquí]($ENLACE)."

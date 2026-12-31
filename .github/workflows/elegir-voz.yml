@@ -1,0 +1,51 @@
+name: Elegir voz
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        type: choice
+        options: ["crear 4 muestras", "usar una muestra"]
+      numero:
+        description: "Número de la muestra que quieres usar"
+        type: choice
+        options: ["1", "2", "3", "4"]
+      personaje:
+        description: "A = narrador, B = segundo personaje"
+        type: choice
+        options: [A, B]
+      descripcion:
+        description: "Opcional: cómo quieres la voz (edad, tono, acento, ritmo)"
+        required: false
+permissions:
+  contents: write
+jobs:
+  voz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      P: ${{ inputs.personaje }}
+      N: ${{ inputs.numero }}
+      DESCRIPCION: ${{ inputs.descripcion }}
+      RAMA: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Crear muestras
+        if: inputs.accion == 'crear 4 muestras'
+        run: |
+          bash .github/actions-instalar.sh
+          ~/venv/bin/python probar_voces.py --personaje "$P" --descripcion="$DESCRIPCION"
+          for f in muestras/*.wav; do ffmpeg -v error -y -i "$f" "${f%.wav}.mp3"; done
+          gh release view muestras-de-voz > /dev/null 2>&1 || gh release create muestras-de-voz --prerelease --title "Muestras de voz" --notes "Escúchalas y luego ejecuta «Elegir voz → usar una muestra» con el número que más te guste."
+          gh release upload muestras-de-voz muestras/* --clobber
+          echo "### 🎙️ [Escucha las muestras aquí](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/muestras-de-voz)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Usar la elegida
+        if: inputs.accion == 'usar una muestra'
+        run: |
+          mkdir -p recursos/voces
+          gh release download muestras-de-voz --pattern "voz-$P-$N.wav" --output "recursos/voces/$P.wav" --clobber
+          git config user.name "PalitosIA"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recursos/voces
+          git diff --cached --quiet || { git commit -q -m "Voz $P: muestra $N"; git pull -q --rebase origin "$RAMA"; git push -q origin "HEAD:$RAMA"; }
+          echo "✔ Desde ahora los videos usan la muestra $N" >> "$GITHUB_STEP_SUMMARY"

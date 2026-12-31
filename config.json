@@ -1,0 +1,8 @@
+{
+  "nicho": "curiosidades y situaciones de la vida diaria, explicadas fácil",
+  "publico": "personas de habla hispana de todas las edades",
+  "video_diario_automatico": true,
+  "publicar_en_facebook": true,
+  "formatos": ["vertical reel", "vertical corto"],
+  "categorias": ["ciencia", "cuerpo", "mente", "historia", "naturaleza", "espacio", "tecnologia", "dinero", "seguridad", "vida diaria"]
+}

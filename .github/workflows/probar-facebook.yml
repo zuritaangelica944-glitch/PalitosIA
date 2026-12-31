@@ -1,0 +1,23 @@
+name: Probar conexión con Facebook
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          FACEBOOK_TOKEN: ${{ secrets.FACEBOOK_TOKEN }}
+          FACEBOOK_PAGINA: ${{ vars.FACEBOOK_PAGINA }}
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "palitos")   # este módulo no necesita instalar nada
+          import facebook
+          try:
+              p = facebook.pagina()
+          except facebook.ErrorFacebook as e:
+              sys.exit(f"✘ {e}")
+          sys.exit(None if p and not print(f"✔ Conectado a la Página «{p[1]}»") else "✘ Falta el secreto FACEBOOK_TOKEN")
+          PY

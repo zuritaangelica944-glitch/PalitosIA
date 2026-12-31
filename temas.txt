@@ -1,0 +1,3 @@
+# Escribe un tema por línea. Cada mañana se crea solo el video del primero y se quita de la lista.
+# También puedes elegir formato y duración, así:  Cómo ahorrar | vertical | corto
+# Las líneas que empiezan con # se ignoran.
