@@ -80,29 +80,27 @@ function crear(t,props,...hijos){const n=Object.assign(document.createElement(t)
 const BONITO={ciencia:'Ciencia',cuerpo:'Cuerpo humano',mente:'Mente y hábitos',historia:'Historia',naturaleza:'Naturaleza',espacio:'Espacio',tecnologia:'Tecnología',dinero:'Dinero',seguridad:'Seguridad','vida diaria':'Vida diaria',pregunta:'Con una pregunta',sorpresa:'Con un dato sorprendente',error:'Con un mito común',situacion:'Con una situación',reto:'Con un reto'},
   bonito=n=>BONITO[n]||n[0].toUpperCase()+n.slice(1);
 const NOMBRES={categoria:'Temas',gancho:'Comienzos',forma:'Formatos'},num=n=>n.toLocaleString('es');
-const memoria=fetch('https://raw.githubusercontent.com/'+repo+'/HEAD/datos/historial.json?'+Date.now()).then(r=>r.ok?r.json():{videos:[]}).catch(()=>({videos:[]}));
+const memoria=fetch('https://raw.githubusercontent.com/'+repo+'/HEAD/datos/historial.json?'+Date.now()).then(r=>r.ok?r.json():Promise.reject()).catch(()=>({videos:[],fallo:true}));
 memoria.then(h=>{
   const a=Object.entries(h.aprendido||{}).filter(([,x])=>x.length);
   $('aprende').hidden=!a.length;
   for(const[k,x]of a)$('tablas').append(crear('div',{},crear('h3',{textContent:NOMBRES[k]||k}),
     crear('ol',{},...x.slice(0,6).map(f=>crear('li',{},crear('span',{textContent:bonito(f.nombre)}),crear('b',{textContent:num(f.vistas)}))))));
 });
-(async()=>{
-  try{
-    const r=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=60');
-    if(!r.ok)throw r.status;
-    const vs=(await r.json()).map(x=>({x,a:n=>(x.assets.find(a=>a.name===n)||{}).browser_download_url})).filter(v=>v.a('video.mp4'));
-    $('estado').textContent=vs.length?'':'Todavía no hay videos. Pide el primero arriba.';
-    const datos=Object.fromEntries((await memoria).videos.map(v=>[v.version,v]));
-    for(const{x,a}of vs){const d=datos[x.tag_name]||{},u=(d.medidas||[]).at(-1);$('videos').append(crear('article',{},
-      crear('video',{controls:true,preload:'none',playsInline:true,poster:a('miniatura.jpg')||'',src:a('video.mp4')}),
-      crear('div',{},crear('h3',{textContent:x.name}),
-        crear('span',{className:'nota',textContent:new Date(x.published_at).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})+(u&&u.vistas!=null?' · '+num(u.vistas)+' vistas':'')}),
+memoria.then(h=>{
+  const vs=h.videos.filter(v=>v.version).sort((a,b)=>b.fecha-a.fecha).slice(0,60);
+  $('estado').textContent=h.fallo?'No pude cargar los videos. Revisa tu conexión y recarga.':vs.length?'':'Todavía no hay videos. Pide el primero arriba.';
+  for(const v of vs){
+    const base='https://github.com/'+repo+'/releases/',a=n=>base+'download/'+v.version+'/'+n,u=(v.medidas||[]).at(-1);
+    $('videos').append(crear('article',{},
+      crear('video',{controls:true,preload:'none',playsInline:true,poster:a('miniatura.jpg'),src:a('video.mp4')}),
+      crear('div',{},crear('h3',{textContent:v.titulo}),
+        crear('span',{className:'nota',textContent:new Date(v.fecha*1000).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})+(u&&u.vistas!=null?' · '+num(u.vistas)+' vistas':'')}),
         crear('div',{className:'enlaces',style:'padding:0'},
-          crear('a',{href:a('video.mp4'),textContent:'Descargar'}),crear('a',{href:x.html_url,textContent:'Descripción y subtítulos'}),
-          ...(d.fb_enlace?[crear('a',{href:d.fb_enlace,textContent:'Ver en Facebook'})]:[])))));}
-  }catch(e){$('estado').textContent=e===403?'GitHub pide esperar unos minutos antes de mostrar la lista. Recarga más tarde.':'No pude cargar los videos. Revisa tu conexión y que el repositorio sea público.'}
-})();
+          crear('a',{href:a('video.mp4'),textContent:'Descargar'}),crear('a',{href:base+'tag/'+v.version,textContent:'Descripción y subtítulos'}),
+          ...(v.fb_enlace?[crear('a',{href:v.fb_enlace,textContent:'Ver en Facebook'})]:[])))));
+  }
+});
 </script>
 </body>
 </html>
