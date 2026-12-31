@@ -55,6 +55,20 @@
    "segundos": 56.6,
    "voz": "qwen",
    "version": "video-4-1"
+  },
+  {
+   "fecha": 1798758321,
+   "medidas": [],
+   "tema": "Qué pasa en tu cerebro cuando aprendes algo nuevo",
+   "categoria": "educacion",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Cómo Aprender? El Cerebro en Acción",
+   "segundos": 52.0,
+   "voz": "qwen",
+   "version": "video-5-1"
   }
  ],
  "aprendido": {
