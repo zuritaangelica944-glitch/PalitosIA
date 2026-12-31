@@ -69,6 +69,20 @@
    "segundos": 52.0,
    "voz": "qwen",
    "version": "video-5-1"
+  },
+  {
+   "fecha": 1798758946,
+   "medidas": [],
+   "tema": "Por qué olvidas lo que estudias y cómo evitarlo",
+   "categoria": "educacion",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Estudiaste y se te borró",
+   "segundos": 32.3,
+   "voz": "qwen",
+   "version": "video-6-1"
   }
  ],
  "aprendido": {
