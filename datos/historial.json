@@ -660,6 +660,22 @@
    "vertical": true,
    "version": "video-47-1",
    "programado": 1799686800
+  },
+  {
+   "fecha": 1798799603,
+   "medidas": [],
+   "tema": "Qué hacer si alguien se atraganta",
+   "categoria": "salud",
+   "gancho": "pregunta",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Alguien se atraganta? Actúa rápido",
+   "segundos": 84.2,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-49-1",
+   "programado": 1799708400
   }
  ],
  "aprendido": {
