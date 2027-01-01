@@ -580,6 +580,22 @@
    "vertical": true,
    "version": "video-42-1",
    "programado": 1799535600
+  },
+  {
+   "fecha": 1798792208,
+   "medidas": [],
+   "tema": "El celular al volante: cinco segundos a ciegas",
+   "categoria": "vida",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Manejaste a ciegas",
+   "segundos": 72.7,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-43-1",
+   "programado": 1799582400
   }
  ],
  "aprendido": {
