@@ -900,6 +900,22 @@
    "vertical": true,
    "version": "video-67-1",
    "programado": 1800187200
+  },
+  {
+   "fecha": 1798837847,
+   "medidas": [],
+   "tema": "Por qué la ropa se encoge al lavarla?",
+   "categoria": "vida",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "¿Por qué mi ropa se encoge? La verdad",
+   "segundos": 104.5,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-69-1",
+   "programado": 1800205200
   }
  ],
  "aprendido": {
