@@ -143,6 +143,22 @@
    "version": "video-9-1",
    "vertical": true,
    "programado": 1798909200
+  },
+  {
+   "fecha": 1798765629,
+   "medidas": [],
+   "tema": "Riesgo eléctrico: lo que no ves también te toca",
+   "categoria": "riesgos",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "La electricidad no avisa",
+   "segundos": 62.1,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-11-1",
+   "programado": 1798930800
   }
  ],
  "aprendido": {
