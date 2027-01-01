@@ -388,6 +388,22 @@
    "vertical": true,
    "version": "video-28-1",
    "programado": 1799190000
+  },
+  {
+   "fecha": 1798780918,
+   "medidas": [],
+   "tema": "Monóxido de carbono: el gas que no se ve ni se huele",
+   "categoria": "vida",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El gas que te duerme",
+   "segundos": 72.7,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-29-1",
+   "programado": 1799236800
   }
  ],
  "aprendido": {
