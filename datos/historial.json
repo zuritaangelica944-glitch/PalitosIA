@@ -756,6 +756,22 @@
    "vertical": true,
    "version": "video-55-1",
    "programado": 1799881200
+  },
+  {
+   "fecha": 1798814430,
+   "medidas": [],
+   "tema": "Por qué el hielo te duele al morderlo?** Descubriremos la ciencia detrás de esa sensación repentina en los dientes y cómo proteger tu esmalte.",
+   "categoria": "vida",
+   "gancho": "reto",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Por qué duele el hielo? La ciencia dental",
+   "segundos": 81.0,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-57-1",
+   "programado": 1799928000
   }
  ],
  "aprendido": {
