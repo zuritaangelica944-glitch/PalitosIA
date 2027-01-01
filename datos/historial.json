@@ -644,6 +644,22 @@
    "vertical": true,
    "version": "video-46-1",
    "programado": 1799668800
+  },
+  {
+   "fecha": 1798797028,
+   "medidas": [],
+   "tema": "Delegar bien: por qué hacerlo todo tú frena la empresa",
+   "categoria": "empresa",
+   "gancho": "reto",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Delegar: ¿Tu cuello de botella?",
+   "segundos": 89.6,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-47-1",
+   "programado": 1799686800
   }
  ],
  "aprendido": {
