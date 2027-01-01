@@ -788,6 +788,22 @@
    "vertical": true,
    "version": "video-58-1",
    "programado": 1799946000
+  },
+  {
+   "fecha": 1798820437,
+   "medidas": [],
+   "tema": "Por qué dormir bien es parte de tu trabajo",
+   "categoria": "salud",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Tu Sueño, Tu Mejor Herramienta Laboral",
+   "segundos": 125.6,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-60-1",
+   "programado": 1799967600
   }
  ],
  "aprendido": {
