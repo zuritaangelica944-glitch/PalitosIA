@@ -260,6 +260,22 @@
    "vertical": true,
    "version": "video-19-1",
    "programado": 1798977600
+  },
+  {
+   "fecha": 1798773096,
+   "medidas": [],
+   "tema": "Cómo levantar una caja sin lastimarte la espalda",
+   "categoria": "riesgos",
+   "gancho": "pregunta",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Tu espalda no es una grúa",
+   "segundos": 83.0,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-20-1",
+   "programado": 1798995600
   }
  ],
  "aprendido": {
