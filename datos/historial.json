@@ -436,6 +436,22 @@
    "vertical": true,
    "version": "video-32-1",
    "programado": 1799276400
+  },
+  {
+   "fecha": 1798783812,
+   "medidas": [],
+   "tema": "Por qué el arnés salva vidas en trabajos en altura",
+   "categoria": "riesgos",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El arnés: 1 segundo que te salva",
+   "segundos": 89.9,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-33-1",
+   "programado": 1799323200
   }
  ],
  "aprendido": {
