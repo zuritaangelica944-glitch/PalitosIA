@@ -70,11 +70,20 @@ def duda(t):
     return _p((-52, -112 - 8 * o), (52, 112 + 8 * o), cab=-8 + 3 * o)
 
 
-def camina(t):
-    a = _oscila(t, .95)
-    b = _oscila(t, .95, math.pi)
-    return _p((30 * b, 30 * b + 22), (30 * a, 30 * a + 22),
-              pi=(27 * a, 27 * a - 34 * max(0, cs(t * .95 * 2 * math.pi))), pd=(27 * b, 27 * b - 34 * max(0, -cs(t * .95 * 2 * math.pi))), lean=4)
+def _pierna(f):
+    """Ciclo de paso natural: f de 0 a 1 (apoyo adelante -> atrás -> vuelo)."""
+    f %= 1
+    muslo = 25 * cs(f * 2 * math.pi) + 3
+    vuelo = max(0, s((f - .5) * 2 * math.pi)) if f > .5 else 0
+    apoyo = .12 * max(0, s(f * 4 * math.pi)) if f < .25 else 0
+    return muslo + 9 * vuelo, muslo + 9 * vuelo - 46 * vuelo - 20 * apoyo - 2
+
+
+def camina(t, v=.95):
+    f = t * v
+    b = cs(f * 2 * math.pi)
+    return _p((24 * b, 24 * b + 16 + 10 * max(0, b)), (-24 * b, -24 * b + 16 + 10 * max(0, -b)), pi=_pierna(f), pd=_pierna(f + .5), lean=4 + 1.2 * s(f * 4 * math.pi), cab=-2 * s(f * 4 * math.pi),
+              salto=0)
 
 
 def corre(t):
@@ -288,25 +297,45 @@ class Muneco:
     def __init__(self, guion, estilo=0, semilla=0.0, accesorios=()):
         self.acc = set(accesorios)
         self.mirada = None
+        self._desde = 0
         self.guion = sorted(guion, key=lambda g: g[0])
         self.estilo = estilo
         self.semilla = semilla
 
+    # cada parte del cuerpo arranca un poco después que la anterior: cadera, torso, brazos, antebrazos, cabeza
+    RETRASO = (.05, .12, .05, .12, 0, .02, 0, .02, 0, .09, 0, 0)
+    DURA = .52
+
     def _estado(self, t):
+        g = self.guion
         i = 0
-        while i + 1 < len(self.guion) and self.guion[i + 1][0] <= t:
+        while i + 1 < len(g) and g[i + 1][0] <= t:
             i += 1
-        t0, pose, emo = self.guion[i]
+        t0, pose, emo = g[i]
         self._desde = t0 if i else 0
-        v = POSES[pose](t + self.semilla)
-        if i:
-            k = (t - t0) / .38
-            if k < 1:
-                ant = POSES[self.guion[i - 1][1]](t + self.semilla)
-                k = suave(k)
-                # pequeño rebote para que el cambio tenga vida
-                k = k + .10 * math.sin(k * math.pi)
-                v = [a + (b - a) * k for a, b in zip(ant, v)]
+        ts = t + self.semilla
+        v = list(POSES[pose](ts))
+        # inercia: la cabeza y los antebrazos siguen al cuerpo con un leve retraso
+        atras = POSES[pose](ts - .07)
+        for n in (1, 3, 9):
+            v[n] += (atras[n] - v[n]) * .55
+        if i and t - t0 < self.DURA * 1.45 + .2:
+            ant = POSES[g[i - 1][1]](ts)
+            ref1, ref2 = POSES[g[i - 1][1]](t0 + self.semilla), POSES[pose](t0 + self.semilla)
+            for n, r in enumerate(self.RETRASO):
+                dif = v[n] - ant[n]
+                base = ref2[n] - ref1[n]
+                if n < 4:  # los brazos giran por el camino más corto, decidido una sola vez
+                    corto = (base + 180) % 360 - 180
+                    dif, base = dif + corto - base, corto
+                k = max(0, min(1, (t - t0 - r) / (self.DURA * (1 + max(0, abs(base) - 70) / 260))))
+                # toma impulso, llega, se pasa un poquito y se asienta
+                e = k * k * k * (k * (6 * k - 15) + 10)
+                e += .055 * math.sin(k * math.pi * 2) * (1 - k) * (-1 if k < .25 else 1) + .05 * math.sin(k * math.pi) * k
+                v[n] = ant[n] + dif * e
+        # respiración y peso: nunca queda congelado
+        v[8] += .7 * s(ts * 1.9)
+        v[9] += .9 * s(ts * 1.3 + 1)
         return v, pose, emo
 
     def pintar(self, c, x, suelo, alto, t, boca=0.0, mira=1, objeto=None, sombra=True):
@@ -491,7 +520,7 @@ class Muneco:
             c.drawPath(_linea([(.7, -3.4), (2.5, -3.4)]), _pinta(1.0))
         # ojos (parpadeo)
         ciclo = (t + self.semilla * 1.7) % 3.4
-        cerrado = dormido or ciclo < .12
+        cerrado = dormido or ciclo < .10 or 1.9 < ciclo < 1.98 or (self._desde and 0 <= t - self._desde < .11)
         mx, my = self.mirada(t) if self.mirada else (0, 0)
         ojos = ((-3.4 + mx, -3.0 + my), (6.6 + mx, -3.6 + my))
         for ex, ey in ojos:
@@ -513,8 +542,8 @@ class Muneco:
         c.drawPath(n, _pinta(1.05))
         # boca
         bx = 1.4
-        if boca > .10:
-            h = 1.2 + 4.6 * min(1, boca)
+        if boca > .05:
+            h = .7 + 5.2 * min(1, boca) ** .8
             an = 5.2 - 1.6 * min(1, boca) if emo != "sorpresa" else 3.2
             r = skia.Rect.MakeXYWH(bx - an, 5.0, an * 2, h)
             c.drawOval(r, _pinta(1, 0xFF3A1414, True))

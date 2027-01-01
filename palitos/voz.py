@@ -228,6 +228,8 @@ def envolvente(a, fps):
     v = np.array([np.sqrt(np.mean(a[i * n:(i + 1) * n] ** 2)) if len(a[i * n:(i + 1) * n]) else 0 for i in range(k)])
     if v.max() > 0:
         v = np.clip(v / np.percentile(v, 92), 0, 1)
+        m = max(3, fps // 11) | 1  # la boca abre y cierra suave, no a saltos
+        v = np.convolve(np.pad(v, m // 2, "edge"), np.hanning(m + 2)[1:-1] / np.hanning(m + 2)[1:-1].sum(), "valid")
     return v
 
 

@@ -36,6 +36,22 @@ a{color:#0b62a8}
 ol{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:2px solid #e4e0d4}
 li b{font-weight:400;font-variant-numeric:tabular-nums}
+.vivo{border:3px solid #111;border-radius:16px;background:#fff;padding:20px 22px 16px;margin-bottom:30px}
+.vivo p{margin:0 0 12px;font-size:24px}.vivo .nota{font-size:19px;margin:10px 0 0}
+.barra{height:22px;border:3px solid #111;border-radius:12px;overflow:hidden;background:#f3efe2}
+.barra i{display:block;height:100%;width:0;background:#ffd24d;transition:width 1.2s linear}
+.mes{display:flex;align-items:center;gap:14px;font-size:28px;margin:10px 0 14px}.mes strong{font-weight:400;min-width:210px;text-align:center}
+.chico{font:400 21px/1 Mano,sans-serif;padding:9px 14px 10px;border-width:2px;border-radius:12px;background:#fff}
+.grilla{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.grilla b{font-weight:400;text-align:center;color:#55524a;font-size:17px}
+.dia{font:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;justify-self:stretch;min-height:86px;padding:5px 7px;border:2px solid #cfcabb;border-radius:10px;background:#fff;overflow:hidden;font-size:17px;line-height:1.2}
+.dia:disabled{background:transparent;border-color:transparent}.dia.hoy{border-color:#111}.dia.sel{background:#fff3c9;border-color:#111}
+.dia small{display:block;font-size:14px;margin-top:3px;padding:2px 5px;border-radius:6px;background:#dff0fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dia small.ok{background:#d9f2dc}
+.turno{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:start;border:2px solid #111;border-radius:14px;background:#fff;padding:12px;margin-bottom:12px}
+.turno img{width:76px;border-radius:8px;display:block}.turno h3{margin:0 0 2px}
+.turno .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.turno input{font:inherit;font-size:18px;padding:6px 10px;border:2px solid #111;border-radius:10px;background:#fff;max-width:100%}
+@media(max-width:640px){.dia{min-height:58px;padding:4px}.dia small{font-size:0;height:9px;padding:0}}
 .enlaces{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
 </style>
 </head>
@@ -45,6 +61,12 @@ li b{font-weight:400;font-variant-numeric:tabular-nums}
 <svg viewBox="0 0 112 170" fill="none" stroke="#111" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="34" rx="33" ry="25" transform="rotate(-3 50 34)"/><path d="M50 60v52M50 112 34 164M50 112l16 52M50 70C34 78 28 92 24 104M50 70c16 6 34 4 40-20"/><path d="M52 31c5 1 4 7-1 7M38 44c6 9 20 9 27-1" stroke-width="2.4"/><g fill="#111" stroke="none"><circle cx="42" cy="29" r="2.6"/><circle cx="60" cy="28" r="2.6"/><circle cx="24" cy="105" r="4"/><circle cx="90" cy="49" r="4"/><ellipse cx="31" cy="165" rx="7" ry="3.6"/><ellipse cx="69" cy="165" rx="7" ry="3.6"/></g></svg>
 <div><h1><span>PalitosIA</span></h1><p>Videos educativos con muñequitos, hechos solos.</p></div>
 </header>
+<section id="vivo" class="vivo" aria-live="polite">
+<h2 style="margin-top:0"><span id="v-titulo">Mirando qué se está creando…</span></h2>
+<p id="v-tema"></p>
+<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="v-barra"><i id="v-lleno"></i></div>
+<p class="nota" id="v-fase"></p>
+</section>
 <section class="auto">
 <h2 style="margin-top:0"><span>Funciona sola</span></h2>
 <p>Un video detrás de otro: elige un tema de riesgos laborales, salud, empresa o educación, escribe el guion, lo narra, lo dibuja y lo guarda aquí. No tienes que hacer nada.</p>
@@ -55,14 +77,22 @@ li b{font-weight:400;font-variant-numeric:tabular-nums}
 <label>Detalles (opcional)<textarea id="detalles" maxlength="1500" placeholder="Para niños de 8 años, con un ejemplo en el colegio"></textarea></label>
 <div class="tres">
 <label>Formato<select id="formato"><option>Vertical (Reels, TikTok)</option><option>Horizontal (YouTube)</option></select></label>
-<label>Duración<select id="duracion"><option>Reel (menos de 90 segundos)</option><option>Corto (unos 2 minutos)</option><option>Medio (unos 3 minutos)</option><option>Largo (unos 5 minutos)</option></select></label>
+<label>Duración<select id="duracion"><option>Reel (1 minuto y algo)</option><option>Corto (unos 2 minutos)</option><option>Medio (unos 3 minutos)</option><option>Largo (unos 5 minutos)</option></select></label>
 <label>Calidad<select id="calidad"><option>Máxima (tarda más)</option><option>Rápida (la IA pequeña)</option></select></label>
-<label>Facebook<select id="facebook"><option>Sí, publicarlo en mi Página</option><option>No, solo crear el video</option></select></label>
+<label>Facebook<select id="facebook"><option>Sí, ponerlo en el calendario</option><option>No, solo crear el video</option></select></label>
 </div>
 <button>Crear video</button>
 <p class="nota">Se abre GitHub con todo escrito: revisa y pulsa el botón verde para enviarlo. Ahí mismo te avisa cuando el video esté listo.</p>
 </form>
 </details>
+<section id="calendario">
+<h2><span>Calendario de Facebook</span></h2>
+<p class="nota" id="c-aviso"></p>
+<div class="mes"><button type="button" class="chico" id="c-antes" aria-label="Mes anterior">‹</button><strong id="c-mes"></strong><button type="button" class="chico" id="c-despues" aria-label="Mes siguiente">›</button></div>
+<div class="grilla" id="c-grilla"></div>
+<h3 id="c-dia" style="margin:22px 0 10px;font-size:30px"></h3>
+<div id="c-lista"></div>
+</section>
 <section id="aprende" hidden>
 <h2><span>Lo que va aprendiendo</span></h2>
 <p class="nota">Promedio de vistas en Facebook. Con esto decide los próximos videos.</p>
@@ -94,6 +124,60 @@ memoria.then(h=>{
   $('aprende').hidden=!a.length;
   for(const[k,x]of a)$('tablas').append(crear('div',{},crear('h3',{textContent:NOMBRES[k]||k}),
     crear('ol',{},...x.slice(0,6).map(f=>crear('li',{},crear('span',{textContent:bonito(f.nombre)}),crear('b',{textContent:num(f.vistas)}))))));
+});
+// ---- panel en vivo
+let vivo=null;
+async function mirar(){
+  try{
+    let r=await fetch('https://api.github.com/repos/'+repo+'/contents/estado.json?ref=estado',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});
+    if(!r.ok)r=await fetch('https://raw.githubusercontent.com/'+repo+'/estado/estado.json',{cache:'no-store'});
+    if(r.ok){const n=await r.json();if(!vivo||n.hora>=vivo.hora)vivo=n}
+  }catch(e){}
+  pintarVivo();
+}
+function pintarVivo(){
+  if(!vivo){$('v-titulo').textContent='Todavía no hay nada en marcha';$('v-barra').hidden=true;return}
+  const ya=Date.now()/1000,sin=(ya-vivo.hora)/60,min=Math.max(0,Math.round((ya-vivo.inicio)/60)),listo=vivo.avance>=100,activo=!listo&&vivo.avance>0&&sin<50;
+  $('v-titulo').textContent=activo?'Creando un video ahora':listo&&sin<12?'Video terminado, ya empieza otro':vivo.avance===0?'El último intento falló':'En pausa';
+  $('v-tema').textContent=vivo.titulo||vivo.tema?'«'+(vivo.titulo||vivo.tema)+'»':activo?'Eligiendo el tema…':'';
+  const p=activo?Math.min(96,vivo.avance+Math.min(9,sin*1.5)):listo?100:0;
+  $('v-barra').hidden=!activo&&!listo;$('v-lleno').style.width=p+'%';$('v-barra').setAttribute('aria-valuenow',Math.round(p));
+  $('v-fase').textContent=activo?vivo.fase+'… '+Math.round(p)+' % · lleva '+min+' min':listo?'Terminó hace '+Math.round(sin)+' min.':vivo.fase+'.';
+}
+mirar();setInterval(mirar,100000);setInterval(pintarVivo,5000);
+// ---- calendario
+const Z={timeZone:'America/Bogota'},clave=t=>new Date(t*1000).toLocaleDateString('en-CA',Z),hora=t=>new Date(t*1000).toLocaleTimeString('es-CO',{...Z,hour:'numeric',minute:'2-digit'});
+const pedir=(v,fecha,que)=>window.open('https://github.com/'+repo+'/issues/new?'+new URLSearchParams({title:'[Calendario] '+que+': '+v.titulo.slice(0,70),body:'video: '+v.version+'\nfecha: '+fecha}),'_blank','noopener');
+memoria.then(h=>{
+  const cuando=v=>v.fb_id?(v.publicado||v.fecha):v.omitido?null:v.programado,porDia={};
+  for(const v of h.videos)if(v.version&&cuando(v))(porDia[clave(cuando(v))]??=[]).push(v);
+  for(const k in porDia)porDia[k].sort((a,b)=>cuando(a)-cuando(b));
+  const cola=h.videos.filter(v=>v.programado&&!v.fb_id&&!v.omitido).length,hoy=clave(Date.now()/1000);
+  $('c-aviso').textContent=(h.facebook?'':'Facebook todavía no está conectado: las fechas se van corriendo solas y nada se publica hasta que lo conectes. ')+(cola?cola+(cola===1?' video espera':' videos esperan')+' su turno.':'No hay videos en espera.');
+  let sel=Object.keys(porDia).filter(k=>k>=hoy).sort()[0]||hoy,[a,m]=sel.split('-').map(Number);
+  const dos=n=>String(n).padStart(2,'0');
+  function pintar(){
+    $('c-mes').textContent=new Date(Date.UTC(a,m-1,15)).toLocaleDateString('es',{month:'long',year:'numeric',timeZone:'UTC'});
+    const g=$('c-grilla');g.replaceChildren(...['lu','ma','mi','ju','vi','sá','do'].map(d=>crear('b',{textContent:d})));
+    const ini=(new Date(Date.UTC(a,m-1,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(a,m,0)).getUTCDate();
+    for(let i=0;i<ini;i++)g.append(crear('span',{}));
+    for(let d=1;d<=n;d++){
+      const k=a+'-'+dos(m)+'-'+dos(d),vs=porDia[k]||[];
+      g.append(crear('button',{type:'button',className:'dia'+(k===hoy?' hoy':'')+(k===sel?' sel':''),ariaLabel:d+': '+vs.length+' videos',onclick(){sel=k;pintar()}},String(d),
+        ...vs.slice(0,3).map(v=>crear('small',{className:v.fb_id?'ok':'',textContent:v.titulo}))));
+    }
+    const [y,mm,dd]=sel.split('-').map(Number),vs=porDia[sel]||[];
+    $('c-dia').textContent=new Date(Date.UTC(y,mm-1,dd)).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+    $('c-lista').replaceChildren(...(vs.length?vs.map(v=>{
+      const f=crear('input',{type:'datetime-local',ariaLabel:'Nueva fecha',value:clave(cuando(v))+'T'+new Date(cuando(v)*1000).toLocaleTimeString('en-GB',{...Z,hour:'2-digit',minute:'2-digit'})});
+      return crear('div',{className:'turno'},crear('img',{src:'https://github.com/'+repo+'/releases/download/'+v.version+'/miniatura.jpg',alt:'',loading:'lazy'}),
+        crear('div',{},crear('h3',{textContent:v.titulo}),crear('span',{className:'nota',textContent:(v.fb_id?'Publicado a las ':'Sale a las ')+hora(cuando(v))+' · '+Math.round(v.segundos)+' s'+(v.fallo?' · Facebook lo rechazó, se reintenta':'')}),
+          v.fb_id?crear('div',{className:'fila'},crear('a',{href:v.fb_enlace,textContent:'Ver en Facebook'})):
+          crear('div',{className:'fila'},f,crear('button',{type:'button',className:'chico',textContent:'Cambiar fecha',onclick(){pedir(v,f.value.replace('T',' '),'Mover')}}),
+            crear('button',{type:'button',className:'chico',textContent:'No publicar',onclick(){pedir(v,'no publicar','No publicar')}}))))}):[crear('p',{className:'nota',textContent:'Nada programado este día.'})]));
+  }
+  $('c-antes').onclick=()=>{m--||0;if(m<1){m=12;a--}pintar()};$('c-despues').onclick=()=>{m++;if(m>12){m=1;a++}pintar()};
+  pintar();
 });
 memoria.then(h=>{
   const vs=h.videos.filter(v=>v.version).sort((a,b)=>b.fecha-a.fecha).slice(0,60);

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import facebook as fb
 from .banco import BANCO, listos
-from .dibujos import _norm, _raiz
+from .palabras import _norm, _raiz
 
 RAIZ = Path(__file__).resolve().parent.parent
 HISTORIAL = RAIZ / "datos" / "historial.json"
@@ -60,7 +60,7 @@ def actualizar():
         return
     h, ahora, n = leer(), time.time(), 0
     for v in h["videos"]:
-        edad = (ahora - v["fecha"]) / DIA
+        edad = (ahora - v.get("publicado", v["fecha"])) / DIA
         if not v.get("fb_id") or edad > 60 or edad < .5:
             continue
         try:

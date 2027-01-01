@@ -29,7 +29,7 @@ body:
     attributes:
       label: Duración
       options:
-        - Reel (menos de 90 segundos)
+        - Reel (1 minuto y algo)
         - Corto (unos 2 minutos)
         - Medio (unos 3 minutos)
         - Largo (unos 5 minutos)
@@ -47,6 +47,6 @@ body:
     attributes:
       label: Facebook
       options:
-        - Sí, publicarlo en mi Página
+        - Sí, ponerlo en el calendario
         - No, solo crear el video
       default: 0

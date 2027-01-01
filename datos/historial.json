@@ -12,7 +12,9 @@
    "titulo": "¿Por qué te da sueño después de comer?",
    "segundos": 57.1,
    "voz": "qwen",
-   "version": "video-1-1"
+   "version": "video-1-1",
+   "omitido": true,
+   "vertical": true
   },
   {
    "fecha": 1798756293,
@@ -26,7 +28,9 @@
    "titulo": "¿Por qué duermes después de comer?",
    "segundos": 52.1,
    "voz": "qwen",
-   "version": "video-2-1"
+   "version": "video-2-1",
+   "omitido": true,
+   "vertical": true
   },
   {
    "fecha": 1798757376,
@@ -40,7 +44,9 @@
    "titulo": "Caída Libre: El Peligro Real",
    "segundos": 49.8,
    "voz": "qwen",
-   "version": "video-3-1"
+   "version": "video-3-1",
+   "omitido": true,
+   "vertical": true
   },
   {
    "fecha": 1798757850,
@@ -54,7 +60,9 @@
    "titulo": "El arnés: 1 segundo que te salva",
    "segundos": 56.6,
    "voz": "qwen",
-   "version": "video-4-1"
+   "version": "video-4-1",
+   "vertical": true,
+   "programado": 1798804800
   },
   {
    "fecha": 1798758321,
@@ -68,7 +76,9 @@
    "titulo": "¿Cómo Aprender? El Cerebro en Acción",
    "segundos": 52.0,
    "voz": "qwen",
-   "version": "video-5-1"
+   "version": "video-5-1",
+   "omitido": true,
+   "vertical": true
   },
   {
    "fecha": 1798758946,
@@ -82,7 +92,9 @@
    "titulo": "Estudiaste y se te borró",
    "segundos": 32.3,
    "voz": "qwen",
-   "version": "video-6-1"
+   "version": "video-6-1",
+   "vertical": true,
+   "programado": 1798822800
   },
   {
    "fecha": 1798759922,
@@ -96,7 +108,9 @@
    "titulo": "Tu espalda no es una grúa",
    "segundos": 45.2,
    "voz": "qwen",
-   "version": "video-7-1"
+   "version": "video-7-1",
+   "vertical": true,
+   "programado": 1798844400
   },
   {
    "fecha": 1798763653,
@@ -110,7 +124,9 @@
    "titulo": "El entrenamiento de tus defensas",
    "segundos": 32.2,
    "voz": "qwen",
-   "version": "video-8-1"
+   "version": "video-8-1",
+   "vertical": true,
+   "programado": 1798891200
   },
   {
    "fecha": 1798764314,
@@ -124,12 +140,15 @@
    "titulo": "Un minuto sin casco",
    "segundos": 33.0,
    "voz": "qwen",
-   "version": "video-9-1"
+   "version": "video-9-1",
+   "vertical": true,
+   "programado": 1798909200
   }
  ],
  "aprendido": {
   "categoria": [],
   "gancho": [],
   "forma": []
- }
+ },
+ "facebook": false
 }

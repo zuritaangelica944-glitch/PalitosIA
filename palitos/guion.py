@@ -14,12 +14,14 @@ import urllib.request
 from .dibujos import _norm, _raiz, buscar
 from .escenas import FONDOS, TIPOS, limpio
 from .escenarios import SUCESOS
+from .estado import avisar
 from .muneco import ACCESORIOS, EMOCIONES, POSES
 
 OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 WIKI = os.environ.get("WIKI_URL", "https://es.wikipedia.org/w/api.php")
 PARTES = {"reel": 1, "corto": 2, "medio": 4, "largo": 7}   # partes del video, cada una con 3 escenas
 POR_PARTE = 3
+ESCENAS_REEL = 4  # un Reel: 1 a 1 minuto y medio
 
 DIBUJOS = """house, school, hospital, bank, factory, office building, classical building, castle, church, tent, cityscape, world map, earth, compass,
 mountain, volcano, desert, beach with umbrella, water wave, droplet, cloud, cloud with rain, cloud with lightning, sun, crescent moon, star, ringed planet, milky way,
@@ -158,6 +160,7 @@ def _investigar(modelo, tema, pedido):
 
 def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles="", ficha=None):
     n = PARTES[duracion]
+    por_parte = ESCENAS_REEL if duracion == "reel" else POR_PARTE
     pedido = f"TEMA DEL VIDEO: {tema}" + (f"\nINDICACIONES: {detalles}" if detalles else "")
     if ficha:
         print("· Uso mis datos verificados de este tema.", flush=True)
@@ -167,6 +170,7 @@ def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles="", ficha=Non
         base, fuentes = _investigar(modelo, tema, pedido)
 
     print("· Planeando el video…", flush=True)
+    avisar("Planeando el video", 14, True, tema=tema)
     plan = preguntar(modelo, base + f"""Planea el video. Devuelve:
 - titulo: atractivo y honesto, máximo 45 letras.
 - gancho: 2 frases cortas. La primera, de máximo 12 palabras, debe atrapar en 3 segundos; la segunda dice qué se va a descubrir. Nada de «hola» ni «bienvenidos».
@@ -185,6 +189,7 @@ def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles="", ficha=Non
     usados = []
     for i, p in enumerate(plan["partes"], 1):
         print(f"· Escribiendo la parte {i} de {n}…", flush=True)
+        avisar("Escribiendo el guion", 18 + 30 * i // (n + 1), True, titulo=plan["titulo"])
         r = preguntar(modelo, base + f"""PLAN COMPLETO:
 {indice}
 
@@ -196,10 +201,10 @@ DIBUJOS DISPONIBLES (usa estos nombres en inglés en "dibujo"; si ninguno sirve,
 LO ÚLTIMO QUE SE DIJO: {escenas[-1].get('narracion') or 'un diálogo sobre lo anterior'}
 TIPOS YA USADOS: {', '.join(usados[-4:]) or 'ninguno'}
 
-Escribe SOLO la parte {i}: «{p['titulo']}». Son exactamente {POR_PARTE} escenas seguidas, de tipos distintos entre sí (al menos una "actua" con suceso o acción clara), que cuenten una pequeña historia y desarrollen: {'; '.join(p['puntos'])}.
+Escribe SOLO la parte {i}: «{p['titulo']}». Son exactamente {por_parte} escenas seguidas, de tipos distintos entre sí (al menos una "actua" con suceso o acción clara), que cuenten una pequeña historia y desarrollen: {'; '.join(p['puntos'])}.
 En cada escena:
 - titulo: máximo 28 letras, con mayúscula solo al inicio.
-- narracion: lo que dice la voz, de 2 a 3 frases (25 a 45 palabras), que continúe con lo anterior y agregue una idea nueva de la EXPLICACIÓN CORRECTA. Cada escena debe enseñar algo; nada de relleno como «es un proceso fascinante».
+- narracion: lo que dice la voz, 3 frases (35 a 50 palabras), que continúe con lo anterior y agregue una idea nueva de la EXPLICACIÓN CORRECTA. Cada escena debe enseñar algo; nada de relleno como «es un proceso fascinante».
 - elementos: solo objetos que representen LITERALMENTE lo narrado (si hablas de memoria, un cerebro; nunca una casa para decir «fuerte»). Dibujos que muestren justo lo que se narra, en el mismo orden. "texto" es un letrero en español de 1 a 3 palabras que aparezca también en la narración.
 - accion y emocion: lo que hace y siente el personaje en ese momento.
 - Nunca escribas las palabras «texto» ni «letrero» como contenido.
@@ -210,7 +215,7 @@ En cada escena:
 - objeto: en inglés, lo que lleva en la mano, o vacío.
 - decorado: 3 o 4 objetos concretos en inglés que ambienten la escena, distintos en cada escena y distintos de "elementos".
 - cifra: vacía, salvo en "dato". Ahí va el número o la palabra que la narración dice y explica en esa misma escena, con su unidad (ejemplo: «8 horas»). Nunca inventes un número.
-- dialogo: vacío, salvo en "dialogo".""", _obj(escenas=_lista(_ESCENA, POR_PARTE, POR_PARTE)), .6)
+- dialogo: vacío, salvo en "dialogo".""", _obj(escenas=_lista(_ESCENA, por_parte, por_parte)), .6)
         nuevas = [e for e in (revisar_escena(x) for x in r.get("escenas", [])) if e]
         usados += [e["tipo"] for e in nuevas]
         escenas += nuevas
@@ -219,7 +224,7 @@ En cada escena:
         _json(f"{OLLAMA}/api/generate", {"model": modelo, "keep_alive": 0}, 60)
     except Exception:
         pass
-    if duracion != "reel":
+    if True:
         escenas.append({"tipo": "resumen", "titulo": "Recuerda", "narracion": "Para terminar, recuerda: " + _enumerar([x["texto"] for x in plan["resumen"]]) + ".",
                         "elementos": plan["resumen"], "accion": "senala", "emocion": "feliz", "fondo": "nada"})
     lugares = [e["fondo"] for e in escenas[1:] if e.get("fondo") not in (None, "nada")]

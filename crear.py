@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 from palitos import guion as G, voz
+from palitos.estado import avisar
 from palitos.video import crear
 
 RESPALDO = "gemma3:4b"
@@ -37,6 +38,7 @@ def main():
     listo = None if a.guion else listos().get(a.tema.strip())
     if listo:
         print("· Este tema ya tiene guion completo.", flush=True)
+        avisar("Preparando la voz", 45, True, tema=a.tema.strip(), titulo=listo["titulo"])
         G.ambientar(listo["escenas"], listo["escenas"][0]["fondo"])
         g = G.revisar(listo)
     elif a.guion:

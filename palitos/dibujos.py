@@ -1,10 +1,12 @@
 """Biblioteca de dibujos (OpenMoji, CC BY-SA 4.0): busca por palabra y los traza a mano."""
-import json, re, unicodedata, zipfile
+import json, re, zipfile
 from functools import lru_cache
 from pathlib import Path
 
 import skia
 from svgelements import SVG, Shape, Path as SPath, Move, Line, Close, CubicBezier, QuadraticBezier, Arc
+
+from .palabras import _norm, _raiz
 
 RECURSOS = Path(__file__).resolve().parent.parent / "recursos"
 _zip = None
@@ -67,20 +69,6 @@ ATAJOS = {
     "reciclar": "recycling symbol", "recycle": "recycling symbol", "contaminacion": "factory", "pollution": "factory",
     "bacteria": "microbe", "virus": "microbe", "germ": "microbe", "celula": "microbe", "cell": "microbe",
 }
-
-
-def _norm(s):
-    s = unicodedata.normalize("NFD", s.lower())
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^a-z0-9 ]+", " ", s).strip()
-
-
-def _raiz(p):
-    if len(p) > 5 and p.endswith("es"):
-        return p[:-2]
-    if len(p) > 3 and p.endswith("s"):
-        return p[:-1]
-    return p
 
 
 def _toks(s):

@@ -1,0 +1,66 @@
+name: Calendario de Facebook
+
+on:
+  schedule:
+    - cron: "4,34 * * * *"   # cada 30 minutos mira si a algún video ya le toca salir
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: calendario-${{ github.event.issue.number || 'turno' }}
+
+jobs:
+  turno:
+    if: >-
+      github.event_name != 'issues' ||
+      (startsWith(github.event.issue.title, '[Calendario]') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      CUERPO: ${{ github.event.issue.body }}
+      RAMA: ${{ github.event.repository.default_branch }}
+      FACEBOOK_TOKEN: ${{ secrets.FACEBOOK_TOKEN }}
+      FACEBOOK_PAGINA: ${{ vars.FACEBOOK_PAGINA }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Mover un video de fecha
+        if: github.event_name == 'issues'
+        run: |
+          git config user.name "PalitosIA"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "$RAMA"; git reset -q --hard FETCH_HEAD
+            python3 automatico.py mover | tee respuesta.txt
+            git add datos
+            git diff --cached --quiet && break
+            git commit -q -m "Calendario: cambio de fecha"
+            git push -q origin "HEAD:$RAMA" && break
+            sleep $((i * 4))
+          done
+          gh issue comment "$ISSUE" --body-file respuesta.txt
+          gh issue close "$ISSUE"
+      - name: Publicar si ya es hora
+        run: |
+          git config user.name "PalitosIA"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin "$RAMA"; git reset -q --hard FETCH_HEAD
+          R=0; python3 automatico.py turno || R=$?
+          cp datos/historial.json /tmp/mio.json
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin "$RAMA"; git reset -q --hard FETCH_HEAD
+            python3 .github/unir.py /tmp/mio.json
+            git add datos
+            git diff --cached --quiet && break
+            git commit -q -m "Calendario de Facebook al día"
+            git push -q origin "HEAD:$RAMA" && break
+            sleep $((i * 4))
+          done
+          exit $R

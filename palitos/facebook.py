@@ -13,7 +13,7 @@ VERSION = "v26.0"
 GRAPH = os.environ.get("GRAPH_URL", "https://graph.facebook.com")
 SUBIDA = os.environ.get("RUPLOAD_URL", "https://rupload.facebook.com")
 VIDEO = os.environ.get("GRAPH_VIDEO_URL", "https://graph-video.facebook.com")
-MAX_REEL = 89.0
+MAX_REEL = 89.5
 
 
 class ErrorFacebook(RuntimeError):

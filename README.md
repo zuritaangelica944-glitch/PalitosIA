@@ -1,6 +1,6 @@
 # PalitosIA
 
-Una fábrica de videos educativos con muñequitos de palitos que corre sola en GitHub: inventa el tema, escribe el guion, lo narra con voz de locutor de documental, lo dibuja, lo publica en tu Página de Facebook y aprende de las vistas. Tu computador no hace nada.
+Una fábrica de videos educativos con muñequitos de palitos que corre sola en GitHub: inventa el tema, escribe el guion, lo narra con voz de locutor de documental, lo dibuja, lo programa en un calendario, lo publica en tu Página de Facebook y aprende de las vistas. Tu computador no hace nada.
 
 ## 1. Ponerla en GitHub
 
@@ -37,6 +37,10 @@ Facebook solo deja publicar automáticamente en **Páginas**, no en perfiles per
 8. En el panel de tu app de Meta pásala a modo **Live / Publicada**. Mientras esté en modo desarrollo, los videos solo los ves tú.
 
 Los verticales de hasta 90 segundos salen como **Reels**; los demás, como videos normales. Si cambias tu contraseña de Facebook, repite los pasos 3 a 6.
+
+## Calendario de Facebook
+
+Cada video terminado toma el siguiente turno libre. Los turnos están en `config.json` (`horarios_facebook`, hora de Colombia). En tu página ves el mes completo y puedes cambiar la fecha de un video o sacarlo del calendario. Un robot revisa cada media hora si a alguno ya le toca salir.
 
 ## 4. Cómo aprende
 

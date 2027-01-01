@@ -144,13 +144,16 @@ class Escena:
         return por_frases(actos, self.frases, inicio) if actos else actuar(self.palabras(), inicio, base, 1.7)
 
     def mirar(self, t):
-        """Los ojos van al dibujo que acaba de aparecer."""
-        for e in reversed(self.elem):
-            if e["t"] <= t < e["t"] + 1.6 and "xy" in e:
+        """Los ojos viajan al dibujo que acaba de aparecer y luego vuelven."""
+        x = y = 0.0
+        for e in self.elem:
+            k = t - e["t"]
+            if 0 <= k < 2.2 and "xy" in e:
                 dx, dy = e["xy"][0] - self.W * (.5 if self.v else .17), e["xy"][1] - (self.suelo - 350)
                 d = math.hypot(dx, dy) or 1
-                return 2.1 * dx / d, 1.8 * dy / d
-        return 0, 0
+                p = suave(k / .22) * suave((2.2 - k) / .35)
+                x, y = x * (1 - p) + 2.1 * dx / d * p, y * (1 - p) + 1.8 * dy / d * p
+        return x, y
 
     # --- cuándo aparece cada elemento: al nombrarlo, o repartidos
     def _tiempos(self):
@@ -203,8 +206,7 @@ class Escena:
             if t0 <= t < t1 and (quien is None or q == quien):
                 i = int((t - t0) * self.fps)
                 if i < len(env):
-                    # se mezcla con una oscilación para que no quede abierta fija
-                    return float(env[i]) * (.62 + .38 * math.sin(t * 27))
+                    return float(env[i]) * (.74 + .26 * math.sin(t * 21))
         return 0.0
 
     # --- fondo
@@ -295,20 +297,32 @@ class Escena:
                 pesos = [len(x) + 4 for x in trozos]
                 k, ac = (t - t0) / (t1 - t0) * sum(pesos), 0
                 for x, p in zip(trozos, pesos):
-                    ac += p
-                    if k < ac or x is trozos[-1]:
-                        self._sub(c, x)
+                    if k < ac + p or x is trozos[-1]:
+                        self._sub(c, x, max(0, min(.999, (k - ac) / p)))
                         return
+                    ac += p
 
-    def _sub(self, c, tx):
+    def _sub(self, c, tx, k=1.0):
+        """k: qué parte del trozo ya se dijo; la palabra actual va en amarillo."""
         W = self.W
-        ls, tam = encajar(tx, W * (.86 if self.v else .8), 2, 62 if self.v else 54)
+        ls, tam = encajar(tx, W * (.84 if self.v else .8), 2, 64 if self.v else 54)
         f = fuente(tam)
-        an = max(f.measureText(l) for l in ls) + 64
-        al = len(ls) * tam * 1.12 + 30
-        cy = 1510 if self.v else 985
+        an, alto = max(f.measureText(l) for l in ls) + 64, tam * 1.12
+        al, cy = len(ls) * alto + 30, 1510 if self.v else 985
         caja(c, skia.Rect.MakeXYWH(W / 2 - an / 2, cy - al / 2, an, al), 0xF21B1B1F, 0, 0, 24)
-        texto(c, tx, W / 2, cy, W * (.86 if self.v else .8), 2, 62 if self.v else 54, 0xFFFFFFFF, centrar_v=True)
+        total, ac, y = sum(len(l) + 1 for l in ls), 0, cy - len(ls) * alto / 2
+        for l in ls:
+            x = W / 2 - f.measureText(l) / 2
+            for p in l.split(" "):
+                ahora = ac <= k * total < ac + len(p) + 1
+                ac += len(p) + 1
+                w = f.measureText(p)
+                if ahora:
+                    rr = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x - 8, y + 5, w + 16, tam * 1.02), 10, 10)
+                    c.drawRRect(rr, _pinta(1, 0xFFFFD24D, True))
+                c.drawString(p, x, y + tam * .86, f, skia.Paint(AntiAlias=True, Color=TINTA if ahora else 0xFFFFFFFF))
+                x += w + f.measureText(" ")
+            y += alto
 
     def pintar(self, c, t):
         # acercamiento lento de cámara
@@ -469,7 +483,7 @@ class Actua(Escena):
                 self.pintar_elemento(c, e, W * (.84 if i == 0 else .16), 480, 300, t, W * .27, 60)
             self.adornos(c, t, [(W * .33, S - 90, 130), (W * .67, S - 90, 130)])
         if a in ("camina", "corre"):
-            cx = -200 + (W / 2 + 200) * suave(min(1, t / (1.6 if a == "camina" else 1.0)))
+            cx = -200 + (W / 2 + 200) * suave(min(1, t / (2.0 if a == "camina" else 1.2)))
         detras = self.suc in ("derrame", "fuego", "dinero", "engranajes", "crecimiento", "microbios")
         if detras:
             suceso(c, self, self.suc, t, self.dur, cx, cabeza, texto, self.acc)
@@ -626,9 +640,17 @@ class Pasos(Escena):
         # el muñeco camina hasta cada paso
         i = max([j for j, e in enumerate(el) if t >= e["t"]], default=0)
         ini = xs[i - 1] if i else -140
-        k = (t - el[i]["t"]) / (1.2 if i else 1.3)
-        x = ini + (xs[i] - ini) * suave(k)
-        (self.prota if k < .93 else self.haciendo[i]).pintar(c, x, self.suelo, alto, t, self.boca(t))
+        dura = max(.9, abs(xs[i] - ini) / (alto * 1.15))  # el tiempo depende de la distancia: los pies no patinan
+        k = (t - el[i]["t"]) / dura
+        x = ini + (xs[i] - ini) * (k * k * (3 - 2 * k) if 0 < k < 1 else max(0, min(1, k)))
+        if k < 1:
+            self.prota.pintar(c, x, self.suelo, alto, abs(x - ini) / (alto * .78) / .95, self.boca(t))
+        else:
+            m = self.haciendo[i]
+            llega = el[i]["t"] + dura
+            m.guion = [(0, "camina", "feliz"), (llega, *m.guion[-1][1:])]
+            m.semilla = abs(xs[i] - ini) / (alto * .78) / .95 - llega
+            m.pintar(c, x, self.suelo, alto, t, self.boca(t))
 
     def _numero(self, c, i, x, y, k):
         if k <= 0:

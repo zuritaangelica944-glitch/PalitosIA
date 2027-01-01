@@ -9,10 +9,12 @@ import numpy as np
 import skia
 
 from . import voz
+from .estado import avisar
 from .escenas import TIPOS, limpio, trocear
 
-FPS = 30
-CORTE = .38  # duración de la transición
+FPS = 60
+MINIMO = 60  # segundos
+CORTE = .5  # duración de la transición
 TAM = {"horizontal": (1920, 1080), "vertical": (1080, 1920)}
 
 
@@ -46,6 +48,7 @@ def locutar(guion, tmp, carpeta_voces, prueba):
 def _locutar(guion, tmp, carpeta_voces):
     plan, pistas, T = [], [], 0.0
     n = 0
+    total = sum(len(frases_de(d.get("narracion", ""))) + len(d.get("dialogo") or []) for d in guion["escenas"]) or 1
     for d in guion["escenas"]:
         if d["tipo"] == "dialogo" and d.get("dialogo"):
             lineas = [("N", x) for x in frases_de(d.get("narracion", ""))]
@@ -59,6 +62,7 @@ def _locutar(guion, tmp, carpeta_voces):
                 continue
             a = voz.hablar(tx, "B" if quien == "B" else "A", tmp / f"v{n:03}.wav", carpeta_voces)
             n += 1
+            avisar("Grabando la voz", 50 + 28 * n // total)
             pistas.append((T + t, a))
             dur = len(a) / voz.FS
             frases.append((t, t + dur, quien, tx, voz.envolvente(a, FPS)))
@@ -67,6 +71,17 @@ def _locutar(guion, tmp, carpeta_voces):
         dur = round(dur * FPS) / FPS
         plan.append((d, frases, dur, T))
         T += dur
+    if T < MINIMO and len(plan) > 2:  # nunca menos de un minuto: se reparte aire entre escenas
+        extra = min(1.6, (MINIMO + .5 - T) / len(plan))
+        nuevo, T, corre = [], 0.0, {}
+        for d, fr, dur, t0 in plan:
+            corre[t0] = T
+            dur = round((dur + extra) * FPS) / FPS
+            nuevo.append((d, fr, dur, T))
+            T += dur
+        inicios = sorted(corre)
+        pistas = [(t + corre[max(i for i in inicios if i <= t)] - max(i for i in inicios if i <= t), a) for t, a in pistas]
+        plan = nuevo
     return plan, pistas, T
 
 
@@ -81,7 +96,8 @@ def cuadro(c, escenas, t, W):
     e, t0, _ = escenas[i]
     k = (t - t0) / CORTE
     if i and k < 1:
-        k = 1 - (1 - max(0, k)) ** 3
+        k = max(0, k)
+        k = k * k * k * (k * (6 * k - 15) + 10)  # arranca y frena suave
         ant, a0, _ = escenas[i - 1]
         for esc, tt, dx in ((ant, t - a0, -W * k), (e, t - t0, W * (1 - k))):
             c.save()
@@ -100,7 +116,7 @@ def _tramo(args):
     sup = skia.Surface(px)
     c = sup.getCanvas()
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", preset, "-crf", "20", "-pix_fmt", "yuv420p",
+                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", preset, "-crf", "21", "-pix_fmt", "yuv420p",
                            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-threads", "1", str(ruta)], stdin=subprocess.PIPE)
     for n in range(a, b):
         cuadro(c, escenas, n / FPS, W)
@@ -147,6 +163,7 @@ def crear(guion, salida, formato="horizontal", musica=True, carpeta_voces="voces
     efectos = [(t0 + t, tipo, d) for e, t0, _ in escenas for t, tipo, d in e.efectos]
     voz.mezclar(T, pistas, efectos, tmp / "audio.wav", musica)
     subtitulos(plan, salida / "subtitulos.srt")
+    avisar("Dibujando la animación", 80, True)
     print(f"· Dibujando {T:.0f} segundos de animación…", flush=True)
     imagen(plan, W, H, min(plan[0][2] - .1, 2.6), salida / "miniatura.jpg")
     total = round(T * FPS)
@@ -157,6 +174,7 @@ def crear(guion, salida, formato="horizontal", musica=True, carpeta_voces="voces
     with mp.get_context("spawn").Pool(k) as pool:
         for i, _ in enumerate(pool.imap(_tramo, tareas), 1):
             print(f"  {i * 100 // len(tareas)}%", flush=True)
+            avisar("Dibujando la animación", 80 + 16 * i // len(tareas))
     (tmp / "lista.txt").write_text("".join(f"file '{t[5].name}'\n" for t in tareas))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", str(tmp / "lista.txt"), "-i", str(tmp / "audio.wav"), "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-af", "loudnorm=I=-15:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",

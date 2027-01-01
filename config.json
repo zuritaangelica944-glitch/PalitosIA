@@ -4,7 +4,8 @@
   "video_diario_automatico": true,
   "publicar_en_facebook": true,
   "formatos": [
-    "vertical reel"
+    "vertical reel",
+    "vertical corto"
   ],
   "categorias": [
     "riesgos",
@@ -13,5 +14,10 @@
     "educacion"
   ],
   "videos_seguidos": true,
-  "maximo_facebook_por_dia": 25
+  "horarios_facebook": [
+    "07:00",
+    "12:00",
+    "18:00"
+  ],
+  "zona_horaria": "America/Bogota"
 }
