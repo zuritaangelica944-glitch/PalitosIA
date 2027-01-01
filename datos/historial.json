@@ -852,6 +852,22 @@
    "vertical": true,
    "version": "video-64-1",
    "programado": 1800100800
+  },
+  {
+   "fecha": 1798829668,
+   "medidas": [],
+   "tema": "Por qué el champú hace espuma? La química detrás de la limpieza capilar.",
+   "categoria": "educacion",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Por qué el champú hace espuma?",
+   "segundos": 104.4,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-65-1",
+   "programado": 1800118800
   }
  ],
  "aprendido": {
