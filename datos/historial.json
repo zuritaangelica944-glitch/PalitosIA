@@ -484,6 +484,22 @@
    "vertical": true,
    "version": "video-35-1",
    "programado": 1799362800
+  },
+  {
+   "fecha": 1798786355,
+   "medidas": [],
+   "tema": "Tormenta eléctrica: cuando truena, entra",
+   "categoria": "vida",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Si lo oyes, ya te alcanza",
+   "segundos": 76.3,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-36-1",
+   "programado": 1799409600
   }
  ],
  "aprendido": {
