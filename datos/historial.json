@@ -596,6 +596,22 @@
    "vertical": true,
    "version": "video-43-1",
    "programado": 1799582400
+  },
+  {
+   "fecha": 1798793384,
+   "medidas": [],
+   "tema": "El sol y tu piel: el daño que se suma",
+   "categoria": "vida",
+   "gancho": "pregunta",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Tu piel lleva la cuenta",
+   "segundos": 78.5,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-44-1",
+   "programado": 1799600400
   }
  ],
  "aprendido": {
