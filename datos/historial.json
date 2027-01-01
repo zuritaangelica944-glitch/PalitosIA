@@ -836,6 +836,22 @@
    "vertical": true,
    "version": "video-62-1",
    "programado": 1800054000
+  },
+  {
+   "fecha": 1798827081,
+   "medidas": [],
+   "tema": "Por qué algunos colores venden más que otros? La psicología del color en el marketing.",
+   "categoria": "empresa",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Por qué ciertos colores venden más?",
+   "segundos": 122.6,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-64-1",
+   "programado": 1800100800
   }
  ],
  "aprendido": {
