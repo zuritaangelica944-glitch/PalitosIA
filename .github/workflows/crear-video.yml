@@ -25,12 +25,12 @@ on:
         type: choice
         options: ["sí", "no"]
   schedule:
-    - cron: "23 11 * * *"   # 6:23 a. m. de Colombia
-    - cron: "23 20 * * *"   # 3:23 p. m. de Colombia
+    - cron: "37 */2 * * *"   # vigilante: si la cadena de videos se detuvo, la vuelve a arrancar
 
 permissions:
   contents: write
   issues: write
+  actions: write
 
 jobs:
   video:
@@ -52,7 +52,14 @@ jobs:
 
       - name: Leer el pedido
         id: pedido
-        run: python3 .github/pedido.py
+        run: |
+          # el vigilante no hace nada si ya hay un video en camino
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(bash .github/otros.sh)" != 0 ]; then
+            echo "Ya hay un video en proceso."
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 .github/pedido.py
 
       - name: Avisar que empezó
         if: github.event_name == 'issues'
@@ -126,6 +133,18 @@ jobs:
             sleep $((i * 5))
           done
           exit 1
+
+      - name: Empezar el siguiente video
+        if: steps.pedido.outputs.hay == 'si' && (steps.pedido.outputs.origen == 'auto' || steps.pedido.outputs.origen == 'lista')
+        run: |
+          if [ "$(python3 -c 'import json; print(json.load(open("config.json")).get("videos_seguidos"))')" != True ]; then
+            echo "La cadena está apagada en config.json."
+          elif [ "$(bash .github/otros.sh)" != 0 ]; then
+            echo "Ya hay otro video en camino."
+          else
+            gh workflow run crear-video.yml --ref "$RAMA" -f formato=vertical -f duracion=reel -f calidad=maxima -f facebook=sí
+            echo "▶ Siguiente video en marcha."
+          fi
 
       - name: Avisar que terminó
         if: github.event_name == 'issues' && steps.guardar.outcome == 'success'

@@ -11,5 +11,7 @@
     "salud",
     "empresa",
     "educacion"
-  ]
+  ],
+  "videos_seguidos": true,
+  "maximo_facebook_por_dia": 25
 }

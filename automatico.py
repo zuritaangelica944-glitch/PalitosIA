@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 from palitos import aprendizaje as ap
@@ -42,6 +43,8 @@ def publicar():
         aviso = "No se publicó en Facebook, como pediste."
     elif r["voz_respaldo"]:
         aviso = "No lo publiqué en Facebook porque la voz principal falló y quedó con la de respaldo."
+    elif (hoy := sum(1 for v in ap.leer()["videos"] if v.get("fb_id") and time.time() - v["fecha"] < 86400)) >= lee(Path("config.json")).get("maximo_facebook_por_dia", 25):
+        aviso = f"Ya van {hoy} publicados en Facebook en 24 horas; este queda guardado sin publicar para no pasar el límite."
     elif not os.environ.get("FACEBOOK_TOKEN", "").strip():
         aviso = "Facebook todavía no está conectado (mira el README)."
     else:

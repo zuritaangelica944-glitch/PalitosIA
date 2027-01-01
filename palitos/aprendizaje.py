@@ -125,6 +125,11 @@ def decidir(modelo, config, semilla=None):
     azar = random.Random(semilla)
     h = leer()
     cats = [c for c in config.get("categorias") or CATEGORIAS if c in CATEGORIAS] or list(CATEGORIAS)
+    # mientras queden guiones completos sin usar, se trabaja con esas categorías
+    vistos = [v["tema"] for v in h["videos"]]
+    escritos = listos()
+    con_guion = {b["categoria"] for b in BANCO if b["tema"] in escritos and b["tema"] not in vistos} & set(cats)
+    cats = [c for c in cats if c in con_guion] or cats
     ult = [v.get("categoria") for v in h["videos"][-2:]]
     if len(ult) == 2 and ult[0] == ult[1] and len(cats) > 1:  # no más de dos seguidos de lo mismo
         cats = [c for c in cats if c != ult[0]]
@@ -139,7 +144,6 @@ def decidir(modelo, config, semilla=None):
     # primero, los temas propios con datos verificados; cuando se acaban, la IA propone nuevos
     libres = [b["tema"] for b in BANCO if b["categoria"] == cat and max((_parecido(b["tema"], x) for x in hechos), default=0) < .75]
     if libres:
-        escritos = listos()  # los que ya tienen guion completo van primero
         tema = azar.choice([t for t in libres if t in escritos] or libres)
         print(f"· Decisión de hoy: {tema} [{cat} · gancho {gan} · {forma}]", flush=True)
         return listo(tema)
@@ -151,11 +155,14 @@ CATEGORÍA DE HOY: {cat} ({CATEGORIAS[cat]})
         "\nYA HECHOS, NO REPETIR:\n" + "\n".join("- " + t for t in dict.fromkeys(v["tema"] for v in h["videos"][-40:])) + "\n" if h["videos"] else "") + """
 Propón 6 temas. Cada uno: una sola idea concreta, que dé curiosidad inmediata, que se pueda explicar con dibujos y cuya respuesta esté bien establecida.
 Evita política, religión, noticias, personas reales, tragedias, diagnósticos, tratamientos, recomendaciones de inversión y cualquier cosa peligrosa de imitar."""
-    ops = preguntar(modelo, msj, _obj(temas=_lista(_S, 6, 6)), .9, 500)["temas"]
-    ops = [re.sub(r"^\W*\d*[.)]?\s*", "", t).strip() for t in ops]
-    nuevos = [t for t in ops if len(t) > 8 and max((_parecido(t, x) for x in hechos), default=0) < .6]
+    for _ in range(4):
+        ops = preguntar(modelo, msj, _obj(temas=_lista(_S, 6, 6)), .9, 500)["temas"]
+        ops = [re.sub(r"^\W*\d*[.)]?\s*", "", t).strip() for t in ops]
+        nuevos = [t for t in ops if len(t) > 8 and max((_parecido(t, x) for x in hechos), default=0) < .6]
+        if nuevos:
+            break
     if not nuevos:
-        raise RuntimeError("La IA solo propuso temas repetidos; mañana lo intenta otra vez")
+        raise RuntimeError("La IA solo propuso temas repetidos; el vigilante lo intenta de nuevo en un rato")
     print(f"· Decisión de hoy: {nuevos[0]} [{cat} · gancho {gan} · {forma}]", flush=True)
     return listo(nuevos[0])
 
