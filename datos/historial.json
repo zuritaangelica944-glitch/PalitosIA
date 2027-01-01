@@ -195,7 +195,7 @@
    "voz": "qwen",
    "vertical": true,
    "version": "video-13-1",
-   "programado": 1798844400
+   "programado": 1800291600
   },
   {
    "fecha": 1798768699,
@@ -948,6 +948,22 @@
    "vertical": true,
    "version": "video-72-1",
    "programado": 1800273600
+  },
+  {
+   "fecha": 1798846421,
+   "medidas": [],
+   "tema": "El ruido te roba el oído sin que duela",
+   "categoria": "riesgos",
+   "gancho": "reto",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Tu oído te está avisando… ¿lo escuchas?",
+   "segundos": 113.8,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-73-1",
+   "programado": 1800313200
   }
  ],
  "aprendido": {
