@@ -87,6 +87,8 @@ def listos():
         cat, fondo, acc = g.pop("_")
         tit, fin = CIERRES[cat]
         g["escenas"].append({"tipo": "cierre", "titulo": tit, "narracion": fin, "elementos": [], "fondo": fondo, "accesorios": acc})
+    import json
+    out["Por qué el arnés salva vidas en trabajos en altura"] = json.loads((Path(__file__).resolve().parent.parent / "guiones" / "arnes.json").read_text(encoding="utf-8"))
     return out
 
 

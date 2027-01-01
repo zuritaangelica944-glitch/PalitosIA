@@ -221,6 +221,16 @@ def hablar(texto, quien, ruta, carpeta="voces"):
     return (np.tanh(a / .9) * .9 if pico > .9 else a).astype(np.float32)
 
 
+def pausar(a, ritmo, tmp):
+    """Habla un poco más despacio sin cambiar el tono."""
+    if ritmo > .985:
+        return a
+    f = Path(tmp) / "ritmo.f32"
+    f.write_bytes(a.astype(np.float32).tobytes())
+    r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(FS), "-ac", "1", "-i", str(f), "-af", f"atempo={ritmo:.4f}", "-f", "f32le", "-"], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).copy()
+
+
 def envolvente(a, fps):
     """Volumen por cuadro, para mover la boca."""
     n = FS // fps

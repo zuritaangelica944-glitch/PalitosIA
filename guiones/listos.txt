@@ -4,6 +4,10 @@ explica|Lo que pasa por dentro|Tu columna tiene discos que funcionan como amorti
 mal_bien|Usa las piernas|No dobles la espalda. Dobla las rodillas, pega la carga al cuerpo y sube con la fuerza de las piernas.|cross mark:Espalda doblada;check mark button:Rodillas dobladas|accion=levanta_mal accion_bien=levanta_bien
 pasos|Hazlo en este orden|Acércate y separa los pies. Dobla las rodillas y agarra firme. Levanta despacio y gira con los pies, nunca con la cintura.|running shoe:Separa los pies;gloves:Agarra firme;clockwise vertical arrows:Gira con los pies|actos=estira,manipula,camina
 actua|¿Pesa demasiado?|Si pesa demasiado, no demuestres nada. Pide ayuda o usa una carretilla.|people hugging:Pide ayuda;shopping cart:Usa carretilla|accion=empuja
+actua|Antes de tocarla|Mira la caja y prueba el peso con el pie. Revisa el camino: que no haya escalones, cables ni puertas cerradas.|magnifying glass tilted left:Revisa el camino|accion=revisa actos=revisa,camina
+mal_bien|Dónde la guardas también importa|No dejes lo pesado en el piso ni por encima de la cabeza. Ponlo entre las rodillas y los hombros.|up arrow:Muy arriba o muy abajo;check mark button:A media altura|accion=duele accion_bien=celebra
+actua|Si ya te dolió|Si sientes dolor, para. No sigas por orgullo. Avisa, descansa y consulta si el dolor baja a la pierna o no mejora.|stethoscope:Consulta|accion=duele actos=duele,telefono
+resumen|Recuerda|Recuerda: revisa el peso y el camino, dobla las rodillas, pega la carga al cuerpo, gira con los pies y pide ayuda.|magnifying glass tilted left:Revisa primero;check mark button:Dobla las rodillas;package:Carga pegada;people hugging:Pide ayuda|accion=senala
 # riesgos | Resbalones y caídas: el accidente más tonto y más común | El charco que nadie limpió | fabrica | casco chaleco
 actua|Parecía poca cosa|Un poco de agua en el piso. Tres personas lo vieron y nadie lo limpió. Hasta que pasó esto.||accion=resbala suceso=derrame
 explica|Por qué resbalas|El líquido se mete entre la suela y el piso. Pierdes el agarre y tu cuerpo sigue de largo.|droplet:Líquido;running shoe:Suela;warning:Sin agarre|accion=duda actos=revisa,resbala
@@ -11,6 +15,7 @@ mal_bien|¿Qué haces si lo ves?|No lo esquives y sigas como si nada. Señalíza
 pasos|Tres hábitos simples|Mantén los pasillos libres de cables y cajas. Usa zapato cerrado con suela antideslizante. Y reporta la mala iluminación.|package:Pasillos libres;hiking boot:Buen calzado;flashlight:Buena luz|actos=limpia,senala,pide_ayuda
 explica|No es solo un susto|Una caída a nivel del piso puede terminar en una muñeca rota, un golpe en la cabeza o semanas sin trabajar.|fracture leg:Fractura;headache:Golpe;calendar:Semanas sin trabajar|accion=explica actos=duele
 actua|La prisa también empuja|Muchas caídas pasan corriendo o mirando el celular. Camina atento, sobre todo en rampas y escaleras.|mobile phone:Distracción|accion=camina actos=telefono,camina
+actua|Limpiar también tiene su orden|Pon el aviso antes de trapear, no después. Trapea por partes, y deja siempre un lado seco para pasar.|warning:Primero el aviso|accion=limpia actos=senala,limpia
 resumen|Recuerda|Recuerda: si ves un derrame, señalízalo; mantén libres los pasillos; usa buen calzado; y camina sin afán.|warning:Señaliza el derrame;package:Pasillos libres;hiking boot:Buen calzado;running shoe:Camina sin afán|accion=senala
 # riesgos | Riesgo eléctrico: lo que no ves también te toca | La electricidad no avisa | fabrica | casco guantes gafas
 actua|No se ve, no huele|La electricidad no se ve ni huele. Cuando la sientes, ya está pasando por tu cuerpo.||accion=asustado suceso=electricidad actos=duda,asustado
@@ -19,6 +24,7 @@ pasos|Antes de reparar|Primero, corta la energía. Segundo, bloquea con candado 
 mal_bien|Si alguien queda pegado|No lo toques, porque la corriente también te atrapa. Corta la energía y pide ayuda de inmediato.|raised hand:Tocarlo;telephone:Cortar y llamar|accion=corre accion_bien=telefono
 explica|Señales de peligro|Un enchufe caliente, un olor a quemado o un cable pelado son avisos. No los uses y repórtalos de una vez.|electric plug:Enchufe caliente;fire:Olor a quemado;broken chain:Cable pelado|accion=explica actos=revisa,niega
 mal_bien|No lo arregles a medias|Un cable pelado no se arregla con cinta y buena suerte. Se saca de servicio y lo repara una persona autorizada.|broken chain:Cinta y suerte;toolbox:Persona autorizada|accion=martilla accion_bien=manipula
+explica|Ojo con las extensiones|Conectar muchos aparatos en una sola extensión la recalienta y puede causar un incendio. Una extensión es para un rato, no para siempre.|electric plug:Muchos aparatos;fire:Se recalienta|accion=explica actos=asustado,niega
 resumen|Recuerda|Recuerda: corta la energía, bloquea y etiqueta, comprueba que no haya tensión, y nunca toques a quien quedó pegado.|electric plug:Corta la energía;locked:Bloquea y etiqueta;magnifying glass tilted left:Comprueba;telephone:No lo toques, pide ayuda|accion=senala
 # riesgos | Por qué el casco no se quita ni un minuto en la obra | Un minuto sin casco | obra | casco chaleco
 actua|Solo fue un minuto|Se lo quitó un minuto, porque hacía calor. Y arriba alguien soltó una herramienta.||accion=quieto suceso=objeto_cae accesorios=chaleco actos=suda,quieto
@@ -27,6 +33,7 @@ mal_bien|¿Cuándo se cambia?|Un casco que ya recibió un golpe fuerte no se sig
 pasos|Revísalo cada día|Mira que no tenga grietas. Ajusta la correa para que no se mueva. Y guárdalo lejos del sol.|magnifying glass tilted left:Sin grietas;link:Correa ajustada;sun:Lejos del sol|actos=revisa,manipula,niega
 explica|Por dentro también trabaja|Entre tu cabeza y la parte dura queda un espacio. Ese espacio, con las correas, es el que absorbe el golpe. Por eso no guardes nada ahí.|rescue worker s helmet:Casco;shield:Absorbe el golpe;no entry:Nada adentro|accion=explica actos=explica,senala_arriba,niega
 actua|El ejemplo arrastra|Si el jefe entra sin casco, los demás también se lo quitan. En la obra, todos lo usan, también las visitas.||accion=explica personajes=3 actos=niega,celebra
+mal_bien|No lo decores ni lo perfores|No le abras huecos ni lo pintes: eso lo debilita. Lávalo con agua y jabón suave, y déjalo secar a la sombra.|hammer:Huecos y pintura;soap:Agua y jabón suave|accion=martilla accion_bien=limpia
 resumen|Recuerda|Recuerda: el casco va siempre puesto y ajustado, se revisa cada día, y se cambia después de un golpe fuerte.|check mark button:Siempre puesto;link:Bien ajustado;magnifying glass tilted left:Revísalo cada día;calendar:Cámbialo tras un golpe|accion=senala
 # riesgos | Qué hacer si empieza un incendio en el trabajo | El humo llega antes que el fuego | oficina | corbata
 actua|Huele a quemado|Huele a quemado y aparece humo. Lo que hagas en este primer minuto lo cambia todo.||accion=asustado suceso=fuego actos=revisa,asustado
@@ -35,6 +42,7 @@ actua|Agáchate|Si hay humo, avanza agachado. El humo caliente sube, y el aire m
 mal_bien|¿Ascensor o escaleras?|Nunca uses el ascensor: puede quedarse detenido y llenarse de humo. Baja siempre por las escaleras.|elevator:Ascensor;stairway:Escaleras|accion=asustado accion_bien=camina
 explica|El extintor no es para todo|Úsalo solo si el fuego es pequeño, si sabes hacerlo y si tienes una salida a tu espalda. Si crece, sal de inmediato.|fire extinguisher:Fuego pequeño;emergency exit:Salida atrás|accion=explica actos=explica,corre
 actua|No te devuelvas|No regreses por el bolso ni por el computador. Las cosas se recuperan; tu vida, no.|handbag:Déjalo|accion=corre actos=niega,corazon
+explica|Antes de abrir una puerta|Tócala con el dorso de la mano. Si está caliente, no la abras: hay fuego del otro lado. Busca otra salida.|door:Tócala;fire:Si está caliente;emergency exit:Busca otra salida|accion=explica actos=manipula,niega
 resumen|Recuerda|Recuerda: activa la alarma, sal agachado si hay humo, usa las escaleras y ve al punto de encuentro.|bell:Activa la alarma;fog:Agáchate si hay humo;stairway:Usa las escaleras;assembly point:Punto de encuentro|accion=senala
 # salud | Pausas activas: cinco minutos que tu cuerpo agradece | Llevas horas sentado | oficina | corbata
 actua|¿Hace cuánto no te paras?|Llevas horas en la misma posición. Tu cuello, tu espalda y hasta tu corazón ya lo notan.|alarm clock:Horas quieto|accion=escribe suceso=estres
@@ -43,6 +51,7 @@ pasos|Cinco minutos bastan|Cada hora, levántate. Mueve cuello, hombros y muñec
 actua|Tu cuerpo lo agradece|No necesitas ropa deportiva ni un gimnasio. Solo levantarte y moverte un poco, varias veces al día.||accion=baila suceso=corazon
 mal_bien|La silla también cuenta|No te encorves sobre la pantalla. Apoya la espalda, pon los pies en el piso y la pantalla a la altura de los ojos.|backache:Encorvado;check mark button:Espalda apoyada|accion=duele accion_bien=estira
 actua|Hazlo fácil de recordar|Pon una alarma cada hora. Toma las llamadas de pie y ve a hablar con tu compañero, en vez de escribirle.|alarm clock:Una alarma|accion=camina actos=anota,telefono
+explica|Las manos también se cansan|Abre y cierra los dedos, gira las muñecas y suelta el ratón un momento. Así previenes dolores que tardan meses en quitarse.|computer mouse:Suelta el ratón;raised hand:Gira las muñecas|accion=explica actos=frota,estira
 resumen|Recuerda|Recuerda: levántate cada hora, muévete sin dolor, descansa la vista y cuida tu postura.|chair:Levántate cada hora;people hugging:Muévete sin dolor;eye:Descansa la vista;check mark button:Cuida tu postura|accion=senala
 # salud | Qué le hace el estrés a tu cuerpo | La alarma que no se apaga | oficina | corbata
 actua|Todo es para ya|Correos, llamadas, entregas. Tu cuerpo reacciona como si te persiguiera un tigre.|tiger face:Peligro|accion=asustado suceso=estres actos=telefono,asustado
@@ -52,6 +61,7 @@ pasos|Cómo bajarla|Respira lento durante un minuto. Muévete un poco cada día.
 actua|Pedir ayuda es valiente|Y si no te deja vivir tranquilo, busca ayuda profesional. Eso también es cuidarte.|stethoscope:Ayuda profesional|accion=telefono suceso=idea actos=telefono,corazon
 explica|Aprende a reconocerlo|Te irritas por todo, te duele la cabeza, duermes mal o no logras concentrarte. Son avisos, no debilidad.|enraged face:Irritado;headache:Dolor;zzz:Mal sueño|accion=explica actos=asustado,niega
 mal_bien|Una cosa a la vez|Querer hacerlo todo al tiempo te agota más. Escribe tus pendientes y empieza por uno solo.|envelope:Todo al tiempo;clipboard:Uno a la vez|accion=asustado accion_bien=anota
+actua|Prueba esto ahora|Toma aire por la nariz contando hasta cuatro. Suéltalo despacio contando hasta seis. Repítelo cinco veces.|wind face:Cuatro y seis|accion=respira actos=respira,respira
 resumen|Recuerda|Recuerda: el estrés es una alarma. Respira, muévete, duerme, habla de lo que sientes y pide ayuda si no baja.|wind face:Respira;running shoe:Muévete;zzz:Duerme;chats:Habla y pide ayuda|accion=senala
 # salud | Lavarse las manos bien: los veinte segundos que importan | Veinte segundos contra los gérmenes | hospital | -
 actua|No los ves, pero están|Tocaste una baranda, un teléfono y un billete. Tus manos ya no viajan solas.|mobile phone:Teléfono;dollar banknote:Billetes|accion=duda suceso=microbios actos=telefono,duda
@@ -60,6 +70,7 @@ dato|El tiempo sí importa|Frota al menos veinte segundos. Menos que eso, y much
 pasos|Los olvidados|Casi todos olvidan los pulgares, los espacios entre los dedos y debajo de las uñas.|raised fist:Pulgares;raised hand:Entre los dedos;wash hands:Debajo de las uñas|actos=frota,frota,frota
 explica|¿Cuándo es clave?|Antes de comer o cocinar. Después de ir al baño, de toser o de tocar superficies que usan muchas personas.|fork and knife:Antes de comer;toilet:Después del baño;door:Superficies|accion=explica actos=explica,frota
 mal_bien|El final también cuenta|No te seques en la ropa. Usa una toalla limpia, porque las manos húmedas pasan gérmenes más fácil.|t shirt:En la ropa;roll of paper:Toalla limpia|accion=niega accion_bien=frota
+explica|¿Y el gel?|El gel con alcohol sirve si no tienes agua cerca y tus manos no están sucias. Si se ven sucias o con grasa, necesitas jabón.|lotion bottle:Gel con alcohol;soap:Jabón|accion=explica actos=frota,niega
 resumen|Recuerda|Recuerda: usa agua y jabón, frota veinte segundos, no olvides pulgares y uñas, y sécate bien.|soap:Agua y jabón;stopwatch:Veinte segundos;raised fist:Pulgares y uñas;roll of paper:Sécate bien|accion=senala
 # salud | Señales de un derrame cerebral que debes reconocer | Tres señales que salvan una vida | casa | -
 actua|Algo no está bien|Estás hablando con alguien y, de pronto, algo en su cara no está bien. Cada minuto cuenta.|alarm clock:Cada minuto|accion=asustado suceso=alerta actos=conversa,asustado
@@ -68,6 +79,7 @@ actua|Una sola señal basta|Si ves una sola de esas señales, llama a emergencia
 explica|Anota la hora|Mira el reloj y anota a qué hora empezó. Los médicos lo necesitan, porque el tratamiento depende del tiempo.|alarm clock:Hora de inicio;hospital:Hospital|accion=senala_arriba actos=anota,conversa
 explica|Qué está pasando|Una parte del cerebro se quedó sin sangre, porque una arteria se tapó o se rompió. Sin sangre, esa zona empieza a dañarse.|brain:Cerebro;drop of blood:Sin sangre;alarm clock:Cada minuto|accion=explica actos=explica,asustado
 mal_bien|Mientras llega la ayuda|No le des comida, bebida ni pastillas. Acuéstalo de lado si está mareado, acompáñalo y mantén la calma.|pill:Darle algo;people hugging:Acompañarlo|accion=niega accion_bien=respira
+explica|Cómo bajar el riesgo|La presión alta es la causa número uno. Mídetela, come con menos sal, no fumes y muévete todos los días.|red heart:Mide tu presión;salt:Menos sal;running shoe:Muévete|accion=explica actos=corazon,niega
 resumen|Recuerda|Recuerda: cara caída, brazo sin fuerza o habla enredada. Con una sola señal, llama a emergencias y anota la hora.|slightly smiling face:Cara caída;raised hand:Brazo sin fuerza;speaking head:Habla enredada;telephone:Llama y anota la hora|accion=senala
 # empresa | Qué es el flujo de caja y por qué quiebra negocios rentables | Vendía mucho y quebró | oficina | corbata
 actua|El mejor mes de ventas|Fue su mejor mes de ventas. Y aun así, no tenía con qué pagar la nómina.|chart increasing:Ventas|accion=celebra suceso=dinero actos=celebra,niega
@@ -77,6 +89,7 @@ pasos|Cómo protegerte|Anota cuándo entra y cuándo sale cada pago. Cobra antes
 actua|Míralo cada semana|Revisa tu caja cada semana. Así ves venir el problema cuando todavía puedes resolverlo.||accion=senala_arriba suceso=crecimiento actos=revisa,celebra
 explica|Un ejemplo sencillo|Vendes diez millones, pero te pagan en tres meses. Este mes debes ocho. En el papel ganas dos; en la caja te faltan ocho.|receipt:Debes ocho;calendar:Cobras en tres meses;money bag:Caja vacía|accion=explica actos=cuenta_dinero,niega,duda
 mal_bien|No mezcles bolsillos|No pagues los gastos de la casa con la plata del negocio. Ponte un sueldo y separa las cuentas.|money with wings:Todo mezclado;bank:Cuentas separadas|accion=cuenta_dinero accion_bien=anota
+actua|Aprende a cobrar|Manda la factura el mismo día. Recuérdale al cliente antes del vencimiento, y ofrécele un descuento si paga de una vez.|receipt:Factura hoy|accion=telefono actos=anota,telefono
 resumen|Recuerda|Recuerda: vender no es cobrar. Anota fechas, cobra antes, separa tus cuentas y guarda una reserva.|calendar:Anota las fechas;handshake:Cobra antes;bank:Separa las cuentas;money bag:Guarda una reserva|accion=senala
 # empresa | La matriz de Eisenhower: urgente no es lo mismo que importante | Ocupado no es productivo | oficina | corbata
 actua|Todo el día corriendo|Corriste todo el día, y lo importante sigue sin hacerse. ¿Te suena?||accion=corre suceso=estres
@@ -85,6 +98,7 @@ pasos|Cuatro decisiones|Urgente e importante, hazlo ahora. Importante sin afán,
 actua|El secreto|El crecimiento está en lo importante que no tiene afán. Resérvale una hora fija en tu día.|alarm clock:Una hora fija|accion=piensa suceso=idea actos=piensa,anota
 explica|Pruébalo con tu día|Un cliente sin servicio es urgente e importante. Planear el mes es importante. Muchas llamadas solo son urgentes. Y mirar redes, ninguna.|telephone:Urgente;calendar:Importante;mobile phone:Ninguna|accion=explica actos=telefono,anota,escucha,niega
 mal_bien|Si todo es urgente|Si todo es prioridad, nada lo es. Elige tres tareas al día y termínalas antes de abrir otras.|fire:Todo urgente;clipboard:Solo tres tareas|accion=corre accion_bien=anota
+actua|Hazla en una hoja|Dibuja una cruz en un papel y reparte tus tareas en los cuatro cuadros. En dos minutos ves dónde se te va el día.|memo:Una cruz, cuatro cuadros|accion=anota actos=anota,revisa
 resumen|Recuerda|Recuerda: haz lo urgente e importante, agenda lo importante, delega lo que puedas y elimina lo demás.|fire:Haz;calendar:Agenda;handshake:Delega;wastebasket:Elimina|accion=senala
 # empresa | Correos falsos: cómo roban a las empresas con un solo clic | Un clic que cuesta millones | oficina | corbata
 actua|Un correo del jefe|Te escribe el jefe: paga esto ya, es urgente. Pero no es tu jefe.|envelope:Urgente|accion=escribe suceso=alerta
@@ -93,6 +107,7 @@ mal_bien|Antes de pagar|No confíes en el nombre que aparece. Revisa la direcci�
 pasos|Si ya hiciste clic|No lo escondas. Avisa de inmediato, cambia tus claves y desconecta el equipo de la red.|loudspeaker:Avisa ya;key:Cambia tus claves;wireless:Desconecta el equipo|actos=pide_ayuda,manipula,manipula
 explica|Mira bien los detalles|Una letra cambiada en la dirección, un archivo que no esperabas o una cuenta de pago nueva. Cualquiera de esas es una alerta.|magnifying glass tilted left:Letra cambiada;paperclip:Archivo raro;bank:Cuenta nueva|accion=explica actos=revisa,niega
 actua|Regla de oro|Todo cambio de cuenta se confirma llamando al número que ya tenías, nunca al que viene en el correo.|telephone:Número conocido|accion=telefono actos=telefono
+explica|Ponle doble llave|Activa la verificación en dos pasos. Aunque te roben la clave, no podrán entrar sin el código que llega a tu celular.|key:Tu clave;mobile phone:El código;shield:Doble llave|accion=explica actos=manipula,celebra
 resumen|Recuerda|Recuerda: desconfía de la prisa, revisa la dirección completa, confirma por teléfono y avisa si hiciste clic.|alarm clock:Desconfía de la prisa;envelope:Revisa la dirección;telephone:Confirma llamando;loudspeaker:Avisa de inmediato|accion=senala
 # empresa | Un cliente molesto es una segunda oportunidad | El cliente que sí te lo dijo | oficina | corbata
 actua|Llegó furioso|Un cliente llega furioso. Y aunque no lo parezca, te está haciendo un favor.|enraged face:Molesto|accion=asustado suceso=estres actos=asustado,conversa
@@ -101,12 +116,18 @@ dialogo|Así se hace|||A:Entiendo. Su pedido llegó tarde y eso le causó un pro
 pasos|Cuatro pasos|Escucha sin interrumpir. Repite lo que entendiste. Ofrece una solución con fecha. Y haz seguimiento.|ear:Escucha;chats:Repite;handshake:Soluciona;telephone:Haz seguimiento|actos=escucha,conversa,anota,telefono
 mal_bien|Cuida las palabras|No digas «eso no es mi culpa» ni «así es la política». Di «entiendo» y «esto es lo que voy a hacer».|cross mark:No es mi culpa;check mark button:Esto voy a hacer|accion=brazos_cruzados accion_bien=conversa
 explica|Saca provecho del reclamo|Anota cada queja y busca las que se repiten. Ahí está lo que de verdad hay que arreglar.|clipboard:Anótala;magnifying glass tilted left:Busca lo repetido;wrench:Arréglalo|accion=explica actos=anota,manipula
+actua|Baja el tono|Cuando él suba la voz, tú baja la tuya y habla más lento. La calma también se contagia.|wind face:Calma|accion=respira actos=respira,conversa
 resumen|Recuerda|Recuerda: escucha sin interrumpir, discúlpate, da una solución con fecha y vuelve a llamar.|ear:Escucha;people hugging:Discúlpate;calendar:Solución con fecha;telephone:Vuelve a llamar|accion=senala
 # educacion | Por qué olvidas lo que estudias y cómo evitarlo | Estudiaste y se te borró | escuela | -
 actua|Anoche te lo sabías|Anoche te lo sabías todo. Hoy, frente al examen, la mente en blanco.|memo:Examen;red question mark:En blanco|accion=asustado actos=lee,asustado
 explica|Tu cerebro hace limpieza|El cerebro borra rápido lo que no vuelve a usar. No es mala memoria: es ahorro de energía.|brain:Cerebro;wastebasket:Lo que no usa|accion=explica actos=limpia,explica
 mal_bien|Cambia el método|Estudiar todo en una noche se borra pronto. Repasar un poco en días distintos dura mucho más.|hot beverage:Todo en una noche;calendar:Un poco cada día|accion=triste accion_bien=celebra
 pasos|Pruébalo hoy|Cierra el libro e intenta recordar. Explícalo con tus palabras. Y duerme bien esa noche.|closed book:Recuerda sin mirar;speaking head:Explícalo;zzz:Duerme bien|actos=piensa,conversa,bosteza
+explica|La regla de los repasos|Repasa al día siguiente, luego a los tres días, después a la semana y al mes. Cada repaso hace que el recuerdo dure más.|calendar:Mañana;calendar:En tres días;calendar:En una semana|accion=explica actos=anota,celebra
+mal_bien|Subrayar no es aprender|Subrayar y releer dan la sensación de saber. Hacerte preguntas y contestarlas sin mirar es lo que de verdad enseña.|crayon:Solo subrayar;red question mark:Hacerte preguntas|accion=lee accion_bien=piensa
+actua|Una cosa a la vez|Con el celular al lado, tu cerebro salta y guarda mal. Estudia veinticinco minutos sin pantallas y descansa cinco.|mobile phone off:Sin celular;stopwatch:Veinticinco minutos|accion=lee actos=niega,lee,estira
+actua|Enséñaselo a alguien|Si puedes explicárselo a un niño con palabras sencillas, lo entendiste. Donde te enredes, ahí te falta repasar.|speaking head:Explícalo fácil|accion=conversa actos=conversa,duda
+resumen|Recuerda|Recuerda: repasa en días distintos, pregúntate sin mirar, estudia sin celular, explícalo y duerme bien.|calendar:Repasa en varios días;red question mark:Pregúntate;mobile phone off:Sin celular;zzz:Duerme bien|accion=senala
 # educacion | El interés compuesto explicado con una bola de nieve | La bola de nieve del dinero | casa | -
 actua|Una bola pequeñita|Una bola de nieve pequeña baja por la montaña. Mientras más rueda, más nieve recoge.|snow capped mountain:Montaña;snowflake:Nieve|accion=senala suceso=idea actos=senala,explica
 explica|Con el dinero pasa igual|Ganas intereses por tu dinero. Luego ganas intereses también sobre esos intereses. Y así, cada año crece más rápido.|coin:Dinero;money bag:Intereses;chart increasing:Crece más|accion=explica actos=cuenta_dinero,cuenta_dinero,celebra
@@ -114,12 +135,18 @@ actua|El ingrediente es el tiempo|Al principio parece que no pasa nada. Con los 
 compara|También puede ir en contra|Si ahorras, la bola trabaja para ti. Si debes, la misma bola crece en tu contra.|money bag:Ahorro;credit card:Deuda|actos=celebra,duele
 explica|La regla del setenta y dos|Divide setenta y dos entre el interés anual. Al ocho por ciento, tu dinero se duplica más o menos en nueve años.|coin:Hoy;calendar:Nueve años;money bag:El doble|accion=explica actos=anota,celebra
 mal_bien|Empezar poco, pero ya|No esperes a tener mucho. Una cantidad pequeña cada mes, durante años, le gana a una grande que nunca llega.|hourglass not done:Esperar a tener más;coin:Poco cada mes|accion=piensa accion_bien=cuenta_dinero
+explica|Un ejemplo con números|Guardas cien mil al diez por ciento anual. En un año ganas diez mil. En el segundo ganas once mil, porque los intereses también trabajaron.|coin:Cien mil;money bag:Más intereses;chart increasing:Crece solo|accion=explica actos=cuenta_dinero,celebra
 resumen|Recuerda|Recuerda: los intereses también ganan intereses, el tiempo hace casi todo el trabajo, y con las deudas pasa al revés.|chart increasing:Interés sobre interés;hourglass not done:El tiempo trabaja;credit card:Cuidado con las deudas|accion=senala
 # educacion | Cómo funciona una vacuna dentro de tu cuerpo | El entrenamiento de tus defensas | hospital | -
 actua|Un enemigo desconocido|Entra un microbio que tu cuerpo nunca ha visto. Tus defensas tardan días en saber cómo atacarlo.|shield:Defensas|accion=asustado suceso=microbios actos=asustado,duda
 explica|La vacuna es una pista|La vacuna les muestra a tus defensas una pista de ese microbio, sin causarte la enfermedad.|syringe:Vacuna;microbe:Pista;shield:Defensas|accion=explica actos=revisa
 pasos|El entrenamiento|Tu cuerpo reconoce la pista. Fabrica anticuerpos. Y guarda células de memoria.|magnifying glass tilted left:Reconoce;shield:Fabrica anticuerpos;brain:Guarda memoria|actos=revisa,manipula,piensa
 actua|Cuando llega el de verdad|Si un día llega el microbio real, tu cuerpo ya lo conoce y responde mucho más rápido.||accion=celebra suceso=corazon actos=celebra
+explica|Por qué duele el brazo|El dolor, el cansancio o una fiebre suave suelen ser señal de que tus defensas están trabajando. Casi siempre pasan en uno o dos días.|thermometer:Fiebre suave;zzz:Cansancio;shield:Defensas activas|accion=explica actos=duele,celebra
+actua|¿Y los refuerzos?|Con el tiempo, la memoria de algunas defensas se debilita. El refuerzo es como repasar antes del examen.|calendar:Refuerzo|accion=piensa suceso=idea actos=piensa,lee
+mal_bien|No solo te cuida a ti|Cuando pocos se vacunan, el microbio pasa fácil de uno a otro. Cuando muchos lo hacen, le cuesta llegar a los bebés y a los enfermos.|microbe:Pasa fácil;shield:Le cuesta pasar|accion=asustado accion_bien=corazon
+actua|Pregunta con confianza|Si tienes alergias graves, estás embarazada o tomas un tratamiento, pregúntale al médico cuáles te tocan y cuándo.|stethoscope:Tu médico|accion=conversa actos=conversa
+resumen|Recuerda|Recuerda: la vacuna es una pista, tu cuerpo aprende, guarda memoria, y los refuerzos la mantienen despierta.|syringe:Es una pista;brain:Guarda memoria;calendar:Ponte los refuerzos;stethoscope:Pregunta tus dudas|accion=senala
 # vida | Qué hacer si te quemas en la cocina | Lo que nunca debes ponerle a una quemadura | cocina | -
 actua|Un descuido y listo|La olla se mueve, el agua hirviendo salta y sientes el ardor. Lo que hagas en los próximos minutos importa mucho.||accion=asustado suceso=salpica actos=asustado,duele
 explica|La piel se sigue quemando|Aunque ya te quitaste de ahí, el calor sigue avanzando por dentro de la piel. Por eso lo primero es enfriar.|fire:Calor;raised hand:Piel;droplet:Enfriar|accion=explica actos=duele,explica
@@ -127,6 +154,7 @@ dato|Agua, y con calma|Pon la quemadura bajo agua fresca, no helada, durante vei
 mal_bien|Nada de remedios caseros|No le pongas hielo, crema dental ni mantequilla. Lastiman más y guardan el calor. Cúbrela con un paño limpio.|ice:Hielo o crema;roll of paper:Paño limpio|accion=niega accion_bien=frota
 pasos|Después de enfriar|Quítate anillos y pulseras antes de que se hinche. No revientes las ampollas. Y cubre sin apretar.|ring:Quita anillos;no entry:No las revientes;adhesive bandage:Cubre sin apretar|actos=manipula,niega,manipula
 actua|¿Cuándo ir al médico?|Si es grande, si es en la cara, las manos o los genitales, o si es de un niño pequeño, busca atención de inmediato.|hospital:Urgencias|accion=telefono actos=telefono
+actua|Mejor que no pase|Voltea los mangos de las ollas hacia adentro, usa los fogones de atrás y mantén a los niños lejos de la estufa.|cooking:Mangos hacia adentro|accion=manipula actos=manipula
 resumen|Recuerda|Recuerda: agua fresca veinte minutos, nada de remedios caseros, no revientes ampollas y pide ayuda si es grande.|droplet:Agua veinte minutos;no entry:Sin remedios caseros;adhesive bandage:Cubre sin apretar;hospital:Pide ayuda|accion=senala
 # vida | Monóxido de carbono: el gas que no se ve ni se huele | El gas que te duerme | casa | -
 actua|Solo parecía cansancio|Te duele la cabeza, te mareas y te da sueño. Piensas que es cansancio, pero puede ser el aire de tu casa.||accion=bosteza suceso=gas actos=duele,bosteza
@@ -143,6 +171,7 @@ pasos|Diez minutos por semana|Vacía y lava los recipientes con agua. Tapa bien 
 explica|Cómo se siente|Fiebre alta, dolor detrás de los ojos, dolor en los huesos y mucho cansancio. A veces salen manchas en la piel.|thermometer:Fiebre alta;eye:Dolor en los ojos;bone:Dolor de huesos|accion=explica actos=suda,duele,bosteza
 mal_bien|No te automediques|No tomes aspirina ni ibuprofeno, porque pueden causar sangrado. Toma líquidos y ve al médico.|pill:Aspirina o ibuprofeno;stethoscope:Líquidos y médico|accion=niega accion_bien=bebe
 actua|Señales de alarma|Dolor fuerte de barriga, vómito que no para, sangrado o mucho desmayo. Con cualquiera de esas, ve a urgencias ya.|ambulance:Urgencias|accion=duele suceso=alerta actos=duele,telefono
+actua|Protégete de la picada|Usa repelente, pon toldillo para dormir y mallas en las ventanas. Este mosquito pica sobre todo de día.|lotion bottle:Repelente;bed:Toldillo|accion=frota actos=frota,senala
 resumen|Recuerda|Recuerda: sin agua quieta no hay mosquito. Lava, tapa, bota, y ante la fiebre no te automediques.|bucket:Lava;jar:Tapa;wastebasket:Bota;stethoscope:Ve al médico|accion=senala
 # vida | El celular al volante: cinco segundos a ciegas | Manejaste a ciegas | calle | -
 actua|Solo un mensaje|Suena el celular. Solo vas a mirar un segundo. Pero nadie mira un segundo.|mobile phone:Un mensaje|accion=telefono suceso=trafico actos=telefono
@@ -151,6 +180,7 @@ explica|Tu cerebro no puede con dos|No haces dos cosas a la vez: saltas de una a
 mal_bien|Hablar tampoco es gratis|El manos libres también distrae, porque tu mente está en la conversación. Si es importante, para en un lugar seguro.|speaking head:Hablar manejando;parking garage:Parar y llamar|accion=telefono accion_bien=telefono
 pasos|Antes de arrancar|Pon el celular en silencio. Programa la ruta. Y guárdalo donde no lo alcances.|mobile phone off:En silencio;world map:Programa la ruta;backpack:Guárdalo lejos|actos=manipula,revisa,manipula
 actua|También si vas a pie|Cruzar mirando la pantalla es igual de peligroso. Guarda el celular, mira a los dos lados y cruza.|traffic light:Mira y cruza|accion=camina suceso=trafico actos=niega,camina
+explica|Y si ya vas manejando|Pídele a tu acompañante que conteste por ti. Y si llamas a alguien que va manejando, cuelga rápido: tú también lo distraes.|people hugging:Tu acompañante;telephone receiver:Cuelga rápido|accion=explica actos=conversa,telefono
 resumen|Recuerda|Recuerda: silencio antes de arrancar, ruta lista, celular lejos, y si es urgente, te detienes.|mobile phone off:En silencio;world map:Ruta lista;backpack:Celular lejos;stop sign:Detente si es urgente|accion=senala
 # vida | El cinturón de seguridad: qué pasa en un choque | Tu cuerpo no frena | calle | -
 actua|El carro frena, tú no|En un choque, el carro se detiene de golpe. Pero tu cuerpo sigue a la misma velocidad hasta que algo lo frena.|automobile:Se detiene|accion=asustado suceso=trafico actos=asustado
@@ -159,6 +189,7 @@ explica|Qué hace el cinturón|Te detiene poco a poco y reparte la fuerza sobre 
 mal_bien|Atrás también|Ir atrás no te salva. Sin cinturón sales disparado y puedes lastimar a quien va adelante.|no entry:Atrás sin cinturón;check mark button:Todos abrochados|accion=asustado accion_bien=celebra
 pasos|Bien puesto|La cinta de abajo va sobre la cadera, no sobre la barriga. La de arriba cruza el pecho, no el cuello. Y sin torceduras.|check mark button:Sobre la cadera;check mark button:Cruza el pecho;link:Sin torceduras|actos=manipula,manipula,revisa
 actua|Los niños van distinto|Un niño pequeño necesita una silla adecuada para su peso y su estatura. Tus brazos no alcanzan a sostenerlo en un choque.|baby:Silla para su tamaño|accion=corazon actos=explica,niega
+actua|La bolsa de aire no basta|La bolsa de aire está hecha para trabajar junto con el cinturón. Sin él, te puede golpear en vez de protegerte.|shield:Trabajan juntos|accion=explica actos=explica,niega
 resumen|Recuerda|Recuerda: todos abrochados, adelante y atrás, bien puesto, y los niños en su silla. Hasta en viajes cortos.|automobile:Adelante y atrás;link:Bien puesto;baby:Niños en su silla;motorway:También en viajes cortos|accion=senala
 # vida | El sol y tu piel: el daño que se suma | Tu piel lleva la cuenta | piscina | -
 actua|Un día perfecto|Un día de sol, agua y descanso. En la noche, la piel te arde. Y esa quemadura queda en la cuenta.||accion=suda suceso=sol actos=celebra,duele
@@ -167,6 +198,7 @@ mal_bien|Nublado también quema|Los rayos atraviesan las nubes y rebotan en el a
 pasos|El protector, bien usado|Usa factor treinta o más. Aplícalo media hora antes de salir. Y repítelo cada dos horas o después del agua.|lotion bottle:Factor treinta o más;stopwatch:Media hora antes;clockwise vertical arrows:Cada dos horas|actos=frota,anota,frota
 actua|La mejor protección|Entre las diez y las cuatro, busca la sombra. Sombrero, gafas y manga larga protegen más que cualquier crema.|woman s hat:Sombrero;sunglasses:Gafas|accion=camina actos=suda,celebra
 explica|Vigila tus lunares|Si un lunar cambia de tamaño, forma o color, pica o sangra, muéstraselo a un médico. A tiempo, casi siempre se puede tratar.|magnifying glass tilted left:Míralos;stethoscope:Al médico|accion=explica actos=revisa,telefono
+actua|Si ya te quemaste|Sal del sol, refresca la piel con agua y toma bastante líquido. Con ampollas grandes, fiebre o mareo, ve al médico.|droplet:Refresca la piel|accion=bebe actos=bebe,telefono
 resumen|Recuerda|Recuerda: sombra al mediodía, ropa y sombrero, protector cada dos horas, y ojo con los lunares que cambian.|umbrella on ground:Sombra;woman s hat:Ropa y sombrero;lotion bottle:Protector;magnifying glass tilted left:Revisa lunares|accion=senala
 # vida | Piscina con niños: el peligro es silencioso | Nadie escuchó nada | piscina | -
 actua|No es como en las películas|Creemos que alguien en apuros grita y salpica. En la vida real casi siempre es silencioso, y pasa en muy poco tiempo.||accion=asustado actos=niega,asustado
@@ -183,6 +215,7 @@ pasos|Aléjate de esto|Sal del agua de inmediato. Aléjate de postes, cercas y c
 explica|Dentro de la casa|No te bañes ni laves platos, y no uses aparatos conectados. El rayo puede entrar por las tuberías y los cables.|shower:Tuberías;electric plug:Cables|accion=explica actos=niega,explica
 dato|No salgas tan rápido|Espera treinta minutos después del último trueno. Muchos accidentes pasan cuando parece que ya se acabó.|cloud with lightning:Desde el último trueno|cifra=30_minutos accion=anota
 actua|Si alcanza a alguien|Puedes tocarlo, no queda con electricidad. Llama a emergencias y empieza la reanimación si no respira.|telephone:Emergencias|accion=telefono actos=niega,telefono
+explica|¿Qué tan lejos está?|Cuenta los segundos entre el rayo y el trueno, y divide entre tres. Eso te da los kilómetros, más o menos. Si son menos de diez, ya estás en peligro.|high voltage:Rayo;stopwatch:Cuenta;ear:Trueno|accion=explica actos=anota,escucha,asustado
 resumen|Recuerda|Recuerda: si truena, entra. Nunca bajo un árbol, lejos del agua y el metal, y espera treinta minutos.|house:Entra;deciduous tree:Nunca bajo un árbol;water wave:Lejos del agua;stopwatch:Espera treinta minutos|accion=senala
 # vida | Intoxicación por alimentos: el error de las dos horas | Olía bien y te enfermó | cocina | -
 actua|Olía bien|La comida quedó afuera toda la tarde. Olía bien, sabía bien. Y en la noche empezó el dolor.||accion=duele suceso=microbios actos=celebra,duele
@@ -191,6 +224,7 @@ dato|La regla|No dejes la comida fuera de la nevera más de dos horas. Si hace m
 mal_bien|La tabla también cuenta|No cortes la ensalada donde cortaste el pollo crudo. Usa una tabla para cada cosa, o lávala bien con jabón.|poultry leg:La misma tabla;soap:Separar y lavar|accion=manipula accion_bien=limpia
 pasos|En tu cocina|Lávate las manos antes de cocinar. Cocina bien el pollo y la carne. Y recalienta hasta que salga vapor.|wash hands:Manos limpias;cooking:Cocina bien;hot beverage:Recalienta bien|actos=frota,manipula,manipula
 actua|Si ya te enfermaste|Toma suero oral a sorbos. Ve al médico si hay sangre, fiebre alta, si no retienes líquidos o si es un niño o un adulto mayor.|plastic bottle:Suero oral;stethoscope:Médico|accion=bebe actos=bebe,telefono
+explica|Descongela en la nevera|No descongeles la carne sobre el mesón: por fuera se calienta mientras por dentro sigue helada. Pásala a la nevera la noche anterior.|meat on bone:Carne;snowflake:En la nevera|accion=explica actos=niega,manipula
 resumen|Recuerda|Recuerda: dos horas afuera como máximo, crudo separado de lo cocido, manos limpias y todo bien cocinado.|stopwatch:Máximo dos horas;poultry leg:Crudo aparte;wash hands:Manos limpias;cooking:Bien cocinado|accion=senala
 # vida | Antibióticos: por qué no sirven para la gripa | La pastilla que no era | casa | -
 actua|La pastilla que sobró|Tienes gripa y te acuerdas del antibiótico que sobró la otra vez. Espera: te puede salir caro.|pill:El que sobró|accion=piensa actos=piensa,niega
@@ -199,6 +233,7 @@ actua|Lo que sí logra|Cada vez que lo usas mal, las bacterias más fuertes sobr
 explica|Y un día lo necesitas|Cuando tengas una infección seria, puede que ese antibiótico ya no funcione. Eso se llama resistencia, y mata a muchas personas cada año.|shield:Bacterias resistentes;hospital:Infección seria|accion=explica actos=asustado,niega
 mal_bien|Úsalo bien|No lo compartas ni guardes sobras. Tómalo solo si un médico te lo formula, y como te lo indicó.|people hugging:Compartir o guardar;stethoscope:Con fórmula médica|accion=niega accion_bien=celebra
 pasos|Para la gripa|Descansa. Toma bastante líquido. Y consulta si te falta el aire o la fiebre no baja en tres días.|bed:Descansa;glass of milk:Toma líquidos;stethoscope:Consulta|actos=bosteza,bebe,telefono
+actua|Cuando sí te lo formulan|Respeta la dosis, la hora y los días que te indicaron. Si algo te cae mal o te salen ronchas, llama a tu médico antes de seguir.|alarm clock:Misma hora|accion=anota actos=anota,telefono
 resumen|Recuerda|Recuerda: contra los virus no sirven, no los compartas, no guardes sobras, y tómalos solo con fórmula.|microbe:No para virus;no entry:No los compartas;wastebasket:No guardes sobras;stethoscope:Solo con fórmula|accion=senala
 # vida | Señales de un infarto: no esperes a que se pase | Pensó que era gastritis | casa | -
 actua|Seguro fue la comida|Siente una presión en el pecho y piensa que fue la comida. Espera una hora. Esa hora era la más importante.|alarm clock:El tiempo|accion=duele suceso=corazon actos=duele,niega
@@ -207,6 +242,7 @@ pasos|Las señales|Presión o dolor en el pecho que no pasa. Dolor que va al bra
 explica|A veces no duele tanto|En mujeres, adultos mayores y personas con diabetes puede sentirse como cansancio extraño, náuseas o falta de aire.|exhausted face:Cansancio;stomach:Náuseas;lungs:Falta de aire|accion=explica actos=bosteza,respira
 mal_bien|Qué hacer|No manejes ni esperes a ver si se pasa. Llama a emergencias, siéntate y afloja la ropa.|automobile:Manejar o esperar;telephone:Llamar y sentarse|accion=camina accion_bien=telefono
 actua|Lo que lo previene|No fumar, moverte, comer con menos sal y controlar la presión, el azúcar y el colesterol. Eso sí está en tus manos.|running shoe:Muévete;no smoking:No fumes|accion=baila actos=niega,celebra
+actua|Habla de esto en casa|Cuéntales a los tuyos cuáles son las señales y deja el número de emergencias pegado en la nevera.|telephone:Número a la vista|accion=conversa actos=conversa
 resumen|Recuerda|Recuerda: presión en el pecho, dolor que se riega, sudor frío o falta de aire. No esperes: llama.|red heart:Presión en el pecho;backache:Dolor que se riega;droplet:Sudor frío;telephone:Llama ya|accion=senala
 # vida | Mezclar productos de limpieza puede intoxicarte | Más limpio no es mezclar | bano | -
 actua|Para que limpie más|Echas blanqueador, y para que limpie más, le agregas otro producto. De pronto te arden los ojos y no puedes respirar.||accion=limpia suceso=gas actos=limpia,asustado
@@ -215,6 +251,7 @@ mal_bien|La regla es simple|No mezcles el blanqueador con nada más que agua. Un
 pasos|Si ya lo hiciste|Sal de ahí y respira aire fresco. Abre puertas y ventanas si puedes hacerlo sin volver a respirarlo. Y llama a emergencias si te cuesta respirar.|emergency exit:Sal de ahí;window:Ventila;telephone:Pide ayuda|actos=corre,respira,telefono
 explica|Guárdalos bien|Déjalos en su envase original, con etiqueta y lejos de los niños. Nunca en botellas de bebida: alguien puede confundirse.|label:Con etiqueta;locked:Lejos de los niños;plastic bottle:Nunca en botellas|accion=explica actos=manipula,niega
 actua|Limpia con aire|Abre la ventana antes de empezar y usa guantes. Limpiar bien no necesita un olor fuerte.|window:Ventana abierta|accion=limpia accesorios=guantes actos=limpia
+actua|Lee la etiqueta|La etiqueta te dice cuánto usar y con qué no mezclarlo. Más cantidad no limpia mejor, solo es más peligrosa.|label:Léela primero|accion=lee actos=lee,niega
 resumen|Recuerda|Recuerda: blanqueador solo con agua, un producto a la vez, ventana abierta y cada cosa en su envase.|droplet:Solo con agua;cross mark:No mezcles;window:Ventana abierta;label:En su envase|accion=senala
 # vida | Caídas en casa: cómo proteger a los adultos mayores | El tapete de la abuela | bano | -
 actua|Un tapete suelto|Se levantó de noche, a oscuras, y pisó un tapete suelto. Para un adulto mayor, una caída puede cambiarlo todo.||accion=resbala suceso=derrame
@@ -223,6 +260,7 @@ pasos|Empieza por el baño|Pon barras para agarrarse. Usa un tapete antideslizan
 mal_bien|Despeja el camino|Quita cables, tapetes sueltos y cosas en el piso. Deja una luz encendida entre la cama y el baño.|electric plug:Cables y tapetes;light bulb:Camino con luz|accion=resbala accion_bien=camina
 explica|También cuenta esto|Revisar la vista cada año, usar zapatos cerrados y preguntarle al médico si algún medicamento marea.|glasses:Revisa la vista;running shoe:Zapatos cerrados;pill:Pregunta si marea|accion=explica actos=revisa,conversa
 actua|Moverse protege|Caminar y hacer ejercicios de equilibrio y fuerza es de lo que más evita las caídas. Nunca es tarde para empezar.||accion=estira suceso=corazon actos=camina,estira
+actua|Si se cae, no lo levantes de una|Pregúntale qué le duele. Si se golpeó la cabeza o no puede moverse, no lo muevas: abrígalo y llama a emergencias.|telephone:Emergencias|accion=conversa actos=conversa,telefono
 resumen|Recuerda|Recuerda: barras en el baño, pisos despejados, luz de noche y ejercicio de equilibrio.|link:Barras en el baño;broom:Pisos despejados;light bulb:Luz de noche;running shoe:Ejercicio|accion=senala
 # vida | Cigarrillo y vapeo: qué pasa cuando lo dejas | Veinte minutos después del último | calle | -
 actua|Solo uno más|Solo uno más, y mañana lo dejo. ¿Sabes qué pasa en tu cuerpo apenas veinte minutos después del último?|cigarette:El último|accion=piensa suceso=gas actos=piensa,duda
@@ -231,4 +269,5 @@ mal_bien|El vapor no es agua|El vapeo casi siempre trae nicotina y otras sustanc
 pasos|Tu cuerpo responde|A los veinte minutos baja el ritmo del corazón. En pocos meses, respiras mejor. Y al año, baja mucho el riesgo de infarto.|red heart:Veinte minutos;lungs:Pocos meses;calendar:Un año|actos=corazon,respira,celebra
 actua|Cuando lleguen las ganas|Las ganas fuertes duran pocos minutos. Toma agua, camina o llama a alguien. Ya van a pasar.|stopwatch:Pocos minutos|accion=camina actos=respira,bebe,telefono
 explica|No lo hagas solo|Con apoyo médico tienes muchas más posibilidades de lograrlo. Y si recaes, no fracasaste: se intenta otra vez.|stethoscope:Apoyo médico;people hugging:Tu gente|accion=conversa actos=conversa,celebra
+actua|Prepara el día|Escoge una fecha, cuéntasela a tu familia y bota cigarrillos, encendedores y ceniceros. Empezar con la casa limpia ayuda.|calendar:Tu fecha|accion=anota actos=anota,limpia
 resumen|Recuerda|Recuerda: es una adicción, no falta de voluntad. Las ganas pasan, el cuerpo se recupera y pedir ayuda funciona.|brain:Es una adicción;stopwatch:Las ganas pasan;lungs:Te recuperas;stethoscope:Pide ayuda|accion=senala

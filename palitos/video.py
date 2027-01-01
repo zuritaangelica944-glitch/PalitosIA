@@ -13,7 +13,7 @@ from .estado import avisar
 from .escenas import TIPOS, limpio, trocear
 
 FPS = 60
-MINIMO = 60  # segundos
+MINIMO = 72  # segundos; ningún video sale por debajo de 60
 CORTE = .5  # duración de la transición
 TAM = {"horizontal": (1920, 1080), "vertical": (1080, 1920)}
 
@@ -34,6 +34,8 @@ def locutar(guion, tmp, carpeta_voces, prueba):
     motor = voz.elegir_motor(prueba)
     try:
         return _locutar(guion, tmp, carpeta_voces)
+    except Corto:
+        raise
     except Exception as e:
         if motor in ("prueba", "piper"):
             raise
@@ -46,43 +48,54 @@ def locutar(guion, tmp, carpeta_voces, prueba):
 
 
 def _locutar(guion, tmp, carpeta_voces):
-    plan, pistas, T = [], [], 0.0
-    n = 0
+    # 1. grabar todas las frases
+    escenas, n = [], 0
     total = sum(len(frases_de(d.get("narracion", ""))) + len(d.get("dialogo") or []) for d in guion["escenas"]) or 1
     for d in guion["escenas"]:
+        lineas = [("N", x) for x in frases_de(d.get("narracion", ""))]
         if d["tipo"] == "dialogo" and d.get("dialogo"):
-            lineas = [("N", x) for x in frases_de(d.get("narracion", ""))]
             lineas += [(l["quien"], l["texto"]) for l in d["dialogo"]]
-        else:
-            lineas = [("N", x) for x in frases_de(d.get("narracion", ""))]
-        t = CORTE + .12
-        frases = []
+        grabadas = []
         for quien, tx in lineas:
             if not re.search(r"\w", tx):
                 continue
-            a = voz.hablar(tx, "B" if quien == "B" else "A", tmp / f"v{n:03}.wav", carpeta_voces)
+            grabadas.append((quien, tx, voz.hablar(tx, "B" if quien == "B" else "A", tmp / f"v{n:03}.wav", carpeta_voces)))
             n += 1
             avisar("Grabando la voz", 50 + 28 * n // total)
+        escenas.append((d, grabadas))
+
+    # 2. medir; si falta para el mínimo, hablar un poco más pausado y dejar respirar cada frase
+    def largo(pausa, cola):
+        return sum(max(CORTE + .12 + sum(len(a) / voz.FS + pausa for *_, a in g) + cola, 2.6) for _, g in escenas)
+    pausa, cola = .30, .6
+    if largo(pausa, cola) < MINIMO:
+        habla = sum(len(a) for _, g in escenas for *_, a in g) / voz.FS
+        ritmo = max(.90, habla / (habla + MINIMO - largo(pausa, cola)))
+        escenas = [(d, [(q, tx, voz.pausar(a, ritmo, tmp)) for q, tx, a in g]) for d, g in escenas]
+        while largo(pausa, cola) < MINIMO + .5 and pausa < .75:
+            pausa, cola = pausa + .03, cola + .05
+    seg = largo(pausa, cola)
+    print(f"  duración: {seg:.0f} segundos", flush=True)
+    if seg < 60:
+        raise Corto(f"El guion solo alcanza para {seg:.0f} segundos")
+
+    # 3. línea de tiempo
+    plan, pistas, T = [], [], 0.0
+    for d, g in escenas:
+        t, frases = CORTE + .12, []
+        for quien, tx, a in g:
             pistas.append((T + t, a))
             dur = len(a) / voz.FS
             frases.append((t, t + dur, quien, tx, voz.envolvente(a, FPS)))
-            t += dur + .24
-        dur = max(t + .55, 2.6)
-        dur = round(dur * FPS) / FPS
+            t += dur + pausa
+        dur = round(max(t + cola, 2.6) * FPS) / FPS
         plan.append((d, frases, dur, T))
         T += dur
-    if T < MINIMO and len(plan) > 2:  # nunca menos de un minuto: se reparte aire entre escenas
-        extra = min(1.6, (MINIMO + .5 - T) / len(plan))
-        nuevo, T, corre = [], 0.0, {}
-        for d, fr, dur, t0 in plan:
-            corre[t0] = T
-            dur = round((dur + extra) * FPS) / FPS
-            nuevo.append((d, fr, dur, T))
-            T += dur
-        inicios = sorted(corre)
-        pistas = [(t + corre[max(i for i in inicios if i <= t)] - max(i for i in inicios if i <= t), a) for t, a in pistas]
-        plan = nuevo
     return plan, pistas, T
+
+
+class Corto(RuntimeError):
+    """El guion no llega al minuto."""
 
 
 def _montar(plan, W, H):

@@ -180,7 +180,7 @@ memoria.then(h=>{
   pintar();
 });
 memoria.then(h=>{
-  const vs=h.videos.filter(v=>v.version).sort((a,b)=>b.fecha-a.fecha).slice(0,60);
+  const vs=h.videos.filter(v=>v.version&&v.segundos>=60).sort((a,b)=>b.fecha-a.fecha).slice(0,60);
   $('estado').textContent=h.fallo?'No pude cargar los videos. Revisa tu conexión y recarga.':vs.length?'':'Todavía no hay videos. El próximo sale solo.';
   for(const v of vs){
     const base='https://github.com/'+repo+'/releases/',a=n=>base+'download/'+v.version+'/'+n,u=(v.medidas||[]).at(-1);

@@ -21,6 +21,7 @@ OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 WIKI = os.environ.get("WIKI_URL", "https://es.wikipedia.org/w/api.php")
 PARTES = {"reel": 1, "corto": 2, "medio": 4, "largo": 7}   # partes del video, cada una con 3 escenas
 POR_PARTE = 3
+LETRAS_MINIMAS = 820  # unos 65 segundos de voz antes del resumen
 ESCENAS_REEL = 4  # un Reel: 1 a 1 minuto y medio
 
 DIBUJOS = """house, school, hospital, bank, factory, office building, classical building, castle, church, tent, cityscape, world map, earth, compass,
@@ -187,9 +188,11 @@ def escribir(tema, duracion="medio", modelo="gemma3:12b", detalles="", ficha=Non
                 "elementos": [{"dibujo": d, "texto": ""} for d in plan["dibujos_portada"]], "dialogo": []}]
     indice = "\n".join(f"{i}. {p['titulo']}: {'; '.join(p['puntos'])}" for i, p in enumerate(plan["partes"], 1))
     usados = []
-    for i, p in enumerate(plan["partes"], 1):
+    partes = list(enumerate(plan["partes"], 1))
+    while partes:
+        i, p = partes.pop(0)
         print(f"· Escribiendo la parte {i} de {n}…", flush=True)
-        avisar("Escribiendo el guion", 18 + 30 * i // (n + 1), True, titulo=plan["titulo"])
+        avisar("Escribiendo el guion", 18 + 30 * min(i, n) // (n + 1), True, titulo=plan["titulo"])
         r = preguntar(modelo, base + f"""PLAN COMPLETO:
 {indice}
 
@@ -219,6 +222,10 @@ En cada escena:
         nuevas = [e for e in (revisar_escena(x) for x in r.get("escenas", [])) if e]
         usados += [e["tipo"] for e in nuevas]
         escenas += nuevas
+        letras = sum(len(e["narracion"]) + sum(len(l["texto"]) for l in e["dialogo"]) for e in escenas)
+        if not partes and letras < LETRAS_MINIMAS and i < n + 3:  # quedó corto: se pide una parte más
+            print(f"  el guion va en {letras} letras; agrego otra parte", flush=True)
+            partes.append((i + 1, {"titulo": "Consejos prácticos y errores comunes", "puntos": ["un error frecuente y cómo corregirlo", "un consejo fácil de aplicar hoy"]}))
     revisar_datos(modelo, base, escenas)
     try:  # liberar la memoria de la IA antes de dibujar
         _json(f"{OLLAMA}/api/generate", {"model": modelo, "keep_alive": 0}, 60)

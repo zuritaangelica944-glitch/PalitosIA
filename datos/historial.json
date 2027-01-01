@@ -62,7 +62,8 @@
    "voz": "qwen",
    "version": "video-4-1",
    "vertical": true,
-   "programado": 1798804800
+   "omitido": true,
+   "rehacer": true
   },
   {
    "fecha": 1798758321,
@@ -94,7 +95,8 @@
    "voz": "qwen",
    "version": "video-6-1",
    "vertical": true,
-   "programado": 1798822800
+   "omitido": true,
+   "rehacer": true
   },
   {
    "fecha": 1798759922,
@@ -110,7 +112,8 @@
    "voz": "qwen",
    "version": "video-7-1",
    "vertical": true,
-   "programado": 1798844400
+   "omitido": true,
+   "rehacer": true
   },
   {
    "fecha": 1798763653,
@@ -126,7 +129,8 @@
    "voz": "qwen",
    "version": "video-8-1",
    "vertical": true,
-   "programado": 1798891200
+   "omitido": true,
+   "rehacer": true
   },
   {
    "fecha": 1798764314,
@@ -142,7 +146,8 @@
    "voz": "qwen",
    "version": "video-9-1",
    "vertical": true,
-   "programado": 1798909200
+   "omitido": true,
+   "rehacer": true
   },
   {
    "fecha": 1798765629,
@@ -158,7 +163,7 @@
    "voz": "qwen",
    "vertical": true,
    "version": "video-11-1",
-   "programado": 1798930800
+   "programado": 1798804800
   },
   {
    "fecha": 1798766363,
@@ -174,7 +179,7 @@
    "voz": "qwen",
    "vertical": true,
    "version": "video-12-1",
-   "programado": 1798977600
+   "programado": 1798822800
   },
   {
    "fecha": 1798767112,
@@ -190,7 +195,7 @@
    "voz": "qwen",
    "vertical": true,
    "version": "video-13-1",
-   "programado": 1798995600
+   "programado": 1798844400
   }
  ],
  "aprendido": {

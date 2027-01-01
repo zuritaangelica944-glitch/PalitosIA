@@ -127,6 +127,7 @@ def decidir(modelo, config, semilla=None):
     from .guion import _S, _lista, _obj, preguntar
     azar = random.Random(semilla)
     h = leer()
+    h = {**h, "videos": [v for v in h["videos"] if not v.get("rehacer")]}
     cats = [c for c in config.get("categorias") or CATEGORIAS if c in CATEGORIAS] or list(CATEGORIAS)
     # mientras queden guiones completos sin usar, se trabaja con esas categorías
     vistos = [v["tema"] for v in h["videos"]]

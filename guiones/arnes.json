@@ -1,9 +1,218 @@
-{"titulo":"El arnés: 1 segundo que te salva","descripcion":"Por qué usar arnés en trabajos en altura, explicado con muñequitos.","etiquetas":["trabajo en alturas","arnés","seguridad laboral","SST"],
-"escenas":[
-{"tipo":"portada","titulo":"El arnés: un segundo que te salva","narracion":"Una caída desde dos pisos dura apenas un segundo. No alcanzas a agarrarte de nada.","elementos":[{"dibujo":"construction","texto":""},{"dibujo":"warning","texto":""},{"dibujo":"alarm clock","texto":""}],"fondo":"obra","accesorios":["casco","chaleco","arnes"],"decorado":["hammer","ladder","wrench","toolbox"]},
-{"tipo":"actua","titulo":"Sin arnés, nada te frena","narracion":"Sin arnés, un mal paso termina en el suelo. El golpe puede causar fracturas graves, lesiones en la columna o la muerte.","suceso":"caida","fondo":"altura","accion":"camina","elementos":[]},
-{"tipo":"actua","titulo":"Con arnés, la cuerda responde","narracion":"Con el arnés conectado, la línea de vida se tensa y detiene la caída. El absorbedor reparte la fuerza y tu cuerpo no recibe todo el golpe.","suceso":"caida_frenada","fondo":"altura","accion":"camina","elementos":[]},
-{"tipo":"mal_bien","titulo":"Conéctate bien","narracion":"Ponerte el arnés sin engancharlo no sirve de nada. Engánchalo siempre a un punto de anclaje certificado, antes de subir.","elementos":[{"dibujo":"broken chain","texto":"Arnés suelto"},{"dibujo":"link","texto":"Bien anclado"}],"accion":"asustado","accion_bien":"celebra","accesorios":["casco","arnes"],"fondo":"obra"},
-{"tipo":"pasos","titulo":"Antes de subir","narracion":"Revisa que las correas y costuras no estén rotas. Ajusta el arnés al cuerpo. Y engancha la línea al anclaje.","elementos":[{"dibujo":"magnifying glass tilted left","texto":"Revisa correas y costuras"},{"dibujo":"safety vest","texto":"Ajusta al cuerpo"},{"dibujo":"link","texto":"Engancha la línea"}],"fondo":"obra","accesorios":["casco","chaleco","arnes"],"decorado":["check mark button"]},
-{"tipo":"actua","titulo":"Cuida también la cabeza","narracion":"Y abajo, usa siempre el casco. Una herramienta que cae puede ser tan peligrosa como la altura.","suceso":"objeto_cae","fondo":"obra","accion":"quieto","accesorios":["casco","chaleco"],"elementos":[],"decorado":["hammer","screwdriver","construction","toolbox"]},
-{"tipo":"cierre","titulo":"Vuelve a casa","narracion":"En tu casa te esperan. Antes de subir, engánchate.","elementos":[],"fondo":"casa"}]}
+{
+ "titulo": "El arnés: 1 segundo que te salva",
+ "descripcion": "Por qué usar arnés en trabajos en altura, explicado con muñequitos.",
+ "etiquetas": [
+  "trabajo en alturas",
+  "arnés",
+  "seguridad laboral",
+  "SST"
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "titulo": "El arnés: un segundo que te salva",
+   "narracion": "Una caída desde dos pisos dura apenas un segundo. No alcanzas a agarrarte de nada.",
+   "elementos": [
+    {
+     "dibujo": "construction",
+     "texto": ""
+    },
+    {
+     "dibujo": "warning",
+     "texto": ""
+    },
+    {
+     "dibujo": "alarm clock",
+     "texto": ""
+    }
+   ],
+   "fondo": "obra",
+   "accesorios": [
+    "casco",
+    "chaleco",
+    "arnes"
+   ],
+   "decorado": [
+    "hammer",
+    "ladder",
+    "wrench",
+    "toolbox"
+   ]
+  },
+  {
+   "tipo": "actua",
+   "titulo": "Sin arnés, nada te frena",
+   "narracion": "Sin arnés, un mal paso termina en el suelo. El golpe puede causar fracturas graves, lesiones en la columna o la muerte.",
+   "suceso": "caida",
+   "fondo": "altura",
+   "accion": "camina",
+   "elementos": []
+  },
+  {
+   "tipo": "actua",
+   "titulo": "Con arnés, la cuerda responde",
+   "narracion": "Con el arnés conectado, la línea de vida se tensa y detiene la caída. El absorbedor reparte la fuerza y tu cuerpo no recibe todo el golpe.",
+   "suceso": "caida_frenada",
+   "fondo": "altura",
+   "accion": "camina",
+   "elementos": []
+  },
+  {
+   "tipo": "mal_bien",
+   "titulo": "Conéctate bien",
+   "narracion": "Ponerte el arnés sin engancharlo no sirve de nada. Engánchalo siempre a un punto de anclaje certificado, antes de subir.",
+   "elementos": [
+    {
+     "dibujo": "broken chain",
+     "texto": "Arnés suelto"
+    },
+    {
+     "dibujo": "link",
+     "texto": "Bien anclado"
+    }
+   ],
+   "accion": "asustado",
+   "accion_bien": "celebra",
+   "accesorios": [
+    "casco",
+    "arnes"
+   ],
+   "fondo": "obra"
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Antes de subir",
+   "narracion": "Revisa que las correas y costuras no estén rotas. Ajusta el arnés al cuerpo. Y engancha la línea al anclaje.",
+   "elementos": [
+    {
+     "dibujo": "magnifying glass tilted left",
+     "texto": "Revisa correas y costuras"
+    },
+    {
+     "dibujo": "safety vest",
+     "texto": "Ajusta al cuerpo"
+    },
+    {
+     "dibujo": "link",
+     "texto": "Engancha la línea"
+    }
+   ],
+   "fondo": "obra",
+   "accesorios": [
+    "casco",
+    "chaleco",
+    "arnes"
+   ],
+   "decorado": [
+    "check mark button"
+   ]
+  },
+  {
+   "tipo": "actua",
+   "titulo": "Cuida también la cabeza",
+   "narracion": "Y abajo, usa siempre el casco. Una herramienta que cae puede ser tan peligrosa como la altura.",
+   "suceso": "objeto_cae",
+   "fondo": "obra",
+   "accion": "quieto",
+   "accesorios": [
+    "casco",
+    "chaleco"
+   ],
+   "elementos": [],
+   "decorado": [
+    "hammer",
+    "screwdriver",
+    "construction",
+    "toolbox"
+   ]
+  },
+  {
+   "tipo": "explica",
+   "titulo": "Sus partes",
+   "narracion": "Son tres cosas que trabajan juntas: el arnés en tu cuerpo, la línea con absorbedor, y el punto de anclaje. Si falla una, fallan todas.",
+   "elementos": [
+    {
+     "dibujo": "safety vest",
+     "texto": "Arnés"
+    },
+    {
+     "dibujo": "link",
+     "texto": "Línea"
+    },
+    {
+     "dibujo": "anchor",
+     "texto": "Anclaje"
+    }
+   ],
+   "fondo": "obra",
+   "accesorios": [
+    "casco",
+    "chaleco",
+    "arnes"
+   ],
+   "actos": [
+    "explica",
+    "niega"
+   ]
+  },
+  {
+   "tipo": "actua",
+   "titulo": "Si alguien queda colgado",
+   "narracion": "Quedar suspendido también es peligroso, porque las correas frenan la sangre de las piernas. Hay que rescatarlo en minutos, y eso se planea antes de subir.",
+   "elementos": [
+    {
+     "dibujo": "stopwatch",
+     "texto": "Rescate rápido"
+    }
+   ],
+   "fondo": "obra",
+   "accion": "asustado",
+   "accesorios": [
+    "casco",
+    "chaleco",
+    "arnes"
+   ],
+   "actos": [
+    "asustado",
+    "telefono"
+   ]
+  },
+  {
+   "tipo": "resumen",
+   "titulo": "Recuerda",
+   "narracion": "Recuerda: revisa el arnés, ajústalo bien, engánchate antes de subir, usa el casco y ten listo un plan de rescate.",
+   "elementos": [
+    {
+     "dibujo": "magnifying glass tilted left",
+     "texto": "Revisa el arnés"
+    },
+    {
+     "dibujo": "link",
+     "texto": "Engánchate primero"
+    },
+    {
+     "dibujo": "rescue worker s helmet",
+     "texto": "Usa el casco"
+    },
+    {
+     "dibujo": "clipboard",
+     "texto": "Plan de rescate"
+    }
+   ],
+   "fondo": "obra",
+   "accion": "senala",
+   "accesorios": [
+    "casco",
+    "chaleco",
+    "arnes"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Vuelve a casa",
+   "narracion": "En tu casa te esperan. Antes de subir, engánchate.",
+   "elementos": [],
+   "fondo": "casa"
+  }
+ ]
+}
