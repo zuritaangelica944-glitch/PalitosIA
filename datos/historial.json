@@ -564,6 +564,22 @@
    "vertical": true,
    "version": "video-40-1",
    "programado": 1799514000
+  },
+  {
+   "fecha": 1798791417,
+   "medidas": [],
+   "tema": "Piscina con niños: el peligro es silencioso",
+   "categoria": "vida",
+   "gancho": "pregunta",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Nadie escuchó nada",
+   "segundos": 72.7,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-42-1",
+   "programado": 1799535600
   }
  ],
  "aprendido": {
