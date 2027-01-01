@@ -724,6 +724,22 @@
    "vertical": true,
    "version": "video-53-1",
    "programado": 1799841600
+  },
+  {
+   "fecha": 1798810511,
+   "medidas": [],
+   "tema": "Las cinco S: orden que se nota en el bolsillo",
+   "categoria": "empresa",
+   "gancho": "pregunta",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Las Cinco S: Orden que Transforma",
+   "segundos": 125.9,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-54-1",
+   "programado": 1799859600
   }
  ],
  "aprendido": {
