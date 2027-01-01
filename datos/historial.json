@@ -932,6 +932,22 @@
    "vertical": true,
    "version": "video-70-1",
    "programado": 1800226800
+  },
+  {
+   "fecha": 1798843922,
+   "medidas": [],
+   "tema": "Por qué el helado se siente frío y caliente al mismo tiempo?** La física del enfriamiento y el sabor en tu boca.",
+   "categoria": "empresa",
+   "gancho": "pregunta",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Helado frío y caliente? La física explica",
+   "segundos": 85.8,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-72-1",
+   "programado": 1800273600
   }
  ],
  "aprendido": {
