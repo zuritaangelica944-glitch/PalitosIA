@@ -868,6 +868,22 @@
    "vertical": true,
    "version": "video-65-1",
    "programado": 1800118800
+  },
+  {
+   "fecha": 1798831099,
+   "medidas": [],
+   "tema": "Escaleras portátiles: la regla de los tres puntos",
+   "categoria": "riesgos",
+   "gancho": "reto",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Escaleras: La Regla de los Tres Puntos",
+   "segundos": 75.0,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-66-1",
+   "programado": 1800140400
   }
  ],
  "aprendido": {
