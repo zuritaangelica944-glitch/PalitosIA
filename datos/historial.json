@@ -772,6 +772,22 @@
    "vertical": true,
    "version": "video-57-1",
    "programado": 1799928000
+  },
+  {
+   "fecha": 1798817180,
+   "medidas": [],
+   "tema": "Por qué las oficinas con plantas aumentan la productividad?",
+   "categoria": "empresa",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Plantas en la oficina? ¡Productividad al máximo!",
+   "segundos": 105.1,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-58-1",
+   "programado": 1799946000
   }
  ],
  "aprendido": {
