@@ -111,6 +111,20 @@
    "segundos": 32.2,
    "voz": "qwen",
    "version": "video-8-1"
+  },
+  {
+   "fecha": 1798764314,
+   "medidas": [],
+   "tema": "Por qué el casco no se quita ni un minuto en la obra",
+   "categoria": "riesgos",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Un minuto sin casco",
+   "segundos": 33.0,
+   "voz": "qwen",
+   "version": "video-9-1"
   }
  ],
  "aprendido": {
