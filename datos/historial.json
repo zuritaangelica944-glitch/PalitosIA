@@ -740,6 +740,22 @@
    "vertical": true,
    "version": "video-54-1",
    "programado": 1799859600
+  },
+  {
+   "fecha": 1798812440,
+   "medidas": [],
+   "tema": "Por qué vuela un avión tan pesado",
+   "categoria": "educacion",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Cómo vuela un avión tan pesado?",
+   "segundos": 92.2,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-55-1",
+   "programado": 1799881200
   }
  ],
  "aprendido": {
