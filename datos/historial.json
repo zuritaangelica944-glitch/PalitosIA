@@ -175,6 +175,22 @@
    "vertical": true,
    "version": "video-12-1",
    "programado": 1798977600
+  },
+  {
+   "fecha": 1798767112,
+   "medidas": [],
+   "tema": "Resbalones y caídas: el accidente más tonto y más común",
+   "categoria": "riesgos",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "El charco que nadie limpió",
+   "segundos": 61.2,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-13-1",
+   "programado": 1798995600
   }
  ],
  "aprendido": {
