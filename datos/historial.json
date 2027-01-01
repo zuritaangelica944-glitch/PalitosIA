@@ -244,6 +244,22 @@
    "vertical": true,
    "version": "video-18-1",
    "programado": 1798930800
+  },
+  {
+   "fecha": 1798771860,
+   "medidas": [],
+   "tema": "Cómo funciona una vacuna dentro de tu cuerpo",
+   "categoria": "educacion",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El entrenamiento de tus defensas",
+   "segundos": 79.6,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-19-1",
+   "programado": 1798977600
   }
  ],
  "aprendido": {
