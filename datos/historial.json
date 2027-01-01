@@ -804,6 +804,22 @@
    "vertical": true,
    "version": "video-60-1",
    "programado": 1799967600
+  },
+  {
+   "fecha": 1798822252,
+   "medidas": [],
+   "tema": "Tu postura frente al computador, en un minuto",
+   "categoria": "salud",
+   "gancho": "reto",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "¡Dolor de espalda! ¿Tu postura te delata?",
+   "segundos": 97.2,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-61-1",
+   "programado": 1800014400
   }
  ],
  "aprendido": {
