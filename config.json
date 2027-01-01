@@ -1,6 +1,6 @@
 {
-  "nicho": "seguridad y salud en el trabajo, bienestar, gestión de empresas y educación, explicado fácil",
-  "publico": "trabajadores, líderes y dueños de negocio de habla hispana",
+  "nicho": "riesgos para la salud y la seguridad en cualquier lugar (casa, calle, trabajo), bienestar, gestión de empresas y educación, explicado fácil",
+  "publico": "familias, trabajadores y líderes de habla hispana",
   "video_diario_automatico": true,
   "publicar_en_facebook": true,
   "formatos": [
@@ -8,6 +8,7 @@
     "vertical corto"
   ],
   "categorias": [
+    "vida",
     "riesgos",
     "salud",
     "empresa",

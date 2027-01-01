@@ -69,7 +69,7 @@ li b{font-weight:400;font-variant-numeric:tabular-nums}
 </section>
 <section class="auto">
 <h2 style="margin-top:0"><span>Funciona sola</span></h2>
-<p>Un video detrás de otro: elige un tema de riesgos laborales, salud, empresa o educación, escribe el guion, lo narra, lo dibuja y lo guarda aquí. No tienes que hacer nada.</p>
+<p>Un video detrás de otro: elige un tema de riesgos de la vida diaria, seguridad en el trabajo, salud, empresa o educación, escribe el guion, lo narra, lo dibuja y lo guarda aquí. No tienes que hacer nada.</p>
 </section>
 <details><summary>Pedir un tema especial (opcional)</summary>
 <form id="f">
@@ -115,7 +115,7 @@ $('f').addEventListener('submit',e=>{
   window.open('https://github.com/'+repo+'/issues/new?'+p,'_blank','noopener');
 });
 function crear(t,props,...hijos){const n=Object.assign(document.createElement(t),props);n.append(...hijos);return n}
-const BONITO={riesgos:'Riesgos laborales',salud:'Salud',empresa:'Empresa',educacion:'Educación',pregunta:'Con una pregunta',sorpresa:'Con un dato sorprendente',error:'Con un mito común',situacion:'Con una situación',reto:'Con un reto'},
+const BONITO={vida:'Vida diaria',riesgos:'Riesgos laborales',salud:'Salud',empresa:'Empresa',educacion:'Educación',pregunta:'Con una pregunta',sorpresa:'Con un dato sorprendente',error:'Con un mito común',situacion:'Con una situación',reto:'Con un reto'},
   bonito=n=>BONITO[n]||n[0].toUpperCase()+n.slice(1);
 const NOMBRES={categoria:'Temas',gancho:'Comienzos',forma:'Formatos'},num=n=>n.toLocaleString('es');
 const memoria=fetch('https://raw.githubusercontent.com/'+repo+'/HEAD/datos/historial.json?'+Date.now()).then(r=>r.ok?r.json():Promise.reject()).catch(()=>({videos:[],fallo:true}));

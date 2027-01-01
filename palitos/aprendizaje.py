@@ -23,6 +23,7 @@ EDAD_JUSTA = 2.5  # todos los videos se comparan con sus vistas a esta edad (dí
 CATEGORIAS = {
     "riesgos": "riesgos laborales y seguridad en el trabajo: accidentes comunes y cómo evitarlos",
     "salud": "salud y bienestar en el trabajo y la vida diaria: prevención, hábitos y primeros auxilios básicos",
+    "vida": "cualquier riesgo para la salud y la seguridad en la vida diaria: casa, calle, cocina, niños, clima, alimentos, enfermedades comunes, accidentes y cómo prevenirlos o actuar",
     "empresa": "educación empresarial: liderazgo, finanzas básicas, productividad, servicio al cliente y calidad",
     "educacion": "cómo funcionan las cosas: ciencia, aprendizaje, dinero y tecnología explicados fácil"}
 GANCHOS = {
@@ -109,6 +110,8 @@ def _parecido(a, b):
 def ficha_de(tema):
     """Si el tema está en el banco propio, devuelve sus datos verificados."""
     mejor = max(BANCO, key=lambda b: _parecido(b["tema"], tema))
+    if not mejor["hechos"]:
+        return None
     return mejor if _parecido(mejor["tema"], tema) >= .6 else None
 
 

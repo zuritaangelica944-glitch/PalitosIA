@@ -9,7 +9,7 @@ Una fábrica de videos educativos con muñequitos de palitos que corre sola en G
 3. **Settings → Pages → Branch: `main`, carpeta `/docs` → Save**. Tu página queda en `https://TU-USUARIO.github.io/PalitosIA/`.
 4. Haz la primera prueba: **Actions → Crear video → Run workflow**, con *Publicar en Facebook: no*.
 
-Desde ese momento crea un video detrás de otro, sin parar, sobre riesgos laborales, salud, empresa y educación, con un banco propio de 36 temas (`palitos/banco.py`); 16 ya traen guion completo en `guiones/listos.txt`, que puedes ampliar. Para detenerlo, pon `"videos_seguidos": false` y `"video_diario_automatico": false` en `config.json`.
+Desde ese momento crea un video detrás de otro, sin parar, sobre riesgos de la vida diaria, riesgos laborales, salud, empresa y educación, con un banco propio de 50 temas (`palitos/banco.py`); 30 ya traen guion completo en `guiones/listos.txt`, que puedes ampliar. Para detenerlo, pon `"videos_seguidos": false` y `"video_diario_automatico": false` en `config.json`.
 
 ## 2. La voz
 

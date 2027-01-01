@@ -261,7 +261,7 @@ class Escena:
             return
         ancho = ancho or lado * 1.3
         if tarjeta and e["dib"]:  # el letrero nunca se sale de su tarjeta
-            ancho = min(ancho, max(lado * 1.3, 240)) - 16
+            ancho = min(ancho, max(lado * 1.3, 320 if self.v else 240)) - 16
         if e["dib"]:
             hay = bool(e["texto"])
             y = cy - (tam * .85 if hay else 0)
@@ -484,7 +484,7 @@ class Actua(Escena):
             self.adornos(c, t, [(W * .33, S - 90, 130), (W * .67, S - 90, 130)])
         if a in ("camina", "corre"):
             cx = -200 + (W / 2 + 200) * suave(min(1, t / (2.0 if a == "camina" else 1.2)))
-        detras = self.suc in ("derrame", "fuego", "dinero", "engranajes", "crecimiento", "microbios")
+        detras = self.suc in ("sol", "tormenta", "trafico", "derrame", "fuego", "dinero", "engranajes", "crecimiento", "microbios")
         if detras:
             suceso(c, self, self.suc, t, self.dur, cx, cabeza, texto, self.acc)
         if a == "escribe":  # su escritorio

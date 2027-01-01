@@ -210,7 +210,7 @@ En cada escena:
 - Nunca escribas las palabras «texto» ni «letrero» como contenido.
 - fondo: el lugar donde ocurre. altura = andamio alto; obra = construcción; bodega = estantes con cajas.
 - actos: el gesto del personaje en CADA frase de la narración, en orden (en "pasos", uno por paso). Debe representar lo que esa frase dice: si dice que llames, telefono; que limpies, limpia; que no lo hagas, niega; que revises, revisa.
-- suceso: lo que pasa alrededor. caida = se cae de un andamio; caida_frenada = el arnés lo sostiene; objeto_cae = le cae una herramienta; derrame = charco; también fuego, electricidad, idea, dinero, estres, corazon, crecimiento, engranajes, alerta, microbios. Usa "ninguno" si no aplica.
+- suceso: lo que pasa alrededor. caida = se cae de un andamio; caida_frenada = el arnés lo sostiene; objeto_cae = le cae una herramienta; derrame = charco; también fuego, electricidad, idea, dinero, estres, corazon, crecimiento, engranajes, alerta, microbios, mosquitos, sol (quemadura solar), tormenta (rayos), gas (gas tóxico o humo), trafico (carros pasando), salpica (agua hirviendo). Usa "ninguno" si no aplica.
 - accesorios: ropa o equipo del personaje en esa escena (vacío si no aplica).
 - objeto: en inglés, lo que lleva en la mano, o vacío.
 - decorado: 3 o 4 objetos concretos en inglés que ambienten la escena, distintos en cada escena y distintos de "elementos".
@@ -247,6 +247,8 @@ AMBIENTE = {
     "laboratorio": ["test tube", "dna", "atom symbol", "magnet", "petri dish", "goggles", "light bulb"],
     "calle": ["traffic light", "bicycle", "bus", "stop sign", "shopping bags", "map"],
     "campo": ["sunflower", "butterfly", "bird", "seedling", "honeybee", "deciduous tree"],
+    "bano": ["soap", "toothbrush", "roll of paper", "lotion bottle", "sponge", "shower"],
+    "piscina": ["sunglasses", "ring buoy", "soccer ball", "tropical drink", "sun", "thong sandal"],
     "noche": ["star", "crescent moon", "zzz", "owl", "candle", "bed"],
     "nada": ["light bulb", "star", "books", "puzzle piece", "pencil", "red question mark"]}
 

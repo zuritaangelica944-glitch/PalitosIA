@@ -54,9 +54,9 @@ for b in BANCO:
 # ------------------------------------------------------------------ guiones completos (guiones/listos.txt)
 from pathlib import Path  # noqa: E402
 
-CIERRES = {"riesgos": ("Vuelve a casa", "Cuídate hoy, que en tu casa te esperan."), "salud": ("Cuídate", "Tu cuerpo te acompaña toda la vida. Cuídalo desde hoy."),
+CIERRES = {"vida": ("Cuida a los tuyos", "Compártelo con tu familia. Puede evitar un mal momento."), "riesgos": ("Vuelve a casa", "Cuídate hoy, que en tu casa te esperan."), "salud": ("Cuídate", "Tu cuerpo te acompaña toda la vida. Cuídalo desde hoy."),
            "empresa": ("Ponlo en práctica", "Pruébalo esta semana en tu trabajo y cuéntanos cómo te fue."), "educacion": ("Compártelo", "Ahora ya lo sabes. Compártelo con alguien a quien le sirva.")}
-AVISO = {"salud": " Información educativa general; no reemplaza la consulta médica.", "riesgos": " Material educativo; sigue siempre los procedimientos y las normas de tu empresa y tu país."}
+AVISO = {"vida": " Información educativa general; en una emergencia llama al número de tu país y sigue las indicaciones médicas.", "salud": " Información educativa general; no reemplaza la consulta médica.", "riesgos": " Material educativo; sigue siempre los procedimientos y las normas de tu empresa y tu país."}
 
 
 def _elementos(t):
@@ -88,3 +88,12 @@ def listos():
         tit, fin = CIERRES[cat]
         g["escenas"].append({"tipo": "cierre", "titulo": tit, "narracion": fin, "elementos": [], "fondo": fondo, "accesorios": acc})
     return out
+
+
+# los temas que solo existen como guion completo también entran al banco
+_ya = {b["tema"] for b in BANCO}
+for _l in (Path(__file__).resolve().parent.parent / "guiones" / "listos.txt").read_text(encoding="utf-8").splitlines():
+    if _l.startswith("# "):
+        _c, _t, _, _f, _a = [x.strip() for x in _l[2:].split(" | ")]
+        if _t not in _ya:
+            BANCO.append(dict(categoria=_c, tema=_t, fondo=_f, accesorios=[a for a in _a.split() if a != "-"], sucesos=[], hechos=[]))

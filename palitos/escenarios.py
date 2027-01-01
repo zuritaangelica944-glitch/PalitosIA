@@ -237,13 +237,37 @@ def _altura(c, W, H, S, y0):
         i += 1
 
 
+def _bano(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFE9F6F8, 0xFFC9DDE2)
+    for i in range(int(W / 100) + 1):
+        for j in range(5):
+            rect(c, i * 100, S - 510 + j * 102, 98, 100, 0xFFF7FCFD, 2, 2, 0xFFCFE2E6)
+    rect(c, 70, S - 690, 190, 240, 0xFFD6EEF8, 24, 7, 0xFF8FB2BF)
+    lin(c, [(110, S - 510), (190, S - 640)], 8, 0xFFFFFFFF)
+    rect(c, 60, S - 330, 210, 46, 0xFFFFFFFF, 16)
+    rect(c, 135, S - 284, 60, 284, 0xFFF2F6F7, 6)
+    lin(c, [(165, S - 330), (165, S - 385), (200, S - 385), (200, S - 362)], 9, 0xFF9FB1B8)
+    rect(c, W - 360, S - 190, 380, 165, 0xFFFFFFFF, 50, 5)
+    lin(c, [(W - 60, S - 190), (W - 60, S - 620), (W - 170, S - 620)], 9, 0xFF9FB1B8)
+    rect(c, W - 210, S - 620, 80, 20, 0xFF9FB1B8, 8, 0)
+
+
+def _piscina(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFD3F0FC, 0xFFEBD9B4)
+    ico(c, "palm tree", 110, S - 300, 420, .95)
+    c.drawRect(skia.Rect.MakeLTRB(0, S - 150, W, S - 30), _pinta(1, 0xFF6CC7EA, True))
+    lin(c, [(0, S - 30), (W, S - 30)], 12, 0xFFFFFFFF)
+    ico(c, "beach with umbrella", W - 150, S - 260, 300, .95)
+    ico(c, "ring buoy", W * .32, S - 190, 110, .95)
+
+
 def _nada(c, W, H, S, y0):
     c.clear(0xFFFDFCF7)
     c.drawRect(skia.Rect.MakeLTRB(0, S, W, H), _pinta(1, 0xFFF3EFE2, True))
 
 
 LUGARES = dict(nada=_nada, oficina=_oficina, fabrica=_fabrica, bodega=_bodega, obra=_obra, altura=_altura, hospital=_hospital, escuela=_escuela,
-               casa=_casa, cocina=_cocina, laboratorio=_laboratorio, calle=_calle, campo=_campo, noche=_noche)
+               bano=_bano, piscina=_piscina, casa=_casa, cocina=_cocina, laboratorio=_laboratorio, calle=_calle, campo=_campo, noche=_noche)
 _fotos = {}
 
 
@@ -277,6 +301,15 @@ def pintar_lugar(c, nombre, W, H, S, y0, t):
             y = S - 640 - i * 70 + 10 * sin(t * 3 + i)
             a = 14 * sin(t * 7 + i * 2)
             c.drawPath(_linea([(x - 26, y - a), (x, y), (x + 26, y - a)]), _pinta(4, 0xFF66727C))
+    elif nombre == "piscina":
+        for j in range(3):
+            p = skia.Path()
+            for i in range(int(W / 30) + 2):
+                (p.moveTo if i == 0 else p.lineTo)(i * 30, S - 125 + j * 34 + 6 * sin(i * .55 + t * 2.2 + j * 1.4))
+            c.drawPath(p, _pinta(5, 0xCCFFFFFF))
+    elif nombre == "bano":
+        q = (t * .8) % 1
+        c.drawOval(skia.Rect.MakeXYWH(196, S - 360 + 30 * q * q, 8, 13), _pinta(1, 0xFF5BB8F5, True))
     elif nombre == "noche":
         for i in range(8):
             c.drawCircle((i * 311 + 70) % W, 60 + (i * 173) % int(S * .7), 3 + 3 * abs(sin(t * 1.5 + i)), _pinta(1, 0xFFFFFFFF, True))
@@ -448,6 +481,64 @@ def suceso(c, e, nombre, t, T, x, cabeza, texto_fn, acc):
         a = .5 + .5 * sin(t * 6)
         c.drawRect(skia.Rect.MakeLTRB(0, 0, W, e.H), _pinta(34, (int(150 * a) << 24) | 0xE5402F))
         ico(c, "warning", x, cabeza - 120, 190 * (1 + .07 * a), 1, 0, min(1, t * 2))
+    elif nombre == "mosquitos":
+        for j in range(7):
+            a = t * (.9 + .13 * j) + j * .9
+            x1, y1 = x + (290 + 50 * sin(t * 1.9 + j)) * math.cos(a), cabeza + 130 + 210 * sin(a * 1.3) + 14 * sin(t * 23 + j)
+            ico(c, "mosquito", x1, y1, 74 + 12 * (j % 3), 1, 14 * sin(t * 19 + j), min(1, max(0, t - j * .15) * 2))
+        for j in range(3):  # agua quieta donde nacen
+            q = (t * .5 + j / 3) % 1
+            c.drawOval(skia.Rect.MakeXYWH(W - 190 - 70 * q, S + 2 - 9 * q, 140 * q, 18 * q), _pinta(3, (int(200 * (1 - q)) << 24) | 0x3C8DB8))
+        ico(c, "bucket", W - 190, S - 62, 150)
+    elif nombre == "sol":
+        for j in range(12):
+            a = j * math.pi / 6 + t * .35
+            r = 190 + 16 * sin(t * 4 + j)
+            lin(c, [(W - 190 + 130 * math.cos(a), S - 760 + 130 * sin(a)), (W - 190 + r * math.cos(a), S - 760 + r * sin(a))], 11, 0xFFFFB52E)
+        c.drawCircle(W - 190, S - 760, 112 + 4 * sin(t * 3), _pinta(1, 0xFFFFD24D, True))
+        c.drawCircle(W - 190, S - 760, 112 + 4 * sin(t * 3), _pinta(5))
+        for j in range(4):
+            q = (t * .7 + j / 4) % 1
+            a, b = (W - 290, S - 660), (x + 60, cabeza + 120)
+            lin(c, [(a[0] + (b[0] - a[0]) * q + j * 26, a[1] + (b[1] - a[1]) * q), (a[0] + (b[0] - a[0]) * min(1, q + .13) + j * 26, a[1] + (b[1] - a[1]) * min(1, q + .13))], 8, (int(230 * sin(q * 3.14)) << 24) | 0xF2803A)
+    elif nombre == "tormenta":
+        c.drawRect(skia.Rect.MakeLTRB(-60, -60, W + 60, S), _pinta(1, 0x66303B55, True))
+        rel = (t % 2.6)
+        if rel < .09 or .16 < rel < .22:
+            c.drawRect(skia.Rect.MakeLTRB(-60, -60, W + 60, S), _pinta(1, 0xB0FFFFFF, True))
+        for j in range(46):
+            px, py = (j * 97 + t * -130) % (W + 80) - 40, (j * 211 + t * 1150) % (S - 20)
+            lin(c, [(px, py), (px - 9, py + 40)], 4, 0xAA6FA8D6)
+        for j, (cx, cy, z) in enumerate(((W * .2, S - 870, 1.9), (W * .78, S - 820, 2.2), (W * .5, S - 940, 1.6))):
+            nube(c, cx + 12 * sin(t + j), cy, z, 0xFF7D8AA3)
+        if rel < .5:
+            bx, by = W * (.24 if int(t / 2.6) % 2 else .8), S - 800
+            lin(c, [(bx, by), (bx - 42, by + 130), (bx + 14, by + 138), (bx - 46, by + 330)], 15, 0xFFFFE04A)
+            lin(c, [(bx, by), (bx - 42, by + 130), (bx + 14, by + 138), (bx - 46, by + 330)], 4, 0xFFFFFFFF)
+    elif nombre == "gas":
+        for j in range(16):
+            q = (t * .16 + j * .0625) % 1
+            px = (j * 173) % W + 46 * sin(t * .8 + j)
+            c.drawCircle(px, S - 20 - q * 620, 46 + 90 * q, _pinta(1, (int(78 * sin(q * 3.14)) << 24) | 0x7E8F5A, True))
+        for j in range(4):
+            q = (t * .3 + j / 4) % 1
+            px, py = W * (.14 + .24 * j), S - 80 - q * 420
+            c.drawPath(_curva((px, py), (px + 42 * sin(t + j), py - 50), (px, py - 100)), _pinta(6, (int(170 * sin(q * 3.14)) << 24) | 0x6E7D4C))
+    elif nombre == "trafico":
+        for j, (n, y, v, l) in enumerate((("automobile", S - 22, -430, 230), ("bus", S - 40, -310, 290), ("motorcycle", S - 10, -560, 170))):
+            px = W + 200 - (t * -v + j * 640) % (W + 700)
+            ico(c, n, px, y + 3 * sin(t * 30 + j), l)
+            for q in range(3):
+                lin(c, [(px + l * .6 + q * 22, y - 20 + q * 20), (px + l * .6 + 90 + q * 30, y - 20 + q * 20)], 5, 0x99FFFFFF)
+    elif nombre == "salpica":
+        ico(c, "pot of food", x + 290, S - 290 + 5 * sin(t * 22), 230, 1, 4 * sin(t * 17))
+        for j in range(9):
+            q = (t * .9 + j / 9) % 1
+            dx = -60 - 34 * j % 250
+            c.drawOval(skia.Rect.MakeXYWH(x + 280 + dx * q, S - 380 - 300 * q + 420 * q * q, 15, 21), _pinta(1, 0xFFF08A3C if j % 2 else 0xFF5BB8F5, True))
+        for j in range(3):
+            q = (t * .6 + j / 3) % 1
+            c.drawPath(_curva((x + 250 + j * 36, S - 400 - q * 130), (x + 276 + j * 36, S - 430 - q * 130), (x + 250 + j * 36, S - 462 - q * 130)), _pinta(7, (int(190 * (1 - q)) << 24) | 0x888888))
     elif nombre == "microbios":
         for j in range(8):
             a = j * .785 + t * .5
@@ -455,4 +546,4 @@ def suceso(c, e, nombre, t, T, x, cabeza, texto_fn, acc):
 
 
 SUCESOS = ("ninguno", "caida", "caida_frenada", "objeto_cae", "derrame", "fuego", "electricidad", "idea", "dinero", "estres", "corazon",
-           "crecimiento", "engranajes", "alerta", "microbios")
+           "crecimiento", "engranajes", "alerta", "microbios", "mosquitos", "sol", "tormenta", "gas", "trafico", "salpica")
