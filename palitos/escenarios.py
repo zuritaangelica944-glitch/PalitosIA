@@ -442,11 +442,12 @@ def suceso(c, e, nombre, t, T, x, cabeza, texto_fn, acc):
                 lin(c, [(x0, y0), (x0 + 34, y0 - 42), (x0 + 12, y0 - 50), (x0 + 52, y0 - 104)], 9, 0xFFFFC21A)
         ico(c, "high voltage", x + 270, cabeza + 60, 190 * (1 + .05 * sin(t * 14)), 1, 0, min(1, t * 1.6))
     elif nombre == "idea":
-        ico(c, "light bulb", x, cabeza - 105, 170 * (1 + .05 * sin(t * 5)), 1, 0, min(1, max(0, k) * 2))
+        x, cabeza = x + 215, cabeza + 120
+        ico(c, "light bulb", x, cabeza - 105, 120 * (1 + .05 * sin(t * 5)), 1, 0, min(1, max(0, k) * 2))
         if k > .5:
             for j in range(8):
                 a = j * math.pi / 4 + t * .5
-                lin(c, [(x + 105 * math.cos(a), cabeza - 115 + 105 * sin(a)), (x + 138 * math.cos(a), cabeza - 115 + 138 * sin(a))], 7, 0xFFFFC21A)
+                lin(c, [(x + 80 * math.cos(a), cabeza - 110 + 80 * sin(a)), (x + 104 * math.cos(a), cabeza - 110 + 104 * sin(a))], 7, 0xFFFFC21A)
     elif nombre == "dinero":
         for j in range(12):
             y = (j * 173 + t * (240 + j * 11)) % (S - 60)

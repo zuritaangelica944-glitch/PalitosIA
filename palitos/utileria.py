@@ -191,6 +191,23 @@ def medico_f(c, t):
     _ico(c, "red heart", -35, -72, 15 * b)
 
 
+def vacunan_d(c, t):
+    Muneco([(0, "pone_vacuna", "feliz")], 3, .4, {"bata"}).pintar(c, 44, 0, 100, t, 0, -1)
+
+
+def vacunan_f(c, t):
+    k = suave((t - .4) / .6)
+    x = 15 - 5 * k  # la jeringa entra despacio
+    _l(c, [(x - 3, -46), (x + 3, -46)], 1)
+    _r(c, x + 3, -48, 11, 4, 0xFFEAF6FC, .8, 1)
+    _r(c, x + 3.6, -47.4, 9.5 * (1 - .75 * suave((t - 1) / 1.4)), 2.8, 0xFF5BB8F5, .4, 0)
+    _l(c, [(x + 14, -46), (x + 18, -46)], 1.3)
+    _l(c, [(x + 18, -48.4), (x + 18, -43.6)], 1.5)
+    k = suave((t - 2.4) / .5)
+    if k:
+        _ico(c, "shield", -45, -80, 19 * k * (1 + .06 * sin(t * 5)))
+
+
 def abraza_d(c, t):
     Muneco([(0, "abraza", "feliz")], 1, .5).pintar(c, 27, 0, 93, t, 0, -1)
 
@@ -293,6 +310,7 @@ def nevera_d(c, t):
 # acción: (detrás, delante, dx, dy, escala del muñeco)
 UTILERIA = {"maneja": (maneja_d, maneja_f, -5, -14, .80), "cocina": (cocina_d, cocina_f, -6, 0, 1), "lava": (lava_d, lava_f, -4, 0, 1), "duerme_cama": (cama_d, cama_f, 24, -15, .92),
             "abre_ventana": (ventana_d, None, -8, 0, 1), "sale": (puerta_d, None, 0, 0, 1), "escaleras": (escalera_d, None, 0, 0, .82), "medico": (medico_d, medico_f, -14, 0, 1),
+            "vacunan": (vacunan_d, vacunan_f, -14, 0, 1),
             "abraza": (abraza_d, abraza_f, -6, 0, 1), "come": (None, come_f, -12, 0, 1), "computador": (None, computador_f, -8, 0, 1), "nada": (nada_d, nada_f, 0, -8, .95),
             "presenta": (pizarra_d, None, -16, 0, 1), "nevera": (nevera_d, None, -10, 0, 1)}
 
@@ -357,6 +375,7 @@ def actuar_con(c, m, pose, x, suelo, alto, t, tp, boca, W):
 
 # ------------------------------------------------------------------ qué acción pide cada frase
 REGLAS = [(re.compile(r), p) for r, p in [
+    (r"\b(la vacuna les|ponte la vacuna|vacunarte|vacunate|vacunarse|los refuerzos|el refuerzo|cuando te vacunas)\b", "vacunan"),
     (r"\b(al volante|manejando|manejes|maneja|conduc\w+|arrancar|sesenta por hora|cincuenta por hora|el carro se detiene|el carro frena|acompanante|cinturon|ir atras|abrochad\w+|leer un mensaje|suena el celular|hablar manejando)\b", "maneja"),
     (r"\b(lavate las manos|lavarse|lavate|antes de comer o cocinar|jabon|frota al menos|bajo agua fresca|enjuaga|no te seques)\b", "lava"),
     (r"\b(a la nevera|de la nevera|descongel\w+)\b", "nevera"),
@@ -377,3 +396,20 @@ REGLAS = [(re.compile(r), p) for r, p in [
 def accion_de(frase):
     n = _norm(frase)
     return next((p for r, p in REGLAS if r.search(n)), None)
+
+
+# ------------------------------------------------------------------ dónde duele
+PARTES = [(re.compile(r), p) for r, p in [
+    (r"\b(pecho|corazon|infarto)\b", "duele_pecho"), (r"\b(barriga|estomago|abdomen|colico|vomito|nauseas|comida)\b", "duele_barriga"), (r"\b(brazo|hombro|codo)\b", "duele_brazo"),
+    (r"\b(muneca|mano|manos|dedos?|piel|ardor|arde|quema\w*)\b", "duele_mano"), (r"\b(cabeza|casco|ojos|mandibula|oidos?|muela|migrana)\b", "duele_cabeza"),
+    (r"\b(espalda|columna|cintura|discos|cadera|musculos|huesos)\b", "duele")]]
+
+
+def donde_duele(frase, escena=""):
+    """La pose de dolor según la parte del cuerpo de la que se habla: primero la frase, luego el resto de la escena."""
+    for x in (frase, escena):
+        n = _norm(x)
+        h = [(m.start(), p) for r, p in PARTES for m in [r.search(n)] if m]
+        if h:
+            return min(h)[1]
+    return "duele"

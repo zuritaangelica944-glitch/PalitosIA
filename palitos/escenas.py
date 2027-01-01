@@ -9,7 +9,7 @@ from .actuacion import acto_de, actuar, por_frases
 from .dibujos import RECURSOS, buscar, dibujo, recortar, _norm, _raiz
 from .escenarios import LUGARES, SUCESOS, ico, pintar_lugar, suceso, suceso_altura
 from .nombrados import de_mano, nombrado
-from .utileria import UTILERIA, accion_de, actuar_con, despedir
+from .utileria import UTILERIA, accion_de, actuar_con, donde_duele, despedir
 from .muneco import EMOCION_DE, Muneco, TINTA, _pinta, suave
 
 PAPEL = 0xFFFDFCF7
@@ -153,6 +153,11 @@ class Escena:
                     sig = next((x for x in self.frases if x[0] >= f[1]), None)
                     if sig and not any(sig[0] - .3 <= x[0] < sig[1] for x in g) and not accion_de(sig[3]):
                         g.append((sig[0] - .12, "explica", "feliz"))
+        todo = self.d.get("titulo", "") + " " + self.d.get("narracion", "")
+        for i, x in enumerate(g):
+            if x[1] == "duele":
+                f = next((f for f in self.frases if f[0] - .35 <= x[0] < f[1]), None)
+                g[i] = (x[0], donde_duele(f[3] if f else "", todo), *x[2:])
         return sorted(g, key=lambda x: x[0])
 
     def mirar(self, t):
@@ -580,7 +585,7 @@ class Actua(Escena):
                      objeto=self.objeto() if m is self.prota and a not in ("escribe", "levanta_mal", "levanta_bien", "empuja", "trepa", "duerme") else None, sombra=a != "trepa")
         if a == "levanta_mal":
             _dolor(c, cx - alto * .02, S - alto * .50, t)
-        if not detras:
+        if not detras and not (self.suc == "idea" and self.ocupado(t)):
             suceso(c, self, self.suc, t, self.dur, cx, cabeza, texto, self.acc)
         if a == "duerme":
             for i in range(3):

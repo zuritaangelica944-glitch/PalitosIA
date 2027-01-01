@@ -125,7 +125,7 @@ def _lista(x, a, b):
     return {"type": "array", "items": x, "minItems": a, "maxItems": b}
 
 
-GESTOS = [p for p in POSES if p not in ("ausculta", "cae", "trepa", "duerme", "sentado", "escribe", "patea", "levanta_mal", "levanta_bien", "resbala", "quieto")]
+GESTOS = [p for p in POSES if not p.startswith("duele_") and p not in ("ausculta", "pone_vacuna", "cae", "trepa", "duerme", "sentado", "escribe", "patea", "levanta_mal", "levanta_bien", "resbala", "quieto")]
 _ELEM = _obj(dibujo=_S, texto=_S)
 _ESCENA = _obj(tipo={"type": "string", "enum": ["actua", "mal_bien", "explica", "pasos", "compara", "dato", "dialogo"]},
                titulo=_S, narracion=_S, elementos=_lista(_ELEM, 1, 4),
@@ -213,7 +213,7 @@ En cada escena:
 - Nunca escribas las palabras «texto» ni «letrero» como contenido.
 - fondo: el lugar donde ocurre. altura = andamio alto; obra = construcción; bodega = estantes con cajas.
 - actos: el gesto del personaje en CADA frase de la narración, en orden (en "pasos", uno por paso). Debe representar lo que esa frase dice: si dice que llames, telefono; que limpies, limpia; que no lo hagas, niega; que revises, revisa.
-  Acciones completas con su escenario: maneja (dentro del carro), cocina, lava (se lava las manos), duerme_cama, abre_ventana, sale (por la puerta), escaleras, medico (en consulta), abraza, come, computador, nada, presenta (gráfica en tablero), nevera.
+  Acciones completas con su escenario: maneja (dentro del carro), cocina, lava (se lava las manos), duerme_cama, abre_ventana, sale (por la puerta), escaleras, medico (en consulta), vacunan (le ponen una vacuna), abraza, come, computador, nada, presenta (gráfica en tablero), nevera.
 - suceso: lo que pasa alrededor. caida = se cae de un andamio; caida_frenada = el arnés lo sostiene; objeto_cae = le cae una herramienta; derrame = charco; también fuego, electricidad, idea, dinero, estres, corazon, crecimiento, engranajes, alerta, microbios, mosquitos, sol (quemadura solar), tormenta (rayos), gas (gas tóxico o humo), trafico (carros pasando), salpica (agua hirviendo). Usa "ninguno" si no aplica.
 - accesorios: ropa o equipo del personaje en esa escena (vacío si no aplica).
 - objeto: en inglés, lo que lleva en la mano, o vacío.

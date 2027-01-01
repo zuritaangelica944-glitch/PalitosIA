@@ -230,6 +230,39 @@ def duele(t):
     return _p((-46, 40 + 3 * o), (30, 12), pi=(-16, -4), pd=(22, -6), lean=24 + 2 * o, cab=10 + 3 * o)
 
 
+def duele_cabeza(t):
+    o = _oscila(t, 1.1)
+    return _p((-112 + 2 * o, -196), (112 - 2 * o, 196), pi=(-12, -4), pd=(16, 2), lean=5 + 2 * o, cab=9 + 4 * o)
+
+
+def duele_pecho(t):
+    o = _oscila(t, 1.3)
+    return _p((-34, 20 + 3 * o), (48, 262 + 4 * o), pi=(-16, -2), pd=(24, -6), lean=13 + 2 * o, cab=10 + 2 * o)
+
+
+def duele_barriga(t):
+    o = _oscila(t, 1.2)
+    return _p((-38, 62 + 3 * o), (52, -58 - 3 * o), pi=(-8, -14), pd=(28, -10), lean=20 + 3 * o, cab=12 + 2 * o)
+
+
+def duele_brazo(t):
+    o = _oscila(t, 1.3)
+    return _p((-22, 104 + 4 * o), (26, 16), pi=(-10, -2), pd=(14, 2), lean=4, cab=10 + 3 * o)
+
+
+def duele_mano(t):
+    o = _oscila(t, 2.2)
+    return _p((30, 92 + 5 * o), (64, 104 + 6 * o), pi=(-12, -4), pd=(16, 2), lean=9 + 2 * o, cab=12)
+
+
+def vacunan(t):
+    return _p((-24, 14), (24, 30), pi=(74, 0), pd=(86, 4), cab=-6 + 3 * _oscila(t, .5))
+
+
+def pone_vacuna(t):
+    return _p((-22, 30), (50, 84 + 5 * _oscila(t, .5)), lean=7, cab=8)
+
+
 def estira(t):
     o = _oscila(t, .42)
     return _p((-76 - 24 * o, -160 + 6 * o), (76 - 24 * o, 160 + 6 * o), lean=17 * o, cab=9 * o)
@@ -338,7 +371,7 @@ def nevera(t):
 
 POSES = dict(maneja=maneja, cocina=cocina, lava=lava, duerme_cama=duerme_cama, abre_ventana=abre_ventana, sale=sale, escaleras=escaleras, medico=medico, ausculta=ausculta,
              abraza=abraza, come=come, computador=computador, nada=nada, presenta=presenta, nevera=nevera, niega=niega, limpia=limpia, frota=frota, respira=respira, revisa=revisa, escucha=escucha, anota=anota, lee=lee, martilla=martilla, bebe=bebe,
-             suda=suda, duele=duele, estira=estira, bosteza=bosteza, manipula=manipula, pide_ayuda=pide_ayuda, conversa=conversa, cuenta_dinero=cuenta_dinero,
+             suda=suda, duele=duele, duele_cabeza=duele_cabeza, duele_pecho=duele_pecho, duele_barriga=duele_barriga, duele_brazo=duele_brazo, duele_mano=duele_mano, vacunan=vacunan, pone_vacuna=pone_vacuna, estira=estira, bosteza=bosteza, manipula=manipula, pide_ayuda=pide_ayuda, conversa=conversa, cuenta_dinero=cuenta_dinero,
              corazon=corazon, cae=cae, trepa=trepa, escribe=escribe, levanta_mal=levanta_mal, levanta_bien=levanta_bien, resbala=resbala, telefono=telefono, empuja=empuja,
              quieto=quieto, explica=explica, senala=senala, senala_arriba=senala_arriba, piensa=piensa, saluda=saluda,
              celebra=celebra, triste=triste, asustado=asustado, duda=duda, camina=camina, corre=corre, baila=baila,
@@ -444,7 +477,7 @@ class Muneco:
         c.rotate(giro)
         w = 1.75
         tinta = _pinta(w)
-        if pose in ("sentado", "escribe", "medico", "come", "computador"):
+        if pose in ("sentado", "escribe", "medico", "vacunan", "come", "computador"):
             c.drawPath(_linea([(-9, 1.6), (13, 1.6)]), _pinta(2.4, 0xFF8A5A34))
             c.drawPath(_linea([(-7, 2), (-9, base - 1)]), _pinta(1.8, 0xFF8A5A34))
             c.drawPath(_linea([(11, 2), (13, base - 1)]), _pinta(1.8, 0xFF8A5A34))
@@ -492,6 +525,13 @@ class Muneco:
                 a = math.radians(150 + i * 26)
                 r = 7 + 1.5 * s(t * 11)
                 c.drawPath(_linea([(r * cs(a) + 2, r * s(a) - 9), ((r + 6) * cs(a) + 2, (r + 6) * s(a) - 9)]), _pinta(1.9, 0xFFE5402F))
+        elif pose.startswith("duele_"):
+            ox, oy, a0 = {"duele_cabeza": (cuello[0] + 2, cuello[1] - RY * 2 - 3, 215), "duele_pecho": (hombro[0] - 1, hombro[1] + 6, 145), "duele_barriga": (4, -9, 140),
+                          "duele_brazo": (bd[1][0], bd[1][1], -40), "duele_mano": (bd[2][0], bd[2][1], -75)}[pose]
+            for i in range(4):
+                a = math.radians(a0 + i * 26)
+                r = 7 + 1.5 * s(t * 11)
+                c.drawPath(_linea([(r * cs(a) + ox, r * s(a) + oy), ((r + 6) * cs(a) + ox, (r + 6) * s(a) + oy)]), _pinta(1.9, 0xFFE5402F))
         elif pose == "respira":
             q = (t / 3.6) % 1
             for i in range(3):
