@@ -324,6 +324,22 @@
    "vertical": true,
    "version": "video-24-1",
    "programado": 1799082000
+  },
+  {
+   "fecha": 1798777124,
+   "medidas": [],
+   "tema": "Qué hacer si empieza un incendio en el trabajo",
+   "categoria": "riesgos",
+   "gancho": "pregunta",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El humo llega antes que el fuego",
+   "segundos": 72.7,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-25-1",
+   "programado": 1799103600
   }
  ],
  "aprendido": {
