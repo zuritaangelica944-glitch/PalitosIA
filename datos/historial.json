@@ -356,6 +356,22 @@
    "vertical": true,
    "version": "video-26-1",
    "programado": 1799150400
+  },
+  {
+   "fecha": 1798779162,
+   "medidas": [],
+   "tema": "Dengue: el mosquito nace en tu propia casa",
+   "categoria": "vida",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "El criadero está en tu patio",
+   "segundos": 74.4,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-27-1",
+   "programado": 1799168400
   }
  ],
  "aprendido": {
