@@ -468,6 +468,22 @@
    "vertical": true,
    "version": "video-34-1",
    "programado": 1799341200
+  },
+  {
+   "fecha": 1798785431,
+   "medidas": [],
+   "tema": "Antibióticos: por qué no sirven para la gripa",
+   "categoria": "vida",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "La pastilla que no era",
+   "segundos": 73.3,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-35-1",
+   "programado": 1799362800
   }
  ],
  "aprendido": {
