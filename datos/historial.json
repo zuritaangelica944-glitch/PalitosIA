@@ -404,6 +404,22 @@
    "vertical": true,
    "version": "video-29-1",
    "programado": 1799236800
+  },
+  {
+   "fecha": 1798781794,
+   "medidas": [],
+   "tema": "Qué es el flujo de caja y por qué quiebra negocios rentables",
+   "categoria": "empresa",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Vendía mucho y quebró",
+   "segundos": 75.4,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-30-1",
+   "programado": 1799254800
   }
  ],
  "aprendido": {
