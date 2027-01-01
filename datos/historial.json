@@ -516,6 +516,22 @@
    "vertical": true,
    "version": "video-37-1",
    "programado": 1799427600
+  },
+  {
+   "fecha": 1798788647,
+   "medidas": [],
+   "tema": "Mezclar productos de limpieza puede intoxicarte",
+   "categoria": "vida",
+   "gancho": "reto",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Más limpio no es mezclar",
+   "segundos": 74.2,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-38-1",
+   "programado": 1799449200
   }
  ],
  "aprendido": {
