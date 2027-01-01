@@ -452,6 +452,22 @@
    "vertical": true,
    "version": "video-33-1",
    "programado": 1799323200
+  },
+  {
+   "fecha": 1798784553,
+   "medidas": [],
+   "tema": "Correos falsos: cómo roban a las empresas con un solo clic",
+   "categoria": "empresa",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Un clic que cuesta millones",
+   "segundos": 73.0,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-34-1",
+   "programado": 1799341200
   }
  ],
  "aprendido": {
