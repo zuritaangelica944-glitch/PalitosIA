@@ -159,6 +159,22 @@
    "vertical": true,
    "version": "video-11-1",
    "programado": 1798930800
+  },
+  {
+   "fecha": 1798766363,
+   "medidas": [],
+   "tema": "Lavarse las manos bien: los veinte segundos que importan",
+   "categoria": "salud",
+   "gancho": "pregunta",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Veinte segundos contra los gérmenes",
+   "segundos": 60.5,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-12-1",
+   "programado": 1798977600
   }
  ],
  "aprendido": {
