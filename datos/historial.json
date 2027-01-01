@@ -196,6 +196,22 @@
    "vertical": true,
    "version": "video-13-1",
    "programado": 1798844400
+  },
+  {
+   "fecha": 1798768699,
+   "medidas": [],
+   "tema": "La matriz de Eisenhower: urgente no es lo mismo que importante",
+   "categoria": "empresa",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Ocupado no es productivo",
+   "segundos": 74.3,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-15-1",
+   "programado": 1798891200
   }
  ],
  "aprendido": {
