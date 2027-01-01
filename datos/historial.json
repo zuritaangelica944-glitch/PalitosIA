@@ -612,6 +612,22 @@
    "vertical": true,
    "version": "video-44-1",
    "programado": 1799600400
+  },
+  {
+   "fecha": 1798794235,
+   "medidas": [],
+   "tema": "Cigarrillo y vapeo: qué pasa cuando lo dejas",
+   "categoria": "vida",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Veinte minutos después del último",
+   "segundos": 77.6,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-45-1",
+   "programado": 1799622000
   }
  ],
  "aprendido": {
