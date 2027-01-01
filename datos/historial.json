@@ -916,6 +916,22 @@
    "vertical": true,
    "version": "video-69-1",
    "programado": 1800205200
+  },
+  {
+   "fecha": 1798841224,
+   "medidas": [],
+   "tema": "Por qué el plátano se pone marrón: la ciencia del oscurecimiento y cómo frenarlo.",
+   "categoria": "educacion",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "¿Por qué se pone marrón el plátano?",
+   "segundos": 123.9,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-70-1",
+   "programado": 1800226800
   }
  ],
  "aprendido": {
