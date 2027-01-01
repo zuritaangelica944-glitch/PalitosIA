@@ -532,6 +532,22 @@
    "vertical": true,
    "version": "video-38-1",
    "programado": 1799449200
+  },
+  {
+   "fecha": 1798789644,
+   "medidas": [],
+   "tema": "Qué hacer si te quemas en la cocina",
+   "categoria": "vida",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Lo que nunca debes ponerle a una quemadura",
+   "segundos": 72.8,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-39-1",
+   "programado": 1799496000
   }
  ],
  "aprendido": {
