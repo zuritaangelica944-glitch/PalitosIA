@@ -179,7 +179,7 @@
    "voz": "qwen",
    "vertical": true,
    "version": "video-12-1",
-   "programado": 1798822800
+   "programado": 1800032400
   },
   {
    "fecha": 1798767112,
@@ -820,6 +820,22 @@
    "vertical": true,
    "version": "video-61-1",
    "programado": 1800014400
+  },
+  {
+   "fecha": 1798824348,
+   "medidas": [],
+   "tema": "Por qué el pan se pone duro? La ciencia detrás del enranciamiento y cómo conservarlo más tiempo.",
+   "categoria": "vida",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Por qué se endurece el pan? La ciencia al rescate",
+   "segundos": 100.5,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-62-1",
+   "programado": 1800054000
   }
  ],
  "aprendido": {
