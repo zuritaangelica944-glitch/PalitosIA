@@ -628,6 +628,22 @@
    "vertical": true,
    "version": "video-45-1",
    "programado": 1799622000
+  },
+  {
+   "fecha": 1798795181,
+   "medidas": [],
+   "tema": "Señales de un infarto: no esperes a que se pase",
+   "categoria": "vida",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Pensó que era gastritis",
+   "segundos": 73.3,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-46-1",
+   "programado": 1799668800
   }
  ],
  "aprendido": {
