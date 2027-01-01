@@ -8,6 +8,8 @@ import skia
 from .actuacion import acto_de, actuar, por_frases
 from .dibujos import RECURSOS, buscar, dibujo, recortar, _norm, _raiz
 from .escenarios import LUGARES, SUCESOS, ico, pintar_lugar, suceso, suceso_altura
+from .nombrados import de_mano, nombrado
+from .utileria import UTILERIA, accion_de, actuar_con, despedir
 from .muneco import EMOCION_DE, Muneco, TINTA, _pinta, suave
 
 PAPEL = 0xFFFDFCF7
@@ -112,6 +114,7 @@ class Escena:
     def __init__(self, d, frases, dur, W, H, num, fps):
         self.d, self.frases, self.dur, self.W, self.H, self.num, self.fps = d, frases, dur, W, H, num, fps
         self.v = H > W
+        self._nombra = None
         self.acento = ACENTOS[num % len(ACENTOS)]
         self.titulo = limpio(d.get("titulo", ""))
         self.arriba = 330 if self.v else 190
@@ -140,8 +143,17 @@ class Escena:
         return out
 
     def actuacion(self, inicio, base):
-        actos = self.d.get("actos") or []
-        return por_frases(actos, self.frases, inicio) if actos else actuar(self.palabras(), inicio, base, 1.7)
+        actos = list(self.d.get("actos") or [])
+        g = por_frases(actos, self.frases, inicio) if actos else actuar(self.palabras(), inicio, base, 1.7)
+        if self.d.get("suceso") in (None, "", "ninguno", "alerta", "idea", "corazon", "estres", "microbios", "trafico"):
+            for f in self.frases:  # si la frase describe una acción completa, esa manda
+                a = accion_de(f[3]) if f[2] == "N" else None
+                if a:
+                    g = [x for x in g if not f[0] - .3 <= x[0] < f[1]] + [(max(0, f[0] - .12), a, "serio" if a in ("maneja", "sale", "medico") else "feliz")]
+                    sig = next((x for x in self.frases if x[0] >= f[1]), None)
+                    if sig and not any(sig[0] - .3 <= x[0] < sig[1] for x in g) and not accion_de(sig[3]):
+                        g.append((sig[0] - .12, "explica", "feliz"))
+        return sorted(g, key=lambda x: x[0])
 
     def mirar(self, t):
         """Los ojos viajan al dibujo que acaba de aparecer y luego vuelven."""
@@ -185,6 +197,7 @@ class Escena:
         self.acc = set(self.d.get("accesorios") or [])
         self.prota = Muneco(self.guion_prota(), self.d.get("estilo", 0), self.num * .7, self.acc)
         self.prota.mirada = self.mirar
+        self.prota.en_mano = self.en_mano
 
     def sonar_elementos(self):
         for e in self.elem:
@@ -223,15 +236,67 @@ class Escena:
     def lugar(self):
         return self.d.get("fondo") or "nada"
 
+    def nombrar(self):
+        """[(t, dibujo)]: lo que la voz nombra y todavía no está en pantalla, en el momento en que lo dice."""
+        if self._nombra is None:
+            ya = {e["dib"].nombre for e in self.elem if e["dib"]}
+            out = []
+            for t, p in self.palabras():
+                n = nombrado(p, self.lugar())
+                h = buscar(n) if n else None
+                if h and dibujo(h).nombre not in ya:
+                    ya.add(dibujo(h).nombre)
+                    out.append((max(.2, t - .15), dibujo(h)))
+            self._nombra = out
+        return self._nombra
+
     def adornos(self, c, t, puntos):
-        """Dibujos pequeños del contexto que van apareciendo alrededor."""
-        fin = max(1.5, self.dur - 2)
-        for i, (n, (x, y, lado)) in enumerate(zip(self.d.get("decorado") or [], puntos)):
-            k = (t - .5 - fin * .75 * i / 4) / .8
-            if k > 0:
-                h = buscar(n)
-                if h:
-                    dibujo(h).vivo(c, x, y, lado, k, t + i * .7)
+        """Cada cosa que se nombra aparece al lado del muñeco; si se acaban los puestos, reemplaza a la más vieja."""
+        if not puntos:
+            return
+        vivos = {}
+        for i, (t0, d) in enumerate(self.nombrar()):
+            if t >= t0:
+                vivos[i % len(puntos)] = (t0, d)
+        for i, (t0, d) in vivos.items():
+            x, y, lado = puntos[i]
+            k = t - t0
+            z = rebote(k / .4)
+            c.drawCircle(x, y, lado * .60 * z, _pinta(1, 0xD9FFFFFF, True))
+            d.vivo(c, x, y, lado * .86, k / .55, k)
+
+    def en_mano(self, pose, t, normal):
+        """Lo que sostiene depende de la escena."""
+        if pose == "manipula":
+            cerca = [e for e in self.elem if e["dib"] and e["t"] - .5 <= t and de_mano(e["dib"].nombre)]
+            if cerca:
+                return cerca[-1]["dib"].nombre
+            return "wrench" if self.lugar() in ("fabrica", "obra", "altura") else None
+        if pose == "limpia":
+            dice = _norm(" ".join(f[3] for f in self.frases if f[0] - .3 <= t <= f[1] + .3))
+            return "broom" if re.search(r"piso|derram|barr|trape|patio|pasillo|camino|tapete|limpieza", dice) or self.lugar() in ("fabrica", "bodega", "calle", "obra") else "sponge"
+        return normal
+
+    def pintar_prota(self, c, x, alto, t, objeto=None, m=None):
+        """El muñeco, con lo que necesite para la acción que está haciendo."""
+        m = m or self.prota
+        g = m.guion
+        i = max([j for j, q in enumerate(g) if q[0] <= t], default=0)
+        if g[i][1] in UTILERIA:
+            actuar_con(c, m, g[i][1], x, self.suelo, alto, t, t - g[i][0], self.boca(t), self.W)
+        elif i and g[i - 1][1] in UTILERIA and t - g[i][0] < .35:
+            despedir(c, m, g[i - 1][1], x, self.suelo, alto, t, t - g[i][0], self.boca(t), self.W, objeto)
+        else:
+            m.pintar(c, x, self.suelo, alto, t, self.boca(t), objeto=objeto)
+
+    def haciendo_ahora(self, t):
+        g = self.prota.guion
+        return g[max([j for j, q in enumerate(g) if q[0] <= t], default=0)][1]
+
+    def ocupado(self, t):
+        g = self.prota.guion
+        i = max([j for j, q in enumerate(g) if q[0] <= t], default=0)
+        return g[i][1] in UTILERIA
 
     def pintar_titulo(self, c, t):
         if not self.titulo:
@@ -431,8 +496,8 @@ class Explica(Escena):
                 k += 1
         S = self.suelo
         if self.v:
-            self.adornos(c, t, [(125, S - 320, 150), (W - 125, S - 320, 150), (175, S - 95, 150), (W - 175, S - 95, 150)])
-        self.prota.pintar(c, px, self.suelo, alto, t, self.boca(t), objeto=self.objeto())
+            self.adornos(c, t, [(112, S - 360, 150), (W - 112, S - 360, 150)] if self.ocupado(t) else [(135, S - 330, 170), (W - 135, S - 330, 170), (170, S - 110, 160), (W - 170, S - 110, 160)])
+        self.pintar_prota(c, px, alto, t, self.objeto())
 
 
 class Actua(Escena):
@@ -477,7 +542,7 @@ class Actua(Escena):
         if self.v:
             for i, e in enumerate(el):
                 self.pintar_elemento(c, e, W * ((i + .5) / len(el)), 545, 270 if len(el) > 1 else 320, t, W * .42 if len(el) > 1 else W * .8, 54)
-            self.adornos(c, t, [(115, S - 330, 145), (W - 115, S - 330, 145), (130, S - 95, 140), (W - 130, S - 95, 140)][:4 if solo and self.suc in ("ninguno", "idea", "alerta", "objeto_cae") else 0])
+            self.adornos(c, t, ([(120, S - 620, 170), (W - 120, S - 620, 170)] if self.ocupado(t) else [(130, S - 370, 185), (W - 130, S - 370, 185), (160, S - 120, 170), (W - 160, S - 120, 170)]) if solo and self.suc in ("ninguno", "idea", "alerta", "objeto_cae") else [(120, S - 620, 160), (W - 120, S - 620, 160)] if not el else [])
         else:
             for i, e in enumerate(el):
                 self.pintar_elemento(c, e, W * (.84 if i == 0 else .16), 480, 300, t, W * .27, 60)
@@ -485,7 +550,7 @@ class Actua(Escena):
         if a in ("camina", "corre"):
             cx = -200 + (W / 2 + 200) * suave(min(1, t / (2.0 if a == "camina" else 1.2)))
         detras = self.suc in ("sol", "tormenta", "trafico", "derrame", "fuego", "dinero", "engranajes", "crecimiento", "microbios")
-        if detras:
+        if detras and not (self.suc == "trafico" and self.haciendo_ahora(t) == "maneja"):
             suceso(c, self, self.suc, t, self.dur, cx, cabeza, texto, self.acc)
         if a == "escribe":  # su escritorio
             c.drawRect(skia.Rect.MakeXYWH(cx + alto * .16, S - alto * .37, alto * .52, 16), _pinta(1, 0xFFB98A5E, True))
@@ -508,6 +573,9 @@ class Actua(Escena):
         for i, m in enumerate(grupo):
             x = cx + (i - (len(grupo) - 1) / 2) * sep
             y = S - (90 + 40 * math.sin(t * .8)) if a == "trepa" else S
+            if m is self.prota and (self.ocupado(t) or self.ocupado(t - .35)):
+                self.pintar_prota(c, x, alto * .92, t)
+                continue
             m.pintar(c, x + (alto * .3 if a == "duerme" else 0), y, alto * (1 if m is self.prota else .92), t, self.boca(t) if m is self.prota else 0,
                      objeto=self.objeto() if m is self.prota and a not in ("escribe", "levanta_mal", "levanta_bien", "empuja", "trepa", "duerme") else None, sombra=a != "trepa")
         if a == "levanta_mal":
@@ -596,10 +664,15 @@ class Pasos(Escena):
         fijos = self.d.get("actos") or []
         for n, e in enumerate(self.elem):  # el gesto sale del letrero del paso o de lo que se narra en ese momento
             dichas = [p for t, p in self.palabras() if e["t"] - .4 <= t < e["t"] + 2.6]
+            frase = next((f[3] for f in self.frases if f[0] - .5 <= e["t"] + .6 < f[1] + .3), "")
+            comp = accion_de(e["texto"]) or accion_de(frase)
             a = next((x for x in map(acto_de, _norm(e["texto"]).split() + dichas) if x and x[0] not in ("niega", "camina", "corre")), None) or ("senala_arriba", "feliz")
             if n < len(fijos):
                 a = (fijos[n], "feliz")
+            if comp:
+                a = (comp, "feliz")
             self.haciendo.append(Muneco([(0, a[0], a[1])], self.d.get("estilo", 0), 0, ac))
+            self.haciendo[-1].en_mano = self.en_mano
 
     def contenido(self, c, t):
         W, n, el = self.W, len(self.elem), self.elem
@@ -625,7 +698,6 @@ class Pasos(Escena):
                     texto(c, e["texto"], 480, cy, W - 590, 3, 60, alfa=suave((k - .3) / .3), izq=True, centrar_v=True)
             xs = [W * (.2 + .6 * i / max(1, n - 1)) for i in range(n)]
             alto = 330
-            self.adornos(c, t, [(W - 110, self.suelo - 70, 120)])
         else:
             an = (W - 120) / n
             lado = min(an * .72, 330)
@@ -650,7 +722,7 @@ class Pasos(Escena):
             llega = el[i]["t"] + dura
             m.guion = [(0, "camina", "feliz"), (llega, *m.guion[-1][1:])]
             m.semilla = abs(xs[i] - ini) / (alto * .78) / .95 - llega
-            m.pintar(c, x, self.suelo, alto, t, self.boca(t))
+            self.pintar_prota(c, x, alto, t, m=m)
 
     def _numero(self, c, i, x, y, k):
         if k <= 0:
@@ -707,7 +779,10 @@ class Dato(Escena):
     def guion_prota(self):
         a = self.d.get("accion", "asustado")
         a = a if a not in ("explica", "quieto") else "asustado"
-        return [(0, "senala", "feliz"), (1.3, a, self.d.get("emocion") or EMOCION_DE.get(a, "feliz")), (3.4, "senala", "feliz")]
+        g = self.actuacion((0, "senala", "feliz"), "senala")
+        if len(g) == 1:
+            g += [(1.3, a, self.d.get("emocion") or EMOCION_DE.get(a, "feliz")), (3.4, "senala", "feliz")]
+        return g
 
     def contenido(self, c, t):
         W = self.W
@@ -748,7 +823,7 @@ class Dato(Escena):
                 texto(c, e["texto"], cx - an * .32 + lado * .62, y + lado / 2, an * .62, 3, 60, izq=True, centrar_v=True, alfa=suave((t - e["t"] - .3) / .3))
         elif el:
             texto(c, el[0]["texto"], cx, y, an, 2, 62, alfa=suave((t - el[0]["t"]) / .3))
-        self.prota.pintar(c, W * (.5 if self.v else .17), self.suelo, 420 if self.v else 540, t, self.boca(t))
+        self.pintar_prota(c, W * (.5 if self.v else .17), 420 if self.v else 540, t)
 
 
 class Dialogo(Escena):
@@ -829,7 +904,7 @@ class Resumen(Escena):
                 e["dib"].vivo(c, tx + lado / 2, cy, lado * .92, k / .8, k)
                 tx += lado + 24
             texto(c, e["texto"], tx, cy, x0 + an - tx, 2, 68, alfa=suave(k / .3), izq=True, centrar_v=True)
-        self.prota.pintar(c, W * (.5 if self.v else .17), self.suelo, 420 if self.v else 540, t, self.boca(t))
+        self.pintar_prota(c, W * (.5 if self.v else .17), 420 if self.v else 540, t)
 
 
 class Cierre(Escena):

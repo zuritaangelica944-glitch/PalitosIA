@@ -125,7 +125,7 @@ def _lista(x, a, b):
     return {"type": "array", "items": x, "minItems": a, "maxItems": b}
 
 
-GESTOS = [p for p in POSES if p not in ("cae", "trepa", "duerme", "sentado", "escribe", "patea", "levanta_mal", "levanta_bien", "resbala", "quieto")]
+GESTOS = [p for p in POSES if p not in ("ausculta", "cae", "trepa", "duerme", "sentado", "escribe", "patea", "levanta_mal", "levanta_bien", "resbala", "quieto")]
 _ELEM = _obj(dibujo=_S, texto=_S)
 _ESCENA = _obj(tipo={"type": "string", "enum": ["actua", "mal_bien", "explica", "pasos", "compara", "dato", "dialogo"]},
                titulo=_S, narracion=_S, elementos=_lista(_ELEM, 1, 4),
@@ -213,6 +213,7 @@ En cada escena:
 - Nunca escribas las palabras «texto» ni «letrero» como contenido.
 - fondo: el lugar donde ocurre. altura = andamio alto; obra = construcción; bodega = estantes con cajas.
 - actos: el gesto del personaje en CADA frase de la narración, en orden (en "pasos", uno por paso). Debe representar lo que esa frase dice: si dice que llames, telefono; que limpies, limpia; que no lo hagas, niega; que revises, revisa.
+  Acciones completas con su escenario: maneja (dentro del carro), cocina, lava (se lava las manos), duerme_cama, abre_ventana, sale (por la puerta), escaleras, medico (en consulta), abraza, come, computador, nada, presenta (gráfica en tablero), nevera.
 - suceso: lo que pasa alrededor. caida = se cae de un andamio; caida_frenada = el arnés lo sostiene; objeto_cae = le cae una herramienta; derrame = charco; también fuego, electricidad, idea, dinero, estres, corazon, crecimiento, engranajes, alerta, microbios, mosquitos, sol (quemadura solar), tormenta (rayos), gas (gas tóxico o humo), trafico (carros pasando), salpica (agua hirviendo). Usa "ninguno" si no aplica.
 - accesorios: ropa o equipo del personaje en esa escena (vacío si no aplica).
 - objeto: en inglés, lo que lleva en la mano, o vacío.
@@ -277,15 +278,7 @@ def ambientar(escenas, lugar, ficha=None):
                 e["accion"] = "explica"
         if e.get("fondo") in (None, "", "nada"):
             e["fondo"] = lugar
-        bolsa = AMBIENTE.get(e["fondo"], AMBIENTE["nada"])
-        dec = [d for d in dict.fromkeys(e.get("decorado") or []) if buscar(d) and d not in usados[-6:]]
-        while len(dec) < 4 and turno < 200:
-            x = bolsa[turno % len(bolsa)]
-            turno += 1
-            if x not in dec and (x not in usados[-3:] or turno > 60):
-                dec.append(x)
-        e["decorado"] = dec[:4]
-        usados += e["decorado"]
+        e["decorado"] = []  # los dibujos salen de lo que se nombra, no de un relleno
         if equipo and not e.get("accesorios") and e["tipo"] != "mal_bien":
             e["accesorios"] = equipo
         if e["tipo"] == "mal_bien" and equipo:

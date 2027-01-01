@@ -265,7 +265,79 @@ def corazon(t):
     return _p((-44, 74 - 3 * k), (44, -74 + 3 * k), cab=6, lean=1)
 
 
-POSES = dict(niega=niega, limpia=limpia, frota=frota, respira=respira, revisa=revisa, escucha=escucha, anota=anota, lee=lee, martilla=martilla, bebe=bebe,
+def maneja(t):
+    o = _oscila(t, .5)
+    return _p((40, 82 + 5 * o), (48, 88 - 5 * o), pi=(74, 20), pd=(84, 26), lean=-3, cab=2 * o)
+
+
+def cocina(t):
+    o = _oscila(t, .64)
+    return _p((-26, 10), (66 + 5 * o, 92 + 12 * o), lean=6, cab=7)
+
+
+def lava(t):
+    o = _oscila(t, 2)
+    return _p((44 + 3 * o, 84 - 7 * o), (52 - 3 * o, 80 + 7 * o), lean=7, cab=9)
+
+
+def duerme_cama(t):
+    return duerme(t)
+
+
+def abre_ventana(t):
+    k = suave(t % 1000 / 1)
+    o = _oscila(t, .3)
+    return _p((-38 - 16 * o, -60 - 30 * o), (84 + 6 * o, 112 + 8 * o), lean=4, cab=-4)
+
+
+def sale(t):
+    return camina(t, 1.05)
+
+
+def escaleras(t):
+    return camina(t, 1.45)
+
+
+def medico(t):
+    return _p((-20, 20), (22, 40), pi=(74, 0), pd=(86, 4), cab=3 * _oscila(t, .4))
+
+
+def ausculta(t):
+    o = _oscila(t, .5)
+    return _p((-28, 30), (58, 88 + 3 * o), lean=7, cab=7)
+
+
+def abraza(t):
+    o = _oscila(t, .45)
+    return _p((40, 76 + 4 * o), (84, 96 + 4 * o), lean=6 + 2 * o, cab=7)
+
+
+def come(t):
+    k = .5 - .5 * cs(t * 2 * math.pi / 2)
+    return _p((30, 70), (60, 70 + 138 * k), pi=(74, 0), pd=(88, 4), cab=6 - 6 * k, lean=3)
+
+
+def computador(t):
+    return escribe(t)
+
+
+def nada(t):
+    a = t * 2.6
+    return _p((100 + 70 * s(a), 100 + 70 * s(a - .6)), (100 + 70 * s(a + 3.14), 100 + 70 * s(a + 2.5)), pi=(-56 + 9 * s(t * 7), -62), pd=(-50 - 9 * s(t * 7), -58), lean=52, cab=-34)
+
+
+def presenta(t):
+    o = _oscila(t, .4)
+    return _p((-30, 24), (80 + 10 * o, 104 + 14 * o), lean=2, cab=5)
+
+
+def nevera(t):
+    o = _oscila(t, .4)
+    return _p((-22, -10), (74 + 6 * o, 96 + 6 * o), lean=7 + 2 * o, cab=6)
+
+
+POSES = dict(maneja=maneja, cocina=cocina, lava=lava, duerme_cama=duerme_cama, abre_ventana=abre_ventana, sale=sale, escaleras=escaleras, medico=medico, ausculta=ausculta,
+             abraza=abraza, come=come, computador=computador, nada=nada, presenta=presenta, nevera=nevera, niega=niega, limpia=limpia, frota=frota, respira=respira, revisa=revisa, escucha=escucha, anota=anota, lee=lee, martilla=martilla, bebe=bebe,
              suda=suda, duele=duele, estira=estira, bosteza=bosteza, manipula=manipula, pide_ayuda=pide_ayuda, conversa=conversa, cuenta_dinero=cuenta_dinero,
              corazon=corazon, cae=cae, trepa=trepa, escribe=escribe, levanta_mal=levanta_mal, levanta_bien=levanta_bien, resbala=resbala, telefono=telefono, empuja=empuja,
              quieto=quieto, explica=explica, senala=senala, senala_arriba=senala_arriba, piensa=piensa, saluda=saluda,
@@ -297,6 +369,7 @@ class Muneco:
     def __init__(self, guion, estilo=0, semilla=0.0, accesorios=()):
         self.acc = set(accesorios)
         self.mirada = None
+        self.en_mano = None
         self._desde = 0
         self.guion = sorted(guion, key=lambda g: g[0])
         self.estilo = estilo
@@ -371,7 +444,7 @@ class Muneco:
         c.rotate(giro)
         w = 1.75
         tinta = _pinta(w)
-        if pose in ("sentado", "escribe"):
+        if pose in ("sentado", "escribe", "medico", "come", "computador"):
             c.drawPath(_linea([(-9, 1.6), (13, 1.6)]), _pinta(2.4, 0xFF8A5A34))
             c.drawPath(_linea([(-7, 2), (-9, base - 1)]), _pinta(1.8, 0xFF8A5A34))
             c.drawPath(_linea([(11, 2), (13, base - 1)]), _pinta(1.8, 0xFF8A5A34))
@@ -392,14 +465,15 @@ class Muneco:
         c.save()
         c.translate(*cuello)
         c.rotate(cab + lean * .5)
-        self._cabeza(c, 0, -RY + .4, t, emo, boca, pose == "duerme", w)
+        self._cabeza(c, 0, -RY + .4, t, emo, boca, pose in ("duerme", "duerme_cama"), w)
         c.restore()
         if pose in ("piensa", "niega", "escucha", "bebe", "suda", "telefono", "bosteza", "pide_ayuda", "respira", "estira", "martilla", "celebra", "saluda", "carga", "senala_arriba", "asustado", "baila", "agachado"):
             self._brazos(c, bi, bd, tinta)
         from .actuacion import EN_MANO
         if pose in EN_MANO:  # el objeto con el que actúa
             n, lado, dx, dy, gi = EN_MANO[pose]
-            h = buscar(n)
+            n = self.en_mano(pose, t, n) if self.en_mano else n
+            h = buscar(n) if n else None
             if h:
                 m = bd[2]
                 k = suave((t - self._desde) / .25) if self._desde else 1
