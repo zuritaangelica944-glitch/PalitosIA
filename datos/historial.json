@@ -500,6 +500,22 @@
    "vertical": true,
    "version": "video-36-1",
    "programado": 1799409600
+  },
+  {
+   "fecha": 1798787534,
+   "medidas": [],
+   "tema": "El cinturón de seguridad: qué pasa en un choque",
+   "categoria": "vida",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Tu cuerpo no frena",
+   "segundos": 72.8,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-37-1",
+   "programado": 1799427600
   }
  ],
  "aprendido": {
