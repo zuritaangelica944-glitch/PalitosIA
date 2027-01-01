@@ -884,6 +884,22 @@
    "vertical": true,
    "version": "video-66-1",
    "programado": 1800140400
+  },
+  {
+   "fecha": 1798834105,
+   "medidas": [],
+   "tema": "Por qué los espejos se empañan?",
+   "categoria": "empresa",
+   "gancho": "reto",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "¿Por qué se empaña el espejo?",
+   "segundos": 114.7,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-67-1",
+   "programado": 1800187200
   }
  ],
  "aprendido": {
