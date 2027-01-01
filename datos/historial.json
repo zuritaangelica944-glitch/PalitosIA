@@ -340,6 +340,22 @@
    "vertical": true,
    "version": "video-25-1",
    "programado": 1799103600
+  },
+  {
+   "fecha": 1798778262,
+   "medidas": [],
+   "tema": "El interés compuesto explicado con una bola de nieve",
+   "categoria": "educacion",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "La bola de nieve del dinero",
+   "segundos": 73.2,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-26-1",
+   "programado": 1799150400
   }
  ],
  "aprendido": {
