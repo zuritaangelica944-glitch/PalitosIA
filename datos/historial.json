@@ -308,6 +308,22 @@
    "vertical": true,
    "version": "video-23-1",
    "programado": 1799064000
+  },
+  {
+   "fecha": 1798776244,
+   "medidas": [],
+   "tema": "Un cliente molesto es una segunda oportunidad",
+   "categoria": "empresa",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El cliente que sí te lo dijo",
+   "segundos": 72.8,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-24-1",
+   "programado": 1799082000
   }
  ],
  "aprendido": {
