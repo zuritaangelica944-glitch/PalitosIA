@@ -676,6 +676,22 @@
    "vertical": true,
    "version": "video-49-1",
    "programado": 1799708400
+  },
+  {
+   "fecha": 1798803176,
+   "medidas": [],
+   "tema": "Los cinco porqués: encuentra la causa y no el culpable",
+   "categoria": "empresa",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "¿Por qué pasó esto? Encuentra la raíz",
+   "segundos": 127.4,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-50-1",
+   "programado": 1799755200
   }
  ],
  "aprendido": {
