@@ -372,6 +372,22 @@
    "vertical": true,
    "version": "video-27-1",
    "programado": 1799168400
+  },
+  {
+   "fecha": 1798780007,
+   "medidas": [],
+   "tema": "Qué le hace el estrés a tu cuerpo",
+   "categoria": "salud",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "La alarma que no se apaga",
+   "segundos": 77.8,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-28-1",
+   "programado": 1799190000
   }
  ],
  "aprendido": {
