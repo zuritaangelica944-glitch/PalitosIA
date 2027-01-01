@@ -292,6 +292,22 @@
    "vertical": true,
    "version": "video-21-1",
    "programado": 1799017200
+  },
+  {
+   "fecha": 1798775119,
+   "medidas": [],
+   "tema": "Pausas activas: cinco minutos que tu cuerpo agradece",
+   "categoria": "salud",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Llevas horas sentado",
+   "segundos": 75.0,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-23-1",
+   "programado": 1799064000
   }
  ],
  "aprendido": {
