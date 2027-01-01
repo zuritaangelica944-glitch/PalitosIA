@@ -420,6 +420,22 @@
    "vertical": true,
    "version": "video-30-1",
    "programado": 1799254800
+  },
+  {
+   "fecha": 1798782902,
+   "medidas": [],
+   "tema": "Intoxicación por alimentos: el error de las dos horas",
+   "categoria": "vida",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Olía bien y te enfermó",
+   "segundos": 73.4,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-32-1",
+   "programado": 1799276400
   }
  ],
  "aprendido": {
