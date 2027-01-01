@@ -97,6 +97,20 @@
    "segundos": 45.2,
    "voz": "qwen",
    "version": "video-7-1"
+  },
+  {
+   "fecha": 1798763653,
+   "medidas": [],
+   "tema": "Cómo funciona una vacuna dentro de tu cuerpo",
+   "categoria": "educacion",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El entrenamiento de tus defensas",
+   "segundos": 32.2,
+   "voz": "qwen",
+   "version": "video-8-1"
   }
  ],
  "aprendido": {
