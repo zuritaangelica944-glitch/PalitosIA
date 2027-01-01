@@ -708,6 +708,22 @@
    "vertical": true,
    "version": "video-52-1",
    "programado": 1799773200
+  },
+  {
+   "fecha": 1798807271,
+   "medidas": [],
+   "tema": "Cansancio al volante: el riesgo que cierra los ojos",
+   "categoria": "riesgos",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "Cansancio al volante: ¡No te duermas!",
+   "segundos": 112.1,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-53-1",
+   "programado": 1799841600
   }
  ],
  "aprendido": {
