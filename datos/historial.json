@@ -692,6 +692,22 @@
    "vertical": true,
    "version": "video-50-1",
    "programado": 1799755200
+  },
+  {
+   "fecha": 1798804792,
+   "medidas": [],
+   "tema": "Cómo dar una mala noticia al equipo sin destruirlo",
+   "categoria": "empresa",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Mala Noticia al Equipo: Guía Sin Drama",
+   "segundos": 90.2,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-52-1",
+   "programado": 1799773200
   }
  ],
  "aprendido": {
