@@ -548,6 +548,22 @@
    "vertical": true,
    "version": "video-39-1",
    "programado": 1799496000
+  },
+  {
+   "fecha": 1798790475,
+   "medidas": [],
+   "tema": "Caídas en casa: cómo proteger a los adultos mayores",
+   "categoria": "vida",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El tapete de la abuela",
+   "segundos": 73.4,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-40-1",
+   "programado": 1799514000
   }
  ],
  "aprendido": {
