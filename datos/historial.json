@@ -276,6 +276,22 @@
    "vertical": true,
    "version": "video-20-1",
    "programado": 1798995600
+  },
+  {
+   "fecha": 1798774182,
+   "medidas": [],
+   "tema": "Señales de un derrame cerebral que debes reconocer",
+   "categoria": "salud",
+   "gancho": "sorpresa",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "Tres señales que salvan una vida",
+   "segundos": 75.3,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-21-1",
+   "programado": 1799017200
   }
  ],
  "aprendido": {
