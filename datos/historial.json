@@ -1012,6 +1012,22 @@
    "vertical": true,
    "version": "video-77-1",
    "programado": 1800399600
+  },
+  {
+   "fecha": 1798859225,
+   "medidas": [],
+   "tema": "Por qué el chocolate amarga",
+   "categoria": null,
+   "gancho": null,
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Por qué el chocolate amarga? Descúbrelo",
+   "segundos": 77.6,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-80-1",
+   "programado": 1800360000
   }
  ],
  "aprendido": {
