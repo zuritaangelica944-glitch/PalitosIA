@@ -980,6 +980,22 @@
    "vertical": true,
    "version": "video-75-1",
    "programado": 1800360000
+  },
+  {
+   "fecha": 1798850745,
+   "medidas": [],
+   "tema": "Por qué el papel de baño tiene textura?: La historia detrás de esas líneas y cómo afectan tu salud.",
+   "categoria": "empresa",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El Papel Texturizado: ¿Amigo o Enemigo?",
+   "segundos": 92.2,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-76-1",
+   "programado": 1800378000
   }
  ],
  "aprendido": {
