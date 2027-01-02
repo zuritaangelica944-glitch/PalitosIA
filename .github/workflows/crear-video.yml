@@ -52,10 +52,18 @@ jobs:
 
       - name: Leer el pedido
         id: pedido
+        env:
+          TEMA: ${{ inputs.tema }}
         run: |
           # el vigilante no hace nada si ya hay un video en camino
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(bash .github/otros.sh)" != 0 ]; then
             echo "Ya hay un video en proceso."
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # con el generador en pausa solo se hacen los videos que tú pidas con tema
+          if [ "$GITHUB_EVENT_NAME" != issues ] && [ -z "$TEMA" ] && [ "$(python3 -m palitos.estado pausado)" != no ]; then
+            echo "El generador está en pausa."
             echo "hay=no" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -145,6 +153,8 @@ jobs:
         run: |
           if [ "$(python3 -c 'import json; print(json.load(open("config.json")).get("videos_seguidos"))')" != True ]; then
             echo "La cadena está apagada en config.json."
+          elif [ "$(python3 -m palitos.estado pausado)" != no ]; then
+            echo "El generador está en pausa."
           elif [ "$(bash .github/otros.sh)" != 0 ]; then
             echo "Ya hay otro video en camino."
           else

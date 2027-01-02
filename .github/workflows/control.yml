@@ -1,0 +1,45 @@
+name: Parar o seguir
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      accion:
+        type: choice
+        options: [parar, seguir]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: control-${{ github.event_name != 'issues' || startsWith(github.event.issue.title, '[Control]') }}
+
+jobs:
+  control:
+    if: >-
+      github.event_name != 'issues' ||
+      (startsWith(github.event.issue.title, '[Control]') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      PEDIDO: ${{ inputs.accion || github.event.issue.title }}
+      RAMA: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parar o seguir
+        run: python3 .github/control.py | tee respuesta.txt
+        shell: bash
+      - name: Responder
+        if: github.event_name == 'issues'
+        run: |
+          gh issue comment "$ISSUE" --body-file respuesta.txt
+          gh issue close "$ISSUE"
+      - name: Avisar si falló
+        if: failure() && github.event_name == 'issues'
+        run: gh issue comment "$ISSUE" --body "😕 No se pudo. [Mira el error aquí](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
