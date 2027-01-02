@@ -7,7 +7,7 @@ from .nombrados import NOMBRADOS
 
 # palabra en español -> dibujo exacto. Solo palabras sin doble sentido.
 _L = """
-chocolate:chocolate bar|cacao:chocolate bar|chocolatina:chocolate bar|azucar:candy|dulce:candy|dulces:candy|caramelo:candy|leche:glass of milk|vainas:pea pod|granos:beans|semilla:beans|semillas:beans|frijoles:beans
+chocolate:chocolate bar|cacao:chocolate bar|chocolatina:chocolate bar|azucar:candy|dulce:candy|dulces:candy|caramelo:candy|leche:glass of milk|vainas:pea pod|granos:beans|grano:beans|fermentacion:bubbles|fermenta:bubbles|receptor:tongue|receptores:tongue|paladar:tongue|genetica:dna|geneticas:dna|genetico:dna|tostado:fire|tostar:fire|semilla:beans|semillas:beans|frijoles:beans
 pan:bread|panes:bread|panaderia:baguette bread|masa:bread|harina:sheaf of rice|trigo:sheaf of rice|arroz:cooked rice|huevo:egg|huevos:egg|queso:cheese wedge|pizza:pizza|hamburguesa:hamburger|papas:potato|papa:potato|maiz:ear of corn|tomate:tomato|tomates:tomato|cebolla:onion|ajo:garlic|zanahoria:carrot|aguacate:avocado|limon:lemon|naranja:tangerine|naranjas:tangerine|platano:banana|platanos:banana|banano:banana|bananas:banana|manzana:red apple|manzanas:red apple|fresa:strawberry|fresas:strawberry|uvas:grapes|pina:pineapple|mango:mango|coco:coconut|sandia:watermelon|fruta:red apple|frutas:red apple|verduras:leafy green|verdura:leafy green|vegetales:leafy green|lechuga:leafy green|brocoli:broccoli|hongos:mushroom|helado:ice cream|helados:ice cream|galletas:cookie|torta:birthday cake|pastel:birthday cake|miel:honey pot|te:teacup without handle|cerveza:beer mug|vino:wine glass|licor:wine glass|alcohol:wine glass|jugo:beverage box|gaseosa:cup with straw|refresco:cup with straw|palomitas:popcorn|sopa:bowl with spoon|cuchara:spoon|cuchillo:kitchen knife|cuchillos:kitchen knife|sarten:cooking|aceite:jar|frasco:jar|frascos:jar|vaso:glass of milk|taza:hot beverage|botella:plastic bottle|mani:peanuts|pescado:fish
 hierro:magnet|iman:magnet|imanes:magnet|enfriador:snowflake|frio:snowflake|congelado:ice|congelador:ice|helada:snowflake|calor:thermometer|caliente:fire|fuego:fire|llamas:fire|vapor:fog|niebla:fog|burbujas:bubbles|burbuja:bubbles|espuma:bubbles|gotas:droplet|gota:droplet|gotitas:droplet|humedad:droplet|saliva:droplet|sudor:droplet|lluvia:cloud with rain|nube:cloud|viento:wind face|aire:wind face|tornado:tornado|arcoiris:rainbow|relampago:high voltage|electricidad:high voltage|energia:high voltage|corriente:high voltage
 moleculas:atom symbol|molecula:atom symbol|atomo:atom symbol|atomos:atom symbol|quimica:test tube|quimicos:test tube|quimico:test tube|reaccion:test tube|compuestos:test tube|acidez:test tube|acido:test tube|laboratorio:microscope|cientificos:microscope|microscopio:microscope|experimento:test tube|adn:dna|genes:dna|celulas:microbe|oxigeno:bubbles|gravedad:red apple|telescopio:telescope
@@ -158,6 +158,7 @@ def contextualizar(g, tema="", libre=False):
     base = g["escenas"][0].get("fondo") if not libre else None
     from .utileria import accion_de
     from .video import frases_de
+    from .actuacion import acto_de
     fr_de = frases_de
     anteriores = []
     for i, e in enumerate(g["escenas"]):
@@ -167,7 +168,7 @@ def contextualizar(g, tema="", libre=False):
             usados, els = set(), []
             reserva = [n for n in mios + (propios if e["tipo"] in ("portada", "resumen") or not mios else [])]
             for x in e.get("elementos") or []:
-                h = exacto(x.get("dibujo")) or exacto(x.get("texto"))
+                h = exacto(x.get("texto")) or exacto(x.get("dibujo"))
                 nombre = _nombre(h)
                 if not nombre or nombre in usados:
                     nombre = next((_norm(n) for n in reserva if _norm(n) not in usados), None)
@@ -184,7 +185,13 @@ def contextualizar(g, tema="", libre=False):
                 e["accion"] = "duda"
             fr = frases_de(e.get("narracion", ""))
             gestos = ("explica", "senala", "piensa", "explica", "senala_arriba")
-            e["actos"] = [a if accion_vale(a, fr[j] if j < len(fr) else dice) else gestos[(i + j) % 5] for j, a in enumerate(e.get("actos") or [])]
+            pide, e["actos"] = list(e.get("actos") or []), []
+            for j, f in enumerate(fr):  # un gesto por frase: el que pide la voz; si no, el de la IA; y nunca dos iguales seguidos
+                oido = next((x[0] for x in map(acto_de, _norm(f).split()) if x), None)
+                a = oido or (pide[j] if j < len(pide) and accion_vale(pide[j], f) else None) or gestos[(i + j) % 5]
+                if e["actos"][-1:] == [a]:
+                    a = next(g2 for g2 in gestos[(i + j) % 5:] + gestos if g2 != a)
+                e["actos"].append(a)
             if e.get("objeto"):
                 e["objeto"] = _nombre(exacto(e["objeto"])) or ""
             if e.get("suceso") not in (None, "", "ninguno") and not suceso_vale(e["suceso"], dice):

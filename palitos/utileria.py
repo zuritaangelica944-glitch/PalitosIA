@@ -386,7 +386,7 @@ REGLAS = [(re.compile(r), p) for r, p in [
     (r"\b(escaleras?)\b", "escaleras"),
     (r"\b(al medico|un medico|tu medico|ayuda medica|apoyo medico|urgencias|consulta si|los medicos|ayuda profesional|busca atencion)\b", "medico"),
     (r"\b(tu familia|a los tuyos|los tuyos|en tu casa te esperan|acompanalo|alguien de confianza|disculpa\w*)\b", "abraza"),
-    (r"\b(comida quedo|sabia bien|come con|comer con|dejes la comida)\b", "come"),
+    (r"\b(comida quedo|comemos|comes|muerdes|masticas|sabia bien|come con|comer con|dejes la comida)\b", "come"),
     (r"\b(correos|la factura el mismo dia|te escribe el jefe|la clave|dos pasos|direccion completa|una letra cambiada)\b", "computador"),
     (r"\b(aprender a nadar|ensenales a nadar|se esta ahogando|sal del agua|sacalo del agua)\b", "nada"),
     (r"\b(ventas|ganancia|intereses|se duplica|crece mas|flujo|por ciento)\b", "presenta"),
