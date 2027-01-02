@@ -979,7 +979,7 @@
    "voz": "qwen",
    "vertical": true,
    "version": "video-75-1",
-   "programado": 1800360000
+   "omitido": true
   },
   {
    "fecha": 1798850745,
