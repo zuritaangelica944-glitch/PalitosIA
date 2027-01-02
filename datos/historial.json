@@ -996,6 +996,22 @@
    "vertical": true,
    "version": "video-76-1",
    "programado": 1800378000
+  },
+  {
+   "fecha": 1798853895,
+   "medidas": [],
+   "tema": "Por qué el chocolate amarga?** Exploraremos los compuestos químicos que provocan esa sensación y cómo la industria alimentaria lo evita.",
+   "categoria": "educacion",
+   "gancho": "situacion",
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "¿Por qué el chocolate amarga?",
+   "segundos": 116.8,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-77-1",
+   "programado": 1800399600
   }
  ],
  "aprendido": {
