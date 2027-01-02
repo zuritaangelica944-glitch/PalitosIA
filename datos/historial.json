@@ -964,6 +964,22 @@
    "vertical": true,
    "version": "video-73-1",
    "programado": 1800313200
+  },
+  {
+   "fecha": 1798848944,
+   "medidas": [],
+   "tema": "Por qué algunas cosas pesan menos cuando están frías?",
+   "categoria": "empresa",
+   "gancho": "error",
+   "formato": "vertical",
+   "duracion": "corto",
+   "forma": "vertical corto",
+   "titulo": "¿Por qué pesan menos al enfriarse?",
+   "segundos": 136.5,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-75-1",
+   "programado": 1800360000
   }
  ],
  "aprendido": {
