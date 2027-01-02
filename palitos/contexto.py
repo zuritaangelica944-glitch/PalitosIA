@@ -135,7 +135,7 @@ _DONDE = {"cocina": "cocina", "nevera": "cocina", "lava": "bano", "duerme_cama":
 _ACCIONES = {
     "duerme": r"duerm\w+|dormi\w+|sueno|siesta", "sentado": r"senta\w+|silla", "escribe": r"escrib\w+|computador|correo\w*|informe", "levanta_mal": r"levant\w+|carg\w+|espalda|peso", "levanta_bien": r"levant\w+|carg\w+|espalda|peso",
     "empuja": r"empuj\w+", "trepa": r"trep\w+|escalera\w*|sub\w+", "resbala": r"resbal\w+|moja\w+|piso", "cae": r"ca(?:e|er|ida|yo)\w*", "patea": r"pate\w+|balon|futbol", "corre": r"corr\w+|carrera", "baila": r"bail\w+|music\w+",
-    "agachado": r"agach\w+|piso|suelo", "carga": r"carg\w+|llev\w+|caja\w*", "suda": r"sud\w+|calor", "bebe": r"beb\w+|tom\w+|agua|cafe", "telefono": r"llam\w+|telefono|celular", "limpia": r"limpi\w+|lav\w+|barr\w+", "duele": r"duel\w+|dolor\w*|lastim\w+",
+    "agachado": r"agach\w+|piso|suelo", "carga": r"carg\w+|llev\w+|caja\w*", "suda": r"sud\w+|calor", "bebe": r"beb\w+|tom\w+|agua|cafe", "telefono": r"telefono|celular|emergencias?|ambulancia", "limpia": r"limpi\w+|lav\w+|barr\w+", "duele": r"duel\w+|dolor\w*|lastim\w+",
     "manipula": r"repar\w+|arregl\w+|herramienta\w*|ajust\w+|maquina\w*", "cuenta_dinero": r"dinero|plata|ahorr\w+|gan\w+|vend\w+", "pide_ayuda": r"ayuda|emergencia|socorro", "bosteza": r"sueno|cansa\w+|aburr\w+", "corazon": r"corazon|cuid\w+|quer\w+"}
 
 
@@ -188,6 +188,8 @@ def contextualizar(g, tema="", libre=False):
             pide, e["actos"] = list(e.get("actos") or []), []
             for j, f in enumerate(fr):  # un gesto por frase: el que pide la voz; si no, el de la IA; y nunca dos iguales seguidos
                 oido = next((x[0] for x in map(acto_de, _norm(f).split()) if x), None)
+                if oido == "telefono" and not re.search(r"telefono|celular|emergencia|ambulancia|medico", _norm(f)):
+                    oido = None  # «compuestos llamados…» no es llamar
                 a = oido or (pide[j] if j < len(pide) and accion_vale(pide[j], f) else None) or gestos[(i + j) % 5]
                 if e["actos"][-1:] == [a]:
                     a = next(g2 for g2 in gestos[(i + j) % 5:] + gestos if g2 != a)
