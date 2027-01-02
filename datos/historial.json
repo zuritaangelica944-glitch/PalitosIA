@@ -1028,6 +1028,22 @@
    "vertical": true,
    "version": "video-80-1",
    "programado": 1800360000
+  },
+  {
+   "fecha": 1798863316,
+   "medidas": [],
+   "tema": "por que el alcohol hace daño al cuerpo humano?",
+   "categoria": null,
+   "gancho": null,
+   "formato": "vertical",
+   "duracion": "reel",
+   "forma": "vertical reel",
+   "titulo": "El Alcohol y Tu Cuerpo",
+   "segundos": 106.8,
+   "voz": "qwen",
+   "vertical": true,
+   "version": "video-83-1",
+   "omitido": true
   }
  ],
  "aprendido": {
