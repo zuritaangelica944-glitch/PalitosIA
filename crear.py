@@ -30,6 +30,7 @@ def main():
     p.add_argument("--sin-musica", action="store_true")
     p.add_argument("--voz-prueba", action="store_true", help="voz robótica espeak-ng, solo para ensayos")
     a = p.parse_args()
+    a.tema = re.sub(r"[*_#`]+", "", a.tema).strip()
     sal = Path(a.salida)
     sal.mkdir(parents=True, exist_ok=True)
     if re.fullmatch(r"guiones/[\w-]+\.json", a.tema.strip()) and Path(a.tema.strip()).exists():
@@ -57,6 +58,9 @@ def main():
             g = G.escribir(*pedido, RESPALDO, a.detalles.strip()[:1500], ficha)
     else:
         p.error("falta --tema o --guion")
+    if not a.guion:
+        from palitos.contexto import contextualizar
+        contextualizar(g, a.tema, libre=not listo)
     (sal / "guion.json").write_text(json.dumps(g, ensure_ascii=False, indent=2), encoding="utf-8")
     dur = crear(g, sal, a.formato, not a.sin_musica, a.voces, a.voz_prueba)
     desc = [g.get("descripcion", ""), ""]

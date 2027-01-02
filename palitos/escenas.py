@@ -8,6 +8,9 @@ import skia
 from .actuacion import acto_de, actuar, por_frases
 from .dibujos import RECURSOS, buscar, dibujo, recortar, _norm, _raiz
 from .escenarios import LUGARES, SUCESOS, ico, pintar_lugar, suceso, suceso_altura
+from .contexto import LEXICO, exacto
+from .escenarios import tema_de_fondo
+from .lapiz import lapiz
 from .nombrados import de_mano, nombrado
 from .utileria import UTILERIA, accion_de, actuar_con, donde_duele, despedir
 from .muneco import EMOCION_DE, Muneco, TINTA, _pinta, suave
@@ -15,6 +18,7 @@ from .muneco import EMOCION_DE, Muneco, TINTA, _pinta, suave
 PAPEL = 0xFFFDFCF7
 ACENTOS = [0xFFFFD24D, 0xFF8FD3F7, 0xFFFFA48F, 0xFFA5DE9B, 0xFFD3B5F2]
 GRIS = 0xFFD9D6CC
+TRAZA = 1.25  # segundos que tarda el lápiz en un dibujo
 
 
 @lru_cache(None)
@@ -122,7 +126,7 @@ class Escena:
         self.elem = []
         for e in d.get("elementos", []):
             tx = limpio(e.get("texto", ""))
-            h = buscar(e.get("dibujo", "")) or buscar(tx)
+            h = exacto(e.get("dibujo", "")) or buscar(e.get("dibujo", "")) or exacto(tx)
             if h or tx:
                 self.elem.append(dict(texto=tx, dib=dibujo(h) if h else None, clave=e.get("dibujo", "")))
         self._tiempos()
@@ -189,7 +193,7 @@ class Escena:
             claves = {_raiz(p) for p in _norm(e["texto"]).split() if len(p) > 3}
             t = next((t for t, p in palabras if p in claves and t >= previo), None)
             e["t"] = max(previo, min(t - .35, justo + fin * .28) if t is not None else justo)
-            previo = e["t"] + .55
+            previo = e["t"] + (TRAZA * .85 if e["dib"] else .55)
         # que el último alcance a verse
         tope = max(.3, self.dur - 1.8)
         if self.elem[-1]["t"] > tope:
@@ -206,7 +210,7 @@ class Escena:
 
     def sonar_elementos(self):
         for e in self.elem:
-            self.efectos.append((e["t"], "lapiz" if e["dib"] else "pop", .75))
+            self.efectos.append((e["t"], "lapiz" if e["dib"] else "pop", 1.0))
 
     def guion_prota(self, senalar=False):
         """El muñeco actúa lo que dice la voz."""
@@ -229,7 +233,22 @@ class Escena:
 
     # --- fondo
     def fondo(self, c, t):
-        pintar_lugar(c, self.lugar(), self.W, self.H, self.suelo, self.arriba, t)
+        n = int(self.d.get("toma") or 0)
+        c.save()
+        if n % 2:  # la segunda vez, el lugar se ve desde el otro lado
+            c.translate(self.W, 0)
+            c.scale(-1, 1)
+        if n % 4 >= 2:  # y luego, más de cerca
+            c.translate(self.W * .5, self.suelo)
+            c.scale(1.28, 1.28)
+            c.translate(-self.W * .62, -self.suelo)
+        if self.lugar() == "tema":
+            c.restore()
+            c.save()
+            tema_de_fondo(c, self.d.get("ambiente") or [], self.W, self.H, self.suelo, self.num, n, t)
+        else:
+            pintar_lugar(c, self.lugar(), self.W, self.H, self.suelo, self.arriba, t)
+        c.restore()
         S, W = self.suelo, self.W
         if self.lugar() != "altura":
             p = skia.Path()
@@ -247,12 +266,22 @@ class Escena:
             ya = {e["dib"].nombre for e in self.elem if e["dib"]}
             out = []
             for t, p in self.palabras():
-                n = nombrado(p, self.lugar())
-                h = buscar(n) if n else None
+                n = nombrado(p, self.lugar()) or (LEXICO.get(p) if p not in ("sal", "te", "cuenta", "cuentas", "caja", "cajas") else None)
+                h = (exacto(n) or buscar(n)) if n else None
                 if h and dibujo(h).nombre not in ya:
                     ya.add(dibujo(h).nombre)
-                    out.append((max(.2, t - .15), dibujo(h)))
-            self._nombra = out
+                    out.append((max(.2, t - .25), dibujo(h)))
+            # un solo lápiz: cada dibujo espera a que termine el anterior
+            fijos = [e["t"] for e in self.elem if e["dib"]]
+            self._nombra, libre = [], .2
+            for t, d in out:
+                t = max(t, libre)
+                for f in fijos:
+                    if f - TRAZA * .8 < t < f + TRAZA * .8:
+                        t = f + TRAZA * .8
+                if t < self.dur - 1.4:
+                    self._nombra.append((t, d))
+                    libre = t + TRAZA * .8
         return self._nombra
 
     def adornos(self, c, t, puntos):
@@ -267,8 +296,9 @@ class Escena:
             x, y, lado = puntos[i]
             k = t - t0
             z = rebote(k / .4)
-            c.drawCircle(x, y, lado * .60 * z, _pinta(1, 0xD9FFFFFF, True))
-            d.vivo(c, x, y, lado * .86, k / .55, k)
+            c.drawCircle(x, y, lado * .62 * z, _pinta(1, 0xFFFFFFFF, True))
+            c.drawCircle(x, y, lado * .62 * z, _pinta(3.5, 0xFF8A857A))
+            d.vivo(c, x, y, lado * .86, k / TRAZA, k)
 
     def en_mano(self, pose, t, normal):
         """Lo que sostiene depende de la escena."""
@@ -311,16 +341,19 @@ class Escena:
         y = 150 if self.v else 52
         ls, tam = encajar(self.titulo, ancho, 2 if self.v else 1, 88 if self.v else 84, True)
         f = fuente(tam, True)
-        a = suave(t / .45)
+        a = suave(t / .95)
         am = max(f.measureText(l) for l in ls) + 70
         caja(c, skia.Rect.MakeXYWH(W / 2 - am / 2, y - 12, am, len(ls) * tam * 1.05 + 30), 0xEEFFFFFF, 0, 0, 30)
         for i, l in enumerate(ls):
             an = f.measureText(l)
             base = y + tam * .86 + i * tam * 1.05
             # marcador de color detrás
-            trazo(c, [(W / 2 - an / 2 - 8, base - tam * .14), (W / 2 + an / 2 + 8, base - tam * .20)], suave((t - .15) / .5), tam * .42, self.acento)
+            trazo(c, [(W / 2 - an / 2 - 8, base - tam * .14), (W / 2 + an / 2 + 8, base - tam * .20)], suave((t - .7) / .5), tam * .42, self.acento)
             c.save()
-            c.clipRect(skia.Rect.MakeLTRB(0, 0, W / 2 - an / 2 + (an + 20) * a, self.H))
+            al = max(0, min(1, a * len(ls) - i))
+            c.clipRect(skia.Rect.MakeLTRB(0, 0, W / 2 - an / 2 + (an + 20) * al, self.H))
+            if 0 < al < 1:
+                lapiz.escribe(c, W / 2 - an / 2 + an * al, base - tam * (.28 + .26 * math.sin(al * an / tam * 7)), min(1, t / .15))
             c.drawString(l, W / 2 - an / 2, base, f, skia.Paint(AntiAlias=True, Color=TINTA))
             c.restore()
 
@@ -347,7 +380,7 @@ class Escena:
                 caja(c, skia.Rect.MakeXYWH(-an / 2, -al / 2, an, al), 0xFFFFFFFF, ancho=5, radio=30)
                 c.restore()
             e["xy"] = (cx, y)
-            e["dib"].vivo(c, cx, y, lado * .94, k / .95, k)
+            e["dib"].vivo(c, cx, y, lado * .94, k / TRAZA, k)
             if hay:
                 texto(c, e["texto"], cx, y + lado / 2 + 2, ancho, lineas, tam, alfa=suave((k - .35) / .35))
         else:
@@ -396,6 +429,7 @@ class Escena:
 
     def pintar(self, c, t):
         # acercamiento lento de cámara
+        lapiz.nuevo()
         z = 1 + .035 * min(1, t / max(1, self.dur))
         c.save()
         c.translate(self.W / 2, self.suelo * .72)
@@ -406,6 +440,7 @@ class Escena:
         c.restore()
         self.pintar_titulo(c, t)
         self.pintar_subtitulo(c, t)
+        lapiz.pintar(c, self.W, self.H)
 
 
 def _arco(x1, y1, xm, ym, x2, y2):
@@ -441,7 +476,7 @@ class Portada(Escena):
 
     def preparar(self):
         for i, e in enumerate(self.elem):
-            e["t"] = .7 + i * .45
+            e["t"] = 1.5 + i * 1.1
         super().preparar()
 
     def pintar_titulo(self, c, t):
@@ -452,12 +487,14 @@ class Portada(Escena):
         f = fuente(tam, True)
         y = cy - len(ls) * tam * 1.05 / 2
         for i, l in enumerate(ls):
-            k = (t - .05 - i * .28) / .45
+            k = (t - .05 - i * .5) / .5
             w = f.measureText(l)
             base = y + tam * .86 + i * tam * 1.05
             trazo(c, [(cx - w / 2 - 10, base - tam * .12), (cx + w / 2 + 10, base - tam * .2)], suave(k - .3), tam * .42, self.acento)
             c.save()
             c.clipRect(skia.Rect.MakeLTRB(0, 0, cx - w / 2 + (w + 20) * suave(k), self.H))
+            if 0 < k < 1:
+                lapiz.escribe(c, cx - w / 2 + w * suave(k), base - tam * (.28 + .26 * math.sin(suave(k) * w / tam * 7)))
             c.drawString(l, cx - w / 2, base, f, skia.Paint(AntiAlias=True, Color=TINTA))
             c.restore()
 
@@ -646,7 +683,7 @@ class MalBien(Escena):
                     _dolor(c, px, piso - alto * .50, t)
             tx, ty, an = (r.left() + r.width() * .72, r.centerY() + 40, r.width() * .48) if self.v else (r.centerX(), r.top() + 105, r.width() * .8)
             if e["dib"] and self.v:
-                e["dib"].vivo(c, tx, ty - 95, 180, (t - e["t"] - .2) / .8, t - e["t"])
+                e["dib"].vivo(c, tx, ty - 95, 180, (t - e["t"] - .2) / TRAZA, t - e["t"])
                 ty += 75
             texto(c, e["texto"], tx, ty, an, 2, 58, centrar_v=True)
             q = suave((t - e["t"] - .5) / .4)
@@ -906,7 +943,7 @@ class Resumen(Escena):
             tx = x0 + 105
             if e["dib"]:
                 lado = min(al * .92, 140)
-                e["dib"].vivo(c, tx + lado / 2, cy, lado * .92, k / .8, k)
+                e["dib"].vivo(c, tx + lado / 2, cy, lado * .92, k / TRAZA, k)
                 tx += lado + 24
             texto(c, e["texto"], tx, cy, x0 + an - tx, 2, 68, alfa=suave(k / .3), izq=True, centrar_v=True)
         self.pintar_prota(c, W * (.5 if self.v else .17), 420 if self.v else 540, t)

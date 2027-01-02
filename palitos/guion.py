@@ -208,7 +208,9 @@ Escribe SOLO la parte {i}: «{p['titulo']}». Son exactamente {por_parte} escena
 En cada escena:
 - titulo: máximo 28 letras, con mayúscula solo al inicio.
 - narracion: lo que dice la voz, 3 frases (35 a 50 palabras), que continúe con lo anterior y agregue una idea nueva de la EXPLICACIÓN CORRECTA. Cada escena debe enseñar algo; nada de relleno como «es un proceso fascinante».
-- elementos: solo objetos que representen LITERALMENTE lo narrado (si hablas de memoria, un cerebro; nunca una casa para decir «fuerte»). Dibujos que muestren justo lo que se narra, en el mismo orden. "texto" es un letrero en español de 1 a 3 palabras que aparezca también en la narración.
+- narracion: nombra cosas concretas que se puedan dibujar (el objeto, el animal, la máquina), no solo palabras abstractas ni nombres de moléculas difíciles.
+- NO repitas frases ni ideas de otra escena.
+- elementos: solo objetos VISIBLES que representen LITERALMENTE lo narrado (si hablas de memoria, un cerebro; nunca una casa para decir «fuerte»). Dibujos que muestren justo lo que se narra, en el mismo orden. "texto" es un letrero en español de 1 a 3 palabras que aparezca también en la narración.
 - accion y emocion: lo que hace y siente el personaje en ese momento.
 - Nunca escribas las palabras «texto» ni «letrero» como contenido.
 - fondo: el lugar donde ocurre. altura = andamio alto; obra = construcción; bodega = estantes con cajas.
@@ -220,11 +222,16 @@ En cada escena:
 - decorado: 3 o 4 objetos concretos en inglés que ambienten la escena, distintos en cada escena y distintos de "elementos".
 - cifra: vacía, salvo en "dato". Ahí va el número o la palabra que la narración dice y explica en esa misma escena, con su unidad (ejemplo: «8 horas»). Nunca inventes un número.
 - dialogo: vacío, salvo en "dialogo".""", _obj(escenas=_lista(_ESCENA, por_parte, por_parte)), .6)
-        nuevas = [e for e in (revisar_escena(x) for x in r.get("escenas", [])) if e]
+        nuevas = []
+        for e in (revisar_escena(x) for x in r.get("escenas", [])):
+            if e and not any(_repite(e, o) for o in escenas + nuevas):
+                nuevas.append(e)
+            elif e:
+                print(f"  quito una escena repetida: «{e['titulo']}»", flush=True)
         usados += [e["tipo"] for e in nuevas]
         escenas += nuevas
         letras = sum(len(e["narracion"]) + sum(len(l["texto"]) for l in e["dialogo"]) for e in escenas)
-        if not partes and letras < LETRAS_MINIMAS and i < n + 3:  # quedó corto: se pide una parte más
+        if not partes and letras < LETRAS_MINIMAS and i < n + 4:  # quedó corto: se pide una parte más
             print(f"  el guion va en {letras} letras; agrego otra parte", flush=True)
             partes.append((i + 1, {"titulo": "Consejos prácticos y errores comunes", "puntos": ["un error frecuente y cómo corregirlo", "un consejo fácil de aplicar hoy"]}))
     revisar_datos(modelo, base, escenas)
@@ -318,6 +325,12 @@ Por cada escena con problemas devuelve su número, el problema y la narración c
         if e["tipo"] != "dialogo" and .4 * len(e["narracion"]) < len(nueva) < 1.7 * len(e["narracion"]) and nueva != e["narracion"]:
             print(f"  corregí la escena {c['escena']}: {str(c.get('problema'))[:110]}", flush=True)
             e["narracion"] = nueva
+
+
+def _repite(a, b):
+    x, y = (set(_norm(e["narracion"]).split()) for e in (a, b))
+    x, y = ({p for p in s if len(p) > 3} for s in (x, y))
+    return len(x) > 6 and len(x & y) / max(1, min(len(x), len(y))) > .62
 
 
 def _enumerar(xs):

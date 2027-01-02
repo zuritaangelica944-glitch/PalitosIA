@@ -1,5 +1,5 @@
 """Biblioteca de dibujos (OpenMoji, CC BY-SA 4.0): busca por palabra y los traza a mano."""
-import json, re, zipfile
+import json, math, re, zipfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -171,6 +171,7 @@ class Dibujo:
     def __init__(self, h, lado=560):
         self.nombre = next((x[4] for x in _indice() if x[0] == h), "")
         self._mov = None
+        self._ruta = self._marco = None
         svg = _abrir().read(h + ".svg").decode()
         # `lado` alto para que se vea nítido incluso en grande
         self.completo = self._raster(svg, lado)
@@ -206,18 +207,55 @@ class Dibujo:
         dom.render(sup.getCanvas())
         return sup.makeImageSnapshot()
 
+    def punta(self, avance):
+        """Dónde va la punta del lápiz (en 72 × 72): sigue la línea y luego colorea en zigzag."""
+        if self._ruta is None:
+            pts = []
+            for p, largo, _ in self.trazos:
+                pm, hecho = skia.PathMeasure(p, False), 0
+                n = max(2, int(largo / self.total * 160))
+                lon = pm.getLength()
+                for i in range(n):
+                    d = largo * i / n - hecho
+                    while d > lon and pm.nextContour():
+                        hecho, d = hecho + lon, d - lon
+                        lon = pm.getLength()
+                    q = pm.getPosTan(max(0, min(d, lon)))
+                    if q:
+                        q = q[0] if isinstance(q, (tuple, list)) else q
+                        pts.append((q.x(), q.y()) if hasattr(q, "x") else tuple(q))
+            pts = pts or [(20, 20), (52, 20), (52, 52), (20, 52)]
+            # los saltos entre un trazo y otro se suavizan: la mano no se teletransporta
+            m = len(pts)
+            self._ruta = [tuple(sum(v[j] for v in pts[max(0, i - 2):i + 3]) / len(pts[max(0, i - 2):i + 3]) for j in (0, 1)) for i in range(m)]
+            self._marco = [f(v[j] for v in pts) for f in (min, max) for j in (0, 1)]
+        rt, (x0, y0, x1, y1) = self._ruta, self._marco
+        if avance < .66:
+            z = avance / .66 * (len(rt) - 1)
+            i = min(len(rt) - 2, int(z))
+            f = z - i
+            return rt[i][0] + (rt[i + 1][0] - rt[i][0]) * f, rt[i][1] + (rt[i + 1][1] - rt[i][1]) * f
+        q = min(1, (avance - .66) / .34)
+        zx, zy = (x0 + x1) / 2 + (x1 - x0) * .42 * math.cos(q * 6.5 * math.pi), y0 + (y1 - y0) * q
+        m = min(1, (avance - .66) / .06)
+        return rt[-1][0] + (zx - rt[-1][0]) * m, rt[-1][1] + (zy - rt[-1][1]) * m
+
     def vivo(self, c, cx, cy, lado, avance, t):
         """Se traza y luego cobra vida con el movimiento propio de lo que es."""
         if self._mov is None:
             from .actuacion import movimiento
             self._mov = movimiento(self.nombre)
-        k = max(0, min(1, (avance - 1) * 1.4 + .4)) if avance > .7 else 0
+        k = max(0, min(1, (avance - 1) * 1.4)) if avance > 1 else 0
         dx, dy, g, sx, sy = self._mov(t)
         c.save()
         c.translate(cx + dx * lado * k, cy + dy * lado * k)
         c.rotate(g * k if abs(g) < 90 else g * (k > 0))
         c.scale(1 + (sx - 1) * k, 1 + (sy - 1) * k)
         self.pintar(c, 0, 0, lado, min(1, avance))
+        if 0 < avance < 1.22:
+            from .lapiz import lapiz
+            x, y = self.punta(avance)
+            lapiz.dibuja(c, (x / 72 - .5) * lado, (y / 72 - .5) * lado, avance)
         c.restore()
 
     def pintar(self, c, cx, cy, lado, avance=1.0, giro=0.0):
@@ -228,8 +266,8 @@ class Dibujo:
         c.translate(cx, cy)
         c.rotate(giro)
         c.translate(-lado / 2, -lado / 2)
-        linea = min(1, avance / .72)
-        color = max(0, (avance - .6) / .4)
+        linea = min(1, avance / .66)
+        color = max(0, (avance - .66) / .34)
         if linea < 1 or color < 1:
             c.save()
             c.scale(lado / 72, lado / 72)
@@ -245,8 +283,18 @@ class Dibujo:
                 meta -= largo
             c.restore()
         if color > 0:
-            c.drawImageRect(self.completo, skia.Rect.MakeWH(lado, lado), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear),
-                            skia.Paint(Alphaf=color))
+            if color < 1:  # el color entra por donde va pasando el lápiz
+                self.punta(.5)
+                y0, y1 = self._marco[1] / 72 * lado - 4, self._marco[3] / 72 * lado + 6
+                y = y0 + (y1 - y0) * color
+                b = skia.Path()
+                b.moveTo(-9, -9)
+                b.lineTo(lado + 9, -9)
+                for i in range(13):
+                    b.lineTo(lado + 9 - (lado + 18) * i / 12, y + lado * (.035 if i % 2 else -.035))
+                b.close()
+                c.clipPath(b, True)
+            c.drawImageRect(self.completo, skia.Rect.MakeWH(lado, lado), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), skia.Paint())
         c.restore()
 
 

@@ -158,15 +158,23 @@ CATEGORÍA DE HOY: {cat} ({CATEGORIAS[cat]})
 """ + (f"\nLO QUE MÁS HA GUSTADO:\n" + "\n".join(bien) + "\n\nLO QUE MENOS:\n" + "\n".join(mal) + "\nFíjate en qué tienen en común los que gustaron (tipo de pregunta, cercanía, sorpresa) y aplícalo a temas NUEVOS.\n" if bien else "") + (
         "\nYA HECHOS, NO REPETIR:\n" + "\n".join("- " + t for t in dict.fromkeys(v["tema"] for v in h["videos"][-40:])) + "\n" if h["videos"] else "") + """
 Propón 6 temas. Cada uno: una sola idea concreta, que dé curiosidad inmediata, que se pueda explicar con dibujos y cuya respuesta esté bien establecida.
+Lo que el tema da por hecho tiene que ser VERDAD: nada de «por qué las cosas pesan menos frías», porque no es cierto.
+Escribe solo el tema, en una línea corta, sin asteriscos ni explicación.
 Evita política, religión, noticias, personas reales, tragedias, diagnósticos, tratamientos, recomendaciones de inversión y cualquier cosa peligrosa de imitar."""
     for _ in range(4):
         ops = preguntar(modelo, msj, _obj(temas=_lista(_S, 6, 6)), .9, 500)["temas"]
-        ops = [re.sub(r"^\W*\d*[.)]?\s*", "", t).strip() for t in ops]
+        ops = [re.sub(r"^\W*\d*[.)]?\s*", "", re.sub(r"[*_#`]+", "", t)).strip() for t in ops]
+        ops = [re.split(r"(?<=\?)|\. |: (?=[A-Z])", t)[0].strip().rstrip("?").strip() for t in ops]
         nuevos = [t for t in ops if len(t) > 8 and max((_parecido(t, x) for x in hechos), default=0) < .6]
+        if nuevos:  # un tema que parte de algo falso termina enseñando algo falso
+            r = preguntar(modelo, "Eres un profesor muy estricto. Para cada tema, di si lo que da por hecho es cierto según la ciencia o la experiencia común. Ante la duda, cierto=false.\n" + "\n".join(f"[{i}] {t}" for i, t in enumerate(nuevos)),
+                          _obj(juicios=_lista(_obj(tema={"type": "integer"}, razon=_S, cierto={"type": "boolean"}), len(nuevos), len(nuevos))), .1, 900)["juicios"]
+            si = {j["tema"] for j in r if j.get("cierto")}
+            nuevos = [t for i, t in enumerate(nuevos) if i in si]
         if nuevos:
             break
     if not nuevos:
-        raise RuntimeError("La IA solo propuso temas repetidos; el vigilante lo intenta de nuevo en un rato")
+        raise RuntimeError("La IA solo propuso temas repetidos o dudosos; el vigilante lo intenta de nuevo en un rato")
     print(f"· Decisión de hoy: {nuevos[0]} [{cat} · gancho {gan} · {forma}]", flush=True)
     return listo(nuevos[0])
 

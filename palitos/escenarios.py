@@ -266,8 +266,308 @@ def _nada(c, W, H, S, y0):
     c.drawRect(skia.Rect.MakeLTRB(0, S, W, H), _pinta(1, 0xFFF3EFE2, True))
 
 
+# ------------------------------------------------------------------ lugares según el tema
+def _estante(c, x, y, w, items, lado=118, alfa=.95):
+    rect(c, x, y, w, 20, 0xFFC99B6B, 4, 4)
+    n = max(1, int(w // (lado * 1.12)))
+    for i in range(n):
+        ico(c, items[i % len(items)], x + w * (i + .5) / n, y - lado * .44, lado, alfa)
+
+
+def _cultivo(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFDDF1FC, 0xFFA9774C)
+    c.drawCircle(150, S - 760, 74, _pinta(1, 0xFFFFE27A, True))
+    nube(c, W * .7, S - 800, 1.1)
+    c.drawOval(skia.Rect.MakeLTRB(-300, S - 330, W * .75, S + 200), _pinta(1, 0xFFC2E3AB, True))
+    c.drawOval(skia.Rect.MakeLTRB(W * .35, S - 270, W + 350, S + 200), _pinta(1, 0xFFB4DB9B, True))
+    ico(c, "house with garden", W - 170, S - 300, 240, .95)
+    c.drawRect(skia.Rect.MakeLTRB(0, S - 70, W, H), _pinta(1, 0xFFB98355, True))
+    for j in range(5):
+        y = S + 30 + j * 95
+        lin(c, [(0, y), (W, y)], 7, 0xFF8F6139)
+    for i in range(int(W / 150) + 1):
+        ico(c, "seedling", 60 + i * 150, S - 100, 120, .95)
+    for i in range(int(W / 190) + 1):
+        ico(c, "herb", 90 + i * 190, S + 310, 120, .9)
+
+
+def _tienda(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFFFF6E6, 0xFFE3D9CC)
+    for i in range(int(W / 90) + 1):
+        c.drawRect(skia.Rect.MakeXYWH(i * 90, S - 880, 90, 70), _pinta(1, (0xFFE8584B, 0xFFFFFFFF)[i % 2], True))
+        c.drawCircle(i * 90 + 45, S - 810, 45, _pinta(1, (0xFFE8584B, 0xFFFFFFFF)[i % 2], True))
+    a = ("red apple", "glass of milk", "bread", "cheese wedge", "canned food", "plastic bottle", "carrot", "honey pot", "banana", "egg")
+    for j, y in enumerate((S - 560, S - 380, S - 200)):
+        _estante(c, 24, y, W * .36, a[j * 3:] + a[:j * 3])
+        _estante(c, W * .64, y, W * .36 - 24, a[j * 3 + 2:] + a[:j * 3 + 2])
+    for x in (30, W * .36 + 12, W * .65, W - 36):
+        lin(c, [(x, S - 680), (x, S)], 9, 0xFF9A7048)
+
+
+def _restaurante(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFFBE9DD, 0xFFC99B78)
+    rect(c, 50, S - 720, 250, 300, 0xFF3F5148, 8, 9, 0xFF9A7048)
+    for i in range(5):
+        lin(c, [(85, S - 660 + i * 48), (200 + (i * 37) % 60, S - 660 + i * 48)], 5, 0xFFE9F2EC)
+    for x in (W * .5, W * .82):
+        lin(c, [(x, 0), (x, S - 820)], 5)
+        p = _linea([(x - 62, S - 760), (x - 26, S - 826), (x + 26, S - 826), (x + 62, S - 760)])
+        p.close()
+        c.drawPath(p, _pinta(1, 0xFFE0A33C, True))
+        c.drawPath(p, _pinta(5))
+    for x, n in ((150, "spaghetti"), (W - 150, "pot of food")):
+        rect(c, x - 135, S - 190, 270, 22, 0xFFFFFFFF, 6)
+        rect(c, x - 118, S - 168, 236, 60, 0xFFE8584B, 2)
+        lin(c, [(x, S - 108), (x, S)], 11)
+        ico(c, n, x, S - 250, 130)
+
+
+def _parque(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFDDF1FC, 0xFF9CD07F)
+    nube(c, W * .25, S - 800, 1.2)
+    nube(c, W * .8, S - 690, .9)
+    c.drawOval(skia.Rect.MakeLTRB(-200, S - 190, W + 200, S + 260), _pinta(1, 0xFFB4DB9B, True))
+    c.drawRect(skia.Rect.MakeLTRB(0, S, W, H), _pinta(1, 0xFF9CD07F, True))
+    ico(c, "deciduous tree", 120, S - 220, 430)
+    ico(c, "playground slide", W - 190, S - 140, 330)
+    ico(c, "evergreen tree", W * .68, S - 190, 230, .9)
+    for i in range(7):
+        ico(c, ("tulip", "sunflower")[i % 2], 70 + i * W / 7, S + 300 + 50 * (i % 2), 100)
+
+
+def _bosque(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFE3F3EA, 0xFF93BF7C)
+    for i in range(9):
+        ico(c, "evergreen tree", -20 + i * W / 7.5, S - 260 - 50 * (i % 2), 420, .45)
+    for i, x in enumerate((90, W - 90, W * .30, W * .74)):
+        ico(c, ("deciduous tree", "evergreen tree")[i % 2], x, S - (210, 200, 130, 120)[i], (460, 440, 280, 260)[i])
+    for i, n in enumerate(("mushroom", "herb", "fallen leaf", "rock", "mushroom")):
+        ico(c, n, 110 + i * W / 5, S + 300 + 40 * (i % 2), 105)
+
+
+def _playa(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFD6F0FC, 0xFFF1DDAE)
+    c.drawCircle(W - 160, S - 760, 78, _pinta(1, 0xFFFFE27A, True))
+    c.drawRect(skia.Rect.MakeLTRB(0, S - 330, W, S - 90), _pinta(1, 0xFF6CC7EA, True))
+    ico(c, "sailboat", W * .36, S - 375, 150)
+    c.drawOval(skia.Rect.MakeLTRB(-200, S - 150, W + 200, S + 120), _pinta(1, 0xFFF1DDAE, True))
+    ico(c, "palm tree", 100, S - 260, 480)
+    ico(c, "beach with umbrella", W - 160, S - 90, 300)
+    for i, n in enumerate(("spiral shell", "crab", "coconut")):
+        ico(c, n, W * (.2 + .3 * i), S + 310, 100)
+
+
+def _mar(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFBFE7F6, 0xFFEBDDB4)
+    for i in range(6):
+        c.drawRect(skia.Rect.MakeLTRB(0, i * S / 6, W, S), _pinta(1, 0x1A2E93C4, True))
+    for i in range(5):
+        p = _linea([(W * (.05 + .22 * i), 0), (W * (.12 + .22 * i), 0), (W * (.02 + .22 * i), S), (W * (-.12 + .22 * i), S)])
+        c.drawPath(p, _pinta(1, 0x22FFFFFF, True))
+    for x, l in ((90, 230), (W - 100, 260), (W * .30, 150)):
+        ico(c, "coral", x, S - l * .36, l)
+    for i, n in enumerate(("spiral shell", "crab", "rock", "oyster")):
+        ico(c, n, 130 + i * W / 4, S + 310, 105)
+
+
+def _cielo(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFCBE8FA, 0xFFA3A9B3)
+    for x, y, e in ((.18, 800, 1.3), (.78, 690, 1.1), (.4, 560, .8), (.9, 420, .9), (.1, 380, 1)):
+        nube(c, W * x, S - y, e)
+    c.drawRect(skia.Rect.MakeLTRB(0, S - 46, W, S), _pinta(1, 0xFFA9D58C, True))
+    for k in range(9):
+        rect(c, k * W / 6, S + 300, W / 11, 18, 0xFFFFFFFF, 2, 0)
+    rect(c, W - 150, S - 300, 50, 256, 0xFFE5E8EC, 2)
+    rect(c, W - 185, S - 372, 120, 76, 0xFF8FD3F7, 8)
+
+
+def _espacio(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFC9C8EC, 0xFFD9D7E2)
+    for i in range(46):
+        c.drawCircle((i * 311 + 70) % W, 40 + (i * 173) % int(S - 90), 3 + i % 4, _pinta(1, 0xFFFFFFFF, True))
+    ico(c, "ringed planet", W - 170, S - 760, 250)
+    ico(c, "globe showing americas", 150, S - 560, 190)
+    ico(c, "satellite", W - 130, S - 420, 150)
+    for x, y, a in ((150, 60, 70), (W * .5, 330, 110), (W - 170, 90, 85), (W * .22, 400, 60)):
+        c.drawOval(skia.Rect.MakeXYWH(x - a, S + y - a * .3, a * 2, a * .6), _pinta(1, 0xFFBDBACB, True))
+        c.drawOval(skia.Rect.MakeXYWH(x - a, S + y - a * .3, a * 2, a * .6), _pinta(3.5, 0xFF8F8CA3))
+
+
+def _dormitorio(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFDCE0F5, 0xFFC7B299)
+    rect(c, W - 300, S - 740, 230, 260, 0xFF7F8CC4, 8, 9, 0xFFFFFFFF)
+    c.drawCircle(W - 180, S - 620, 46, _pinta(1, 0xFFFFF3BF, True))
+    c.drawCircle(W - 160, S - 632, 40, _pinta(1, 0xFF7F8CC4, True))
+    for x, y in ((40, 200), (90, 120), (200, 60), (60, 60)):
+        c.drawCircle(W - 300 + x, S - 740 + y, 4, _pinta(1, 0xFFFFFFFF, True))
+    ico(c, "bed", 190, S - 130, 400)
+    rect(c, W - 190, S - 170, 130, 170, 0xFFB98A5E, 6)
+    lin(c, [(W - 190, S - 88), (W - 60, S - 88)], 4)
+    ico(c, "alarm clock", W - 125, S - 225, 105)
+    rect(c, 90, S - 640, 180, 130, 0xFFFFFFFF, 6, 7, 0xFFB08050)
+    ico(c, "crescent moon", 180, S - 575, 90)
+
+
+def _lavanderia(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFE8F4F6, 0xFFD3D9DF)
+    c.drawPath(_curva((-10, S - 800), (W / 2, S - 720), (W + 10, S - 800)), _pinta(5))
+    for i, n in enumerate(("t shirt", "jeans", "socks", "dress", "t shirt")):
+        x = W * (.1 + .2 * i)
+        ico(c, n, x, S - 690 + 30 * sin(math.pi * (.1 + .2 * i)), 165)
+    for x in (30, W - 290):
+        rect(c, x, S - 330, 260, 330, 0xFFFFFFFF, 16, 6)
+        rect(c, x + 16, S - 314, 228, 50, 0xFFDDE6EA, 8, 3.5)
+        c.drawCircle(x + 210, S - 289, 13, _pinta(1, 0xFF3D9BE0, True))
+        c.drawCircle(x + 130, S - 135, 92, _pinta(1, 0xFF9CD3EE, True))
+        c.drawCircle(x + 130, S - 135, 92, _pinta(10, 0xFF8A97A3))
+    ico(c, "lotion bottle", 110, S - 385, 110)
+
+
+def _gimnasio(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFEAEFF7, 0xFFAEB6C6)
+    rect(c, 50, S - 780, W - 100, 330, 0xFFD5E8F5, 6, 7)
+    for i in range(4):
+        lin(c, [(140 + i * W / 4, S - 500), (230 + i * W / 4, S - 720)], 9, 0xFFEFF8FD)
+    for y in (S - 230, S - 110):
+        rect(c, 20, y, 300, 14, 0xFF6B7484, 3)
+        for i in range(3):
+            x = 70 + i * 98
+            lin(c, [(x - 20, y - 24), (x + 20, y - 24)], 9, 0xFF6B7484)
+            for d in (-26, 26):
+                rect(c, x + d - 9, y - 48, 18, 46, (0xFFE8584B, 0xFF3D9BE0, 0xFFFFC928)[i], 5)
+    ico(c, "boxing glove", W - 120, S - 330, 150)
+    c.drawCircle(W - 150, S - 90, 88, _pinta(1, 0xFF8FD3F7, True))
+    c.drawCircle(W - 150, S - 90, 88, _pinta(6))
+
+
+def _cuerpo(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFFBDCDD, 0xFFE79AA0)
+    for k, col in ((.0, 0xFFF6C3C6), (.5, 0xFFF3B3B8)):
+        for lado in (0, 1):
+            p = skia.Path()
+            p.moveTo(W if lado else 0, 0)
+            for i in range(13):
+                x = (120 - 60 * k) + 34 * sin(i * 1.3 + k * 4 + lado * 2)
+                p.lineTo(W - x if lado else x, S * i / 12)
+            p.lineTo(W if lado else 0, S)
+            p.close()
+            c.drawPath(p, _pinta(1, col, True))
+    for i in range(6):
+        c.drawOval(skia.Rect.MakeXYWH(40 + i * W / 6, S + 250 + 60 * (i % 2), 120, 54), _pinta(1, 0xFFF0B1B5, True))
+
+
+def _boca(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFF9CDD0, 0xFFE8848C)
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, W, 40), _pinta(1, 0xFFEFA0A6, True))
+    n = 7 if W < H else 12
+    for i in range(n):
+        x = W * i / n
+        rect(c, x + 5, -60, W / n - 10, 165 + 26 * sin(math.pi * (i + .5) / n), 0xFFFFFFFF, 34, 5, 0xFF8A6A6C)
+        rect(c, x + 5, S - 120 - 22 * sin(math.pi * (i + .5) / n), W / n - 10, 190, 0xFFFFFFFF, 34, 5, 0xFF8A6A6C)
+    c.drawOval(skia.Rect.MakeLTRB(-W * .1, S - 34, W * 1.1, H + 300), _pinta(1, 0xFFE8848C, True))
+    c.drawPath(_curva((-10, S + 50), (W / 2, S - 112), (W + 10, S + 50)), _pinta(5, 0xFF9C4B53))
+    for i in range(26):
+        c.drawCircle((i * 197 + 50) % W, S + 90 + (i * 83) % int(max(60, H - S - 110)), 9 + i % 5, _pinta(1, 0xFFDB6C76, True))
+
+
+def _nevado(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFDCEBF7, 0xFFF4F9FD)
+    for x, a, b in ((W * .2, 420, 560), (W * .8, 460, 640), (W * .5, 380, 420)):
+        p = _linea([(x - a, S), (x, S - b), (x + a, S)])
+        p.close()
+        c.drawPath(p, _pinta(1, 0xFFB5CBE0, True))
+        c.drawPath(p, _pinta(4, 0xFF8AA4BE))
+        q = _linea([(x - a * .3, S - b * .7), (x, S - b), (x + a * .3, S - b * .7), (x + a * .12, S - b * .62), (x, S - b * .72), (x - a * .14, S - b * .6)])
+        q.close()
+        c.drawPath(q, _pinta(1, 0xFFFFFFFF, True))
+    c.drawRect(skia.Rect.MakeLTRB(0, S - 4, W, H), _pinta(1, 0xFFF4F9FD, True))
+    ico(c, "evergreen tree", 90, S - 130, 280)
+    ico(c, "snowman", W - 130, S - 105, 230)
+    for i in range(4):
+        ico(c, "ice", 130 + i * W / 4, S + 320, 90, .7)
+
+
+def _antiguo(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFFBEFD2, 0xFFE2C792)
+    c.drawCircle(W * .5, S - 720, 84, _pinta(1, 0xFFFFD98A, True))
+    ico(c, "great pyramid of giza", W * .5, S - 130, 420, .6)
+    for x in (70, 210, W - 210, W - 70):
+        rect(c, x - 46, S - 560, 92, 32, 0xFFF7F1E3, 4)
+        rect(c, x - 34, S - 528, 68, 500, 0xFFF7F1E3, 2)
+        for d in (-14, 4):
+            lin(c, [(x + d, S - 515), (x + d, S - 40)], 3, 0xFFCDBF9F)
+        rect(c, x - 46, S - 30, 92, 30, 0xFFF7F1E3, 4)
+    for a, b in ((10, 272), (W - 272, W - 10)):
+        rect(c, a, S - 620, b - a, 58, 0xFFEFE5CD, 3)
+    ico(c, "amphora", W * .36, S - 62, 140)
+
+
+def _taller(c, W, H, S, y0):
+    _pared(c, W, H, S, 0xFFF1E9DD, 0xFFCBB79C)
+    rect(c, 50, S - 760, W - 100, 400, 0xFFE2C79C, 8, 7, 0xFF9A7048)
+    for i, n in enumerate(("hammer", "wrench", "carpentry saw", "screwdriver", "axe", "scissors", "straight ruler", "paintbrush")):
+        k = 4 if W < H else 8
+        ico(c, n, 50 + (W - 100) * (i % k + .5) / k, S - 660 + 190 * (i // k), 150)
+    for x in (-20, W - 290):
+        rect(c, x, S - 210, 310, 30, 0xFFB98A5E)
+        lin(c, [(x + 50, S - 180), (x + 50, S)], 13, 0xFF9A7048)
+        lin(c, [(x + 260, S - 180), (x + 260, S)], 13, 0xFF9A7048)
+    ico(c, "toolbox", 120, S - 262, 130)
+    ico(c, "gear", W - 130, S - 262, 120)
+
+
+_TEMA = (0xFFFFF4D6, 0xFFE4F2FB, 0xFFFCE7E1, 0xFFE6F4E1, 0xFFEFE7FA)
+_PISO = (0xFFEBD8A6, 0xFFBFD9EA, 0xFFEBC3B7, 0xFFBFDDB4, 0xFFD3C3EC)
+
+
+def tema_de_fondo(c, nombres, W, H, S, num, toma, t):
+    """Un lugar hecho con los dibujos del propio tema: estantes, cuadros, tablero o móviles colgando."""
+    nombres = list(nombres) or ["star", "light bulb"]
+    i = num % 5
+    k = ("tema", tuple(nombres), W, H, S, num, toma)
+    estilo = (num + toma) % 4
+    it = [nombres[(j + num) % len(nombres)] for j in range(max(6, len(nombres)))]
+    if k not in _fotos:
+        sup = skia.Surface(int(W), int(H))
+        q = sup.getCanvas()
+        _pared(q, W, H, S, _TEMA[i], _PISO[i])
+        ancho = W * .30
+        if estilo == 0:  # estantes con cosas del tema
+            for j, y in enumerate((S - 560, S - 370, S - 180)):
+                _estante(q, 20, y, ancho, it[j:] + it[:j], 128)
+                _estante(q, W - 20 - ancho, y, ancho, it[j + 1:] + it[:j + 1], 128)
+        elif estilo == 1:  # cuadros
+            for j, (x, y, l) in enumerate(((.15, 520, 230), (.85, 560, 250), (.14, 230, 200), (.86, 240, 210))):
+                rect(q, W * x - l / 2, S - y - l / 2, l, l, 0xFFFFFFFF, 6, 10, 0xFFB08050)
+                ico(q, it[j], W * x, S - y, l * .74)
+        elif estilo == 2:  # los grandes del tema, como edificios del paisaje
+            for cx, r in ((.05, 420), (.95, 460), (.5, 520)):
+                q.drawOval(skia.Rect.MakeLTRB(W * cx - r, S - r * .42, W * cx + r, S + r * .42), _pinta(1, _PISO[i], True))
+            q.drawRect(skia.Rect.MakeLTRB(0, S, W, H), _pinta(1, _PISO[i], True))
+            ico(q, it[0], 130, S - 190, 400)
+            ico(q, it[1], W - 130, S - 200, 420)
+        q.drawRect(skia.Rect.MakeLTRB(0, 0, W, S), _pinta(1, 0x73000000 | (_TEMA[i] & 0xFFFFFF), True))  # suave: no compite con lo que se dibuja
+        for j in range(6):  # el piso también cuenta el tema
+            ico(q, it[j % len(it)], W * (.1 + .16 * j), S + (H - S) * (.70 if j % 2 else .86), 110, .34, (-14, 10, -6, 16, -10, 8)[j])
+        _fotos[k] = sup.makeImageSnapshot()
+        if len(_fotos) > 40:
+            _fotos.pop(next(iter(_fotos)))
+    c.drawImage(_fotos[k], 0, 0) if k in _fotos else None
+    if estilo == 3:  # móviles que se mecen
+        for j, (x, y) in enumerate(((.10, 620), (.27, 800), (.90, 640), (.74, 820), (.12, 300), (.88, 290))):
+            a = 5 * sin(t * 1.3 + j * 1.7)
+            c.save()
+            c.translate(W * x, 0)
+            c.rotate(a * .5)
+            lin(c, [(0, 0), (0, S - y - 70)], 3.5, 0xFF8A857A)
+            ico(c, it[j % len(it)], 0, S - y, 165, 1, a)
+            c.restore()
+
+
 LUGARES = dict(nada=_nada, oficina=_oficina, fabrica=_fabrica, bodega=_bodega, obra=_obra, altura=_altura, hospital=_hospital, escuela=_escuela,
-               bano=_bano, piscina=_piscina, casa=_casa, cocina=_cocina, laboratorio=_laboratorio, calle=_calle, campo=_campo, noche=_noche)
+               bano=_bano, piscina=_piscina, casa=_casa, cocina=_cocina, laboratorio=_laboratorio, calle=_calle, campo=_campo, noche=_noche,
+               cultivo=_cultivo, tienda=_tienda, restaurante=_restaurante, parque=_parque, bosque=_bosque, playa=_playa, mar=_mar, cielo=_cielo, espacio=_espacio,
+               dormitorio=_dormitorio, lavanderia=_lavanderia, gimnasio=_gimnasio, cuerpo=_cuerpo, boca=_boca, nevado=_nevado, antiguo=_antiguo, taller=_taller, tema=_nada)
 _fotos = {}
 
 
@@ -295,7 +595,49 @@ def pintar_lugar(c, nombre, W, H, S, y0, t):
         c.drawPath(p, _pinta(4, 0xFF6BE58C))
     elif nombre == "calle":
         ico(c, "automobile", W + 150 - (t * 190) % (W + 500), S + 62, 170, 1)
-    elif nombre in ("campo", "obra", "altura"):
+    elif nombre == "lavanderia":
+        for x in (30, W - 290):
+            c.save()
+            c.translate(x + 130, S - 135)
+            c.rotate(t * 210)
+            ico(c, "t shirt", 22, 10, 92)
+            ico(c, "socks", -34, -20, 62)
+            c.restore()
+    elif nombre == "cielo":
+        ico(c, "airplane", -150 + (t * 120) % (W + 400), S - 640 + 20 * sin(t), 190, 1, 45)
+    elif nombre == "espacio":
+        for i in range(12):
+            c.drawCircle((i * 311 + 70) % W, 40 + (i * 173) % int(S - 90), 3 + 4 * abs(sin(t * 1.6 + i)), _pinta(1, 0xFFFFFFFF, True))
+    elif nombre == "mar":
+        for i in range(4):
+            x = (i * W * .33 + t * (40 + 12 * i)) % (W + 240) - 120
+            c.save()
+            c.translate(x, S - 250 - i * 165 + 14 * sin(t * 2 + i))
+            c.scale(-1, 1)
+            ico(c, ("fish", "tropical fish", "blowfish", "fish")[i], 0, 0, 120)
+            c.restore()
+        for i in range(9):
+            q = (t * .22 + i / 9) % 1
+            c.drawCircle(W * ((i * .37) % 1) + 12 * sin(t * 2 + i), S - q * S * .8, 7 + i % 4 * 3, _pinta(3.5, 0xCCFFFFFF))
+    elif nombre == "cuerpo":
+        for i in range(12):
+            q = (t * .09 + i / 12) % 1
+            x, y = W * ((i * .41 + .08) % 1) + 30 * sin(t + i), S - q * (S + 80) + 40
+            c.save()
+            c.translate(x, y)
+            c.rotate(30 * sin(t * .8 + i))
+            c.drawOval(skia.Rect.MakeXYWH(-34, -24, 68, 48), _pinta(1, 0xFFE8767D, True))
+            c.drawOval(skia.Rect.MakeXYWH(-17, -11, 34, 22), _pinta(1, 0xFFD65A63, True))
+            c.restore()
+    elif nombre == "nevado":
+        for i in range(26):
+            c.drawCircle((i * 197 + 30 * sin(t + i)) % W, (i * 131 + t * (70 + i % 5 * 14)) % S, 5 + i % 4, _pinta(1, 0xFFFFFFFF, True))
+    elif nombre == "restaurante":
+        for x in (150, W - 150):
+            for i in range(2):
+                q = (t * .45 + i / 2) % 1
+                c.drawPath(_curva((x - 14 + i * 24, S - 320 - q * 60), (x + 4 + i * 24, S - 338 - q * 60), (x - 14 + i * 24, S - 358 - q * 60)), _pinta(5, 0x55777777))
+    elif nombre in ("campo", "obra", "altura", "parque", "cultivo", "playa", "bosque"):
         for i in range(3):
             x = (i * W * .4 + t * 26) % (W + 160) - 80
             y = S - 640 - i * 70 + 10 * sin(t * 3 + i)
